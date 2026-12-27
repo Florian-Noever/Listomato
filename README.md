@@ -4,7 +4,7 @@ A shopping list that recognizes what you type: it completes the word, finds the 
 
 > Work in progress: the first version with the basics is running, see [the plan](docs/plan.md).
 
-- **Quick to fill**: "to" suggests tomatoes, toast and tortillas, also with a typing mistake.
+- **Quick to fill**: "to" suggests tomatoes, toast and toilet paper, and typing mistakes do not matter.
 - **Symbols for everything**: "Kirschtomaten", "reife Tomaten" and "Tomtaen" all get the tomato, from [Noto Emoji](https://github.com/googlefonts/noto-emoji).
 - **Sorted like the shop**: fruit & vegetables, bakery, chilled and so on, with what is done at the end.
 - **German and English**, in the language of the device.
