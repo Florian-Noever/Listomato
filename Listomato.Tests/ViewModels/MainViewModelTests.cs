@@ -29,9 +29,9 @@ public sealed class MainViewModelTests : IDisposable
     {
         var main = await StartAsync();
 
-        Add(main, "Klopapier", "Tomaten", "Geschenk für Oma", "Milch", "Bananen");
+        Add(main, "Klopapier", "Tomaten", "Zaubertrank für Oma", "Milch", "Bananen");
 
-        Assert.Equal(["Obst & Gemüse: Tomaten, Bananen", "Kühlregal: Milch", "Haushalt: Klopapier", "Sonstiges: Geschenk für Oma"], Describe(main));
+        Assert.Equal(["Obst & Gemüse: Tomaten, Bananen", "Kühlregal: Milch", "Haushalt: Klopapier", "Sonstiges: Zaubertrank für Oma"], Describe(main));
         Assert.Equal("5 offen", main.CountText);
         Assert.False(main.IsEmpty);
     }
@@ -116,7 +116,7 @@ public sealed class MainViewModelTests : IDisposable
     {
         var main = await StartAsync();
 
-        Add(main, "Geschenk für Oma", "Strauchtomaten");
+        Add(main, "Zaubertrank für Oma", "Strauchtomaten");
 
         Assert.Null(main.Sections[1].Items[0].Icon);
         Assert.NotNull(main.Sections[0].Items[0].Icon);

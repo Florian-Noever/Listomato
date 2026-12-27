@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\catalog\articles.json" LogicalName="catalog/articles.json" />
-    <EmbeddedResource Include="..\languages\**\rules.json;..\languages\**\words.json;..\languages\**\misspellings.json" LogicalName="languages/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\languages\**\rules.json;..\languages\**\words.json;..\languages\**\extra-words.json;..\languages\**\misspellings.json" LogicalName="languages/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

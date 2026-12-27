@@ -16,6 +16,11 @@
   "itemName": "Name",
   "save": "Save",
   "delete": "Delete",
+  "itemDepartment": "Department",
+  "chooseIcon": "Choose a symbol",
+  "searchIcon": "Search symbols",
+  "automaticIcon": "Automatic",
+  "back": "Back",
   "departments": {
     "Produce": "Fruit & vegetables",
     "Bakery": "Bakery",

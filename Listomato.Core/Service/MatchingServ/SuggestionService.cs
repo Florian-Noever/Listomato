@@ -12,7 +12,7 @@ internal sealed class SuggestionService : ISuggestionService
     private const double TypoInFirstLetterScore = 35;
     private const double MistakePenalty = 30;
     private const double PopularityWeight = 10;
-    private const double PreferredWordBonus = 5;
+    private const double PreferredWordBonus = 15;
     private const double MissingLetterPenalty = 0.8;
 
     private readonly WordIndex _index;
@@ -55,8 +55,14 @@ internal sealed class SuggestionService : ISuggestionService
             .DistinctBy(word => word.Article.Id)
             .Take(count)];
 
-    private static double GetScore(WordStart start)
-        => GetBaseScore(start) + start.Word.Article.Popularity * PopularityWeight + (start.Word.IsPreferred ? PreferredWordBonus : 0) - start.MissingLetters * MissingLetterPenalty;
+    private static double GetScore(WordStart start) => GetBaseScore(start) + GetWordScore(start.Word) - start.MissingLetters * MissingLetterPenalty;
+
+    private static double GetWordScore(CatalogWord word) => word.Use switch
+    {
+        WordUse.Preferred => word.Article.Popularity * PopularityWeight + PreferredWordBonus,
+        WordUse.Usual => word.Article.Popularity * PopularityWeight,
+        _ => 0,
+    };
 
     private static double GetBaseScore(WordStart start) => start switch
     {

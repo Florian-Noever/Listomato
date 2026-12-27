@@ -2,23 +2,45 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="using:Listomato.Views"
              xmlns:vm="using:Listomato.ViewModels"
-             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="260"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="360"
              x:Class="Listomato.Views.ItemEditorView"
              x:DataType="vm:ItemEditorViewModel">
 
-    <StackPanel Classes="sheet">
-        <TextBlock Classes="title-large" Text="{Binding Texts.EditItem}"/>
-        <TextBox Text="{Binding Name}" PlaceholderText="{Binding Texts.ItemName}" AutomationProperties.Name="{Binding Texts.ItemName}"
-                 TextInputOptions.AutoCapitalization="True" TextInputOptions.ReturnKeyType="Done">
-            <TextBox.KeyBindings>
-                <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}"/>
-            </TextBox.KeyBindings>
-        </TextBox>
-        <DockPanel LastChildFill="False">
-            <Button DockPanel.Dock="Left" Classes="text destructive" Content="{Binding Texts.Delete}" Command="{Binding DeleteCommand}"/>
-            <Button DockPanel.Dock="Right" Content="{Binding Texts.Save}" Command="{Binding SaveCommand}"/>
-        </DockPanel>
-    </StackPanel>
+    <Panel>
+        <StackPanel Classes="sheet" IsVisible="{Binding !IsPicking}">
+            <TextBlock Classes="title-large" Text="{Binding Texts.EditItem}"/>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Button Classes="symbol chosen" Command="{Binding ChooseIconCommand}" AutomationProperties.Name="{Binding Texts.ChooseIcon}" ToolTip.Tip="{Binding Texts.ChooseIcon}">
+                    <Panel>
+                        <Image Source="{Binding Icon}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        <m3c:Avatar Text="{Binding Name}" Size="36" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
+                    </Panel>
+                </Button>
+                <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="{Binding Texts.ItemName}" AutomationProperties.Name="{Binding Texts.ItemName}"
+                         TextInputOptions.AutoCapitalization="True" TextInputOptions.ReturnKeyType="Done">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}"/>
+                    </TextBox.KeyBindings>
+                </TextBox>
+            </Grid>
+            <ComboBox ItemsSource="{Binding Departments}" SelectedItem="{Binding Department}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.ItemDepartment}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DepartmentChoice">
+                        <TextBlock Text="{Binding Name}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Left" Classes="text destructive" Content="{Binding Texts.Delete}" Command="{Binding DeleteCommand}"/>
+                <Button DockPanel.Dock="Right" Content="{Binding Texts.Save}" Command="{Binding SaveCommand}"/>
+            </DockPanel>
+        </StackPanel>
+
+        <views:IconPickerView DataContext="{Binding Picker}" IsVisible="{Binding $parent[views:ItemEditorView].((vm:ItemEditorViewModel)DataContext).IsPicking}"
+                              BackCommand="{Binding $parent[views:ItemEditorView].((vm:ItemEditorViewModel)DataContext).StopChoosingCommand}"/>
+    </Panel>
 
 </UserControl>

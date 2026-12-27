@@ -1,3 +1,4 @@
+using Listomato.Core.Data.Catalog;
 using Listomato.Core.Repository.CatalogRepo;
 using Listomato.Core.Service.LanguageServ;
 
@@ -24,7 +25,7 @@ public sealed class EmbeddedCatalogRepositoryTests
     [Theory]
     [MemberData(nameof(LanguageCodes))]
     public void LoadLanguage_EveryArticle_HasOnePreferredWord(string code)
-        => Assert.All(_catalog.LoadLanguage(code).Words.GroupBy(word => word.Article.Id), words => Assert.Single(words, word => word.IsPreferred));
+        => Assert.All(_catalog.LoadLanguage(code).Words.GroupBy(word => word.Article.Id), words => Assert.Single(words, word => word.Use == WordUse.Preferred));
 
     [Theory]
     [MemberData(nameof(LanguageCodes))]

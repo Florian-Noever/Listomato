@@ -137,6 +137,11 @@ function toMatrix(transform) {
 }
 
 function toArgb(color, opacity) {
+    if (!color.startsWith('#')) {
+        if (opacity < 1) throw new Error(`The named color '${color}' cannot be transparent.`);
+        return color;
+    }
+
     const hex = color.length === 4 ? [...color.slice(1)].map(digit => digit + digit).join('') : color.slice(1);
     return opacity < 1 ? `#${Math.round(opacity * 255).toString(16).padStart(2, '0')}${hex}` : `#${hex}`;
 }

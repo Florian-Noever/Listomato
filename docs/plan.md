@@ -10,7 +10,7 @@
 | Web | Interpreted, not compiled ahead of time | Half the download: about 6.5 MB instead of 12 MB |
 | Symbols | Noto Emoji, converted to plain drawing data | No SVG library needed, and the same look everywhere |
 | Word recognition | Own code with Snowball stemmers | As accurate as SymSpell on mistyped words, and it also completes words and understands compounds |
-| Word data | Own core catalogue; Open Food Facts is to fill the gaps (ODbL, so its data stays in a folder of its own) | It lacks everyday words such as "Klopapier" |
+| Word data | Own catalogue only | The word lists of Open Food Facts lack everyday words such as "Klopapier", and only its product database is clearly under an open data licence: the lists are part of its AGPL code |
 | Sharing | Only by link in version 1, live sync later | Works without a server |
 
 ### The share link
@@ -24,7 +24,7 @@
 
 1. **Foundation** (done): all platforms, storage, catalogue, word recognition, symbols, list with check marks and suggestions.
 2. **List** (done): delete with undo, edit, clear what is done, hint for items that are on the list already.
-3. **Catalogue**: 600 to 800 articles, common misspellings such as "Majonäse", Open Food Facts, own symbol for an item.
+3. **Catalogue** (done): 750 articles with 2,700 words, common misspellings such as "Majonäse", own symbol and department for an item.
 4. **Input**: amounts such as "2 kg potatoes", automatic correction with undo, what is bought often first.
 5. **Several lists and sharing**: lists, share link with QR code, settings, screen stays on while shopping.
 6. **Release**: offline web app, installers, updates, signing.

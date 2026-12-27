@@ -6,7 +6,7 @@ namespace Listomato.Core.Service.MatchingServ;
 internal sealed class WordIndex
 {
     private const int MinLettersForTwoMistakes = 8;
-    private const int MinLettersForWrongStart = 6;
+    private const int MinLettersForWrongStart = 7;
     private const int MinLettersForWrongLetter = 5;
     private const int MinModifierLength = 3;
     private const int PopularityWeight = 2;
@@ -40,7 +40,7 @@ internal sealed class WordIndex
         }
 
         _byMisspelling = language.Misspellings.ToDictionary(entry => TextFolding.Fold(entry.Key), entry => _bySpelling[TextFolding.Fold(entry.Value)]);
-        _parts = [.. _words.SelectMany(GetParts), .. _byMisspelling.Select(entry => new WordPart(entry.Key, entry.Value, IsWhole: true))];
+        _parts = [.. _words.SelectMany(GetParts), .. _byMisspelling.Select(entry => new WordPart(entry.Key, entry.Value, IsWhole: true, Mistakes: 1))];
         Array.Sort(_parts, static (left, right) => string.CompareOrdinal(left.Text, right.Text));
     }
 
@@ -70,7 +70,7 @@ internal sealed class WordIndex
     }
 
     public IEnumerable<WordStart> FindStarts(string text)
-        => FindParts(text).Select(part => new WordStart(part.Word, part.Text.Length - text.Length, part.IsWhole));
+        => FindParts(text).Select(part => new WordStart(part.Word, part.Text.Length - text.Length, part.IsWhole, part.Mistakes));
 
     /// <summary>Finds words whose start differs from the text by typing mistakes: one in short texts, two in long ones.</summary>
     public IEnumerable<WordStart> FindStartsWithMistakes(string text)

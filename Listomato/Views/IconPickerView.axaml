@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Listomato.ViewModels"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:icons="using:Material3.Avalonia.Icons"
+             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="480"
+             x:Class="Listomato.Views.IconPickerView"
+             x:DataType="vm:IconPickerViewModel"
+             x:Name="Root"
+             Choices="{Binding Choices}">
+
+    <StackPanel Classes="sheet" Spacing="12">
+        <DockPanel HorizontalSpacing="4">
+            <m3c:IconButton DockPanel.Dock="Left" Margin="-12,0,0,0" Command="{Binding #Root.BackCommand}" AutomationProperties.Name="{Binding Texts.Back}">
+                <PathIcon Data="{x:Static icons:MaterialSymbols.ArrowBack}"/>
+            </m3c:IconButton>
+            <Button DockPanel.Dock="Right" Classes="text" Content="{Binding Texts.AutomaticIcon}" Command="{Binding PickCommand}" CommandParameter="{x:Null}"/>
+            <TextBlock Classes="title-large" Text="{Binding Texts.ChooseIcon}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBox Text="{Binding Search}" PlaceholderText="{Binding Texts.SearchIcon}" AutomationProperties.Name="{Binding Texts.SearchIcon}"/>
+        <ScrollViewer Name="Scroller" Height="{StaticResource IconPickerHeight}">
+            <!-- Only the rows in sight exist, as drawing all symbols would take browsers seconds. -->
+            <ItemsControl ItemsSource="{Binding #Root.Rows}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:IconRow">
+                        <ItemsControl ItemsSource="{Binding Choices}" HorizontalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:IconChoice">
+                                    <Button Classes="symbol" Command="{Binding #Root.((vm:IconPickerViewModel)DataContext).PickCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
+                                        <Image Source="{Binding Image}"/>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </StackPanel>
+
+</UserControl>

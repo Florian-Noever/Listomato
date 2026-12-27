@@ -11,12 +11,15 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
     private const string ArticlesFile = "catalog/articles.json";
     private const string LanguagesFolder = "languages/";
     private const string WordsFile = "/words.json";
+    private const string ExtraWordsFile = "/extra-words.json";
     private const string RulesFile = "/rules.json";
     private const string MisspellingsFile = "/misspellings.json";
 
     private static readonly Assembly _assembly = typeof(EmbeddedCatalogRepository).Assembly;
 
     private readonly Lazy<IReadOnlyDictionary<string, CatalogArticle>> _articles = new(LoadArticles);
+
+    public IReadOnlyList<CatalogArticle> Articles => [.. _articles.Value.Values.OrderBy(article => article.Department)];
 
     public IReadOnlyList<string> LanguageCodes { get; } = [.. _assembly.GetManifestResourceNames()
         .Where(name => name.StartsWith(LanguagesFolder, StringComparison.Ordinal) && name.EndsWith(WordsFile, StringComparison.Ordinal))
@@ -30,9 +33,13 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
 
         var rules = Read(LanguagesFolder + code + RulesFile, CatalogJsonContext.Default.LanguageRules);
         var words = Read(LanguagesFolder + code + WordsFile, CatalogJsonContext.Default.DictionaryStringStringArray);
+        var extraWords = Read(LanguagesFolder + code + ExtraWordsFile, CatalogJsonContext.Default.DictionaryStringStringArray);
         var misspellings = Read(LanguagesFolder + code + MisspellingsFile, CatalogJsonContext.Default.DictionaryStringString);
-        return new LanguagePack(code, rules, [.. words.SelectMany(entry => entry.Value.Select((text, index) => new CatalogWord(text, _articles.Value[entry.Key], IsPreferred: index == 0)))], misspellings);
+        return new LanguagePack(code, rules, [.. CreateWords(words, WordUse.Preferred, WordUse.Usual), .. CreateWords(extraWords, WordUse.Rare, WordUse.Rare)], misspellings);
     }
+
+    private IEnumerable<CatalogWord> CreateWords(Dictionary<string, string[]> words, WordUse first, WordUse others)
+        => words.SelectMany(entry => entry.Value.Select((text, index) => new CatalogWord(text, _articles.Value[entry.Key], index == 0 ? first : others)));
 
     private static Dictionary<string, CatalogArticle> LoadArticles()
         => Read(ArticlesFile, CatalogJsonContext.Default.DictionaryStringArticleEntry)

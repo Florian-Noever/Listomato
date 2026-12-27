@@ -4,4 +4,5 @@
     <FontFamily x:Key="Md3FontFamilyBrand">Roboto, Segoe UI, Noto Sans, fonts:Inter#Inter</FontFamily>
 
     <x:Double x:Key="ContentMaxWidth">640</x:Double>
+    <x:Double x:Key="IconPickerHeight">300</x:Double>
 </ResourceDictionary>

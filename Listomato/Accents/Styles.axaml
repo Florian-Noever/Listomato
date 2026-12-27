@@ -63,7 +63,41 @@
                 <Setter Property="IsVisible" Value="True"/>
             </Style>
         </ControlTheme>
+
+        <!-- A button that shows only a symbol. It is kept simple because there are hundreds of them. -->
+        <ControlTheme x:Key="SymbolButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="{StaticResource Md3CornerMedium}"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Width" Value="52"/>
+            <Setter Property="Height" Value="52"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighestBrush}"/>
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="Background" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
+            </Style>
+        </ControlTheme>
     </Styles.Resources>
+
+    <Style Selector="Button.symbol">
+        <Setter Property="Theme" Value="{StaticResource SymbolButton}"/>
+    </Style>
+
+    <Style Selector="Button.symbol.chosen">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighestBrush}"/>
+        <Setter Property="Width" Value="56"/>
+        <Setter Property="Height" Value="56"/>
+    </Style>
 
     <Style Selector="TextBlock.muted">
         <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>

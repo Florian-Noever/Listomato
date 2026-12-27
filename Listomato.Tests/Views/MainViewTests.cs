@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.VisualTree;
 
 using Listomato.Controls;
+using Listomato.Service.IconServ;
 using Listomato.ViewModels;
 using Listomato.Views;
 
@@ -235,6 +236,39 @@ public sealed class MainViewTests : IDisposable
 
         Assert.True(afterFirst < GetRow("Tomaten").Bounds.Height);
         Assert.True(scroller.Offset.Y > scroller.Viewport.Height / 2);
+    }
+
+    [AvaloniaFact]
+    public void Editor_ChosenSymbolAndDepartment_AreUsedFromThenOn()
+    {
+        AddItems("Zaubertrank");
+        HeadlessInput.RightClick(GetRow());
+
+        _main.Editor.ChooseIconCommand.Execute(null);
+        HeadlessInput.Render();
+        HeadlessInput.Click(Find<IconPickerView>().Single().GetVisualDescendants().OfType<Button>().First(button => button.DataContext is IconChoice { Name: "carrot" }));
+        _main.Editor.Department = _main.Editor.Departments.First(department => department.Name == "Getränke");
+        _main.Editor.SaveCommand.Execute(null);
+        HeadlessInput.Render();
+        AddItems("zaubertränke");
+
+        Assert.Equal("Getränke", Assert.Single(_main.Sections).Name);
+        Assert.Same(_services.GetRequiredService<IIconService>().GetImage("carrot"), _main.Sections[0].Items[0].Icon);
+    }
+
+    [AvaloniaFact]
+    public void IconPicker_SearchedByAWord_ShowsTheSymbolsOfItsArticles()
+    {
+        AddItems("Zaubertrank");
+        HeadlessInput.RightClick(GetRow());
+        _main.Editor.ChooseIconCommand.Execute(null);
+        var all = _main.Editor.Picker.Choices.Count;
+
+        _main.Editor.Picker.Search = "hund";
+
+        Assert.True(all > 200);
+        Assert.Equal("dog-face", _main.Editor.Picker.Choices[0].Name);
+        Assert.InRange(_main.Editor.Picker.Choices.Count, 1, 18);
     }
 
     private void AddItems(params string[] items)

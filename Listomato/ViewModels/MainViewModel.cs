@@ -1,14 +1,18 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 
+using Avalonia.Media;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using Listomato.Core.Data.Catalog;
 using Listomato.Core.Data.Lists;
+using Listomato.Core.Service.LookServ;
 using Listomato.Core.Service.MatchingServ;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
+using Listomato.Core.Service.VocabularyServ;
 using Listomato.Data;
 using Listomato.Extensions;
 using Listomato.Service.IconServ;
@@ -56,7 +60,8 @@ public sealed partial class MainViewModel : ObservableObject
     public bool ShowsItemActionsHint => IsReady && Sections.Count > 0 && !_settings.Current.KnowsItemActions;
 
     private readonly IShoppingListService _lists;
-    private readonly IArticleMatcher _matcher;
+    private readonly ILookService _looks;
+    private readonly IVocabularyService _vocabulary;
     private readonly ISuggestionService _suggestions;
     private readonly IIconService _icons;
     private readonly IKeyboardService _keyboard;
@@ -69,7 +74,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public MainViewModel(
         IShoppingListService lists,
-        IArticleMatcher matcher,
+        ILookService looks,
+        IVocabularyService vocabulary,
         ISuggestionService suggestions,
         IIconService icons,
         IKeyboardService keyboard,
@@ -80,7 +86,8 @@ public sealed partial class MainViewModel : ObservableObject
         AppTexts texts)
     {
         _lists = lists;
-        _matcher = matcher;
+        _looks = looks;
+        _vocabulary = vocabulary;
         _suggestions = suggestions;
         _icons = icons;
         _keyboard = keyboard;
@@ -93,6 +100,7 @@ public sealed partial class MainViewModel : ObservableObject
         _done = new SectionViewModel(Texts.DoneSection) { ClearCommand = ClearDoneCommand };
 
         _lists.Changed += ShowList;
+        _vocabulary.Changed += ShowList;
         _settings.Changed += () => OnPropertyChanged(nameof(ShowsItemActionsHint));
         Initialization = InitializeAsync();
     }
@@ -123,11 +131,12 @@ public sealed partial class MainViewModel : ObservableObject
     private void ClearDone() => _removal.RemoveChecked();
 
     partial void OnInputChanged(string value)
-        => Suggestions.SyncWith([.. _suggestions.Suggest(value, SuggestionCount).Select(word => new SuggestionViewModel(word.Text, _icons.GetImage(word.Article.Icon), _lists.IsOpen(word.Text)))]);
+        => Suggestions.SyncWith([.. _suggestions.Suggest(value, SuggestionCount).Select(word => new SuggestionViewModel(word.Text, GetIcon(_looks.GetLook(word.Text)), _lists.IsOpen(word.Text)))]);
 
     private async Task InitializeAsync()
     {
         await _settings.LoadAsync();
+        await _vocabulary.LoadAsync();
         await _lists.LoadAsync();
         IsReady = true;
         ShowList();
@@ -151,7 +160,7 @@ public sealed partial class MainViewModel : ObservableObject
         var open = items.Where(item => !item.IsChecked).ToList();
         var done = items.Where(item => item.IsChecked).ToList();
 
-        List<SectionViewModel> sections = [.. open.GroupBy(item => item.Department).OrderBy(department => department.Key).Select(department => Fill(_departments[department.Key], [.. department]))];
+        List<SectionViewModel> sections = [.. open.GroupBy(item => item.Look.Department).OrderBy(department => department.Key).Select(department => Fill(_departments[department.Key], [.. department]))];
         if (done.Count > 0)
             sections.Add(Fill(_done, done));
 
@@ -170,15 +179,17 @@ public sealed partial class MainViewModel : ObservableObject
 
     private ItemViewModel GetItem(ShoppingItem item)
     {
-        if (_items.TryGetValue(item.Id, out var known) && known.Name == item.Name)
+        var look = _looks.GetLook(item.Name);
+        if (_items.TryGetValue(item.Id, out var known) && known.Name == item.Name && known.Look == look)
         {
             known.IsChecked = item.IsChecked;
             return known;
         }
 
-        var article = _matcher.Match(item.Name)?.Word.Article;
-        return _items[item.Id] = new ItemViewModel(item, article?.Department ?? Department.Other, article is null ? null : _icons.GetImage(article.Icon), _lists);
+        return _items[item.Id] = new ItemViewModel(item, look, GetIcon(look), _lists);
     }
+
+    private IImage? GetIcon(ItemLook look) => look.Icon is null ? null : _icons.GetImage(look.Icon);
 
     private string GetCountText(int open, int done)
     {

@@ -22,6 +22,11 @@ public sealed record AppTexts
     public required string Undo { get; init; }
     public required string EditItem { get; init; }
     public required string ItemName { get; init; }
+    public required string ItemDepartment { get; init; }
+    public required string ChooseIcon { get; init; }
+    public required string SearchIcon { get; init; }
+    public required string AutomaticIcon { get; init; }
+    public required string Back { get; init; }
     public required string Save { get; init; }
     public required string Delete { get; init; }
     public required IReadOnlyDictionary<Department, string> Departments { get; init; }

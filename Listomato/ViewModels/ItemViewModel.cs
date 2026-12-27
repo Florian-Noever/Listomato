@@ -12,9 +12,9 @@ public sealed partial class ItemViewModel : ObservableObject
 {
     public Guid Id { get; }
     public string Name { get; }
-    public Department Department { get; }
+    public ItemLook Look { get; }
 
-    /// <summary>The symbol of the article; null when the entry was not recognized.</summary>
+    /// <summary>The symbol of the item; null when it was not recognized.</summary>
     public IImage? Icon { get; }
 
     [ObservableProperty]
@@ -22,12 +22,12 @@ public sealed partial class ItemViewModel : ObservableObject
 
     private readonly IShoppingListService _lists;
 
-    public ItemViewModel(ShoppingItem item, Department department, IImage? icon, IShoppingListService lists)
+    public ItemViewModel(ShoppingItem item, ItemLook look, IImage? icon, IShoppingListService lists)
     {
-        Id = item.Id;
         _lists = lists;
+        Id = item.Id;
         Name = item.Name;
-        Department = department;
+        Look = look;
         Icon = icon;
         IsChecked = item.IsChecked;
     }

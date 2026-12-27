@@ -26,6 +26,12 @@ public sealed class SuggestionServiceTests
     [Fact]
     public void Suggest_StartOfASynonym_OffersTheSynonym() => Assert.Equal("Paradeiser", _german.Suggest("parad", Count)[0].Text);
 
+    [Theory]
+    [InlineData("w", "Toilettenpapier")]
+    [InlineData("e", "Kartoffeln")]
+    [InlineData("h", "Havarti")]
+    public void Suggest_SingleLetter_OffersNoMisspelledOrRareWords(string text, string unexpected) => Assert.DoesNotContain(unexpected, _german.Suggest(text, 6).Select(word => word.Text));
+
     [Fact]
     public void Suggest_LaterWordOfAPhrase_OffersThePhrase() => Assert.Contains("Pommes frites", _german.Suggest("frit", Count).Select(word => word.Text));
 

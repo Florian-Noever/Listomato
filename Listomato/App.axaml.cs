@@ -6,6 +6,7 @@ using Listomato.Core.Extensions;
 using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
+using Listomato.Core.Service.VocabularyServ;
 using Listomato.Repository.IconRepo;
 using Listomato.Repository.TextRepo;
 using Listomato.Service.IconServ;
@@ -61,7 +62,10 @@ public sealed partial class App : Application
     public static Task FlushStoredStateAsync()
         => Services is null
             ? Task.CompletedTask
-            : Task.WhenAll(Services.GetRequiredService<IShoppingListService>().FlushAsync(), Services.GetRequiredService<ISettingsService>().FlushAsync());
+            : Task.WhenAll(
+                Services.GetRequiredService<IShoppingListService>().FlushAsync(),
+                Services.GetRequiredService<IVocabularyService>().FlushAsync(),
+                Services.GetRequiredService<ISettingsService>().FlushAsync());
 
     internal static void ConfigureServices(IServiceCollection services)
     {
@@ -101,6 +105,7 @@ public sealed partial class App : Application
         // view models
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<ItemEditorViewModel>();
+        services.AddSingleton<IconPickerViewModel>();
 
         ConfigurePlatformServices?.Invoke(services);
     }

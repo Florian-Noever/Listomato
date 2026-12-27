@@ -16,6 +16,11 @@
   "itemName": "Name",
   "save": "Speichern",
   "delete": "Löschen",
+  "itemDepartment": "Abteilung",
+  "chooseIcon": "Symbol wählen",
+  "searchIcon": "Symbol suchen",
+  "automaticIcon": "Automatisch",
+  "back": "Zurück",
   "departments": {
     "Produce": "Obst & Gemüse",
     "Bakery": "Backwaren",

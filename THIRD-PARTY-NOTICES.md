@@ -4,7 +4,7 @@ Listomato includes or links the following third-party software. Each part is use
 
 ## Noto Emoji
 
-The symbols of the articles and of the app are Noto Emoji, converted by `tools/icons` into the drawing data in `Listomato/Assets/Icons/products.json`. They come from the package `@iconify-json/noto`. https://github.com/googlefonts/noto-emoji
+The symbols of the articles and of the app are Noto Emoji, converted by `tools/icons` into the drawing data in `Listomato/Assets/Icons`. They come from the package `@iconify-json/noto`. https://github.com/googlefonts/noto-emoji
 
 - Licence: Apache License 2.0. Copyright Google Inc.
 

@@ -13,6 +13,7 @@ internal sealed class ArticleMatcher : IArticleMatcher
 
     private readonly WordIndex _index;
     private readonly HashSet<string> _shortHeads;
+    private readonly Dictionary<string, string> _keys = [];
 
     public ArticleMatcher(WordIndex index)
     {
@@ -37,6 +38,14 @@ internal sealed class ArticleMatcher : IArticleMatcher
     {
         ArgumentNullException.ThrowIfNull(text);
 
+        if (!_keys.TryGetValue(text, out var key))
+            _keys[text] = key = CreateKey(text);
+
+        return key;
+    }
+
+    private string CreateKey(string text)
+    {
         var folded = TextFolding.Fold(text);
         return folded.Length == 0 ? text.Trim() : _index.StemAll(_index.Respell(folded) ?? folded);
     }
