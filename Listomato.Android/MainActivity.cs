@@ -5,7 +5,9 @@ using Avalonia.Android;
 
 namespace Listomato.Android;
 
+// The name is fixed because Android drops the icon from the home screen when it changes.
 [Activity(
+    Name = "io.github.florian_noever.listomato.MainActivity",
     Theme = "@style/Theme.Listomato",
     Icon = "@mipmap/ic_launcher",
     MainLauncher = true,
