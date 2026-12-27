@@ -1,0 +1,23 @@
+{
+  "listName": "Shopping list",
+  "openCount": "{0} open",
+  "doneCount": "{0} done",
+  "doneSection": "Done",
+  "emptyList": "Your list is empty.",
+  "addHint": "What do you need?",
+  "add": "Add",
+  "departments": {
+    "Produce": "Fruit & vegetables",
+    "Bakery": "Bakery",
+    "Meat": "Meat & fish",
+    "Chilled": "Chilled",
+    "Pantry": "Pantry",
+    "Sweets": "Sweets & snacks",
+    "Drinks": "Drinks",
+    "Frozen": "Frozen",
+    "Household": "Household",
+    "Care": "Personal care",
+    "Pets": "Pets",
+    "Other": "Other"
+  }
+}

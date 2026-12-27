@@ -1,0 +1,23 @@
+{
+  "listName": "Einkaufsliste",
+  "openCount": "{0} offen",
+  "doneCount": "{0} erledigt",
+  "doneSection": "Erledigt",
+  "emptyList": "Deine Liste ist leer.",
+  "addHint": "Was brauchst du?",
+  "add": "Hinzufügen",
+  "departments": {
+    "Produce": "Obst & Gemüse",
+    "Bakery": "Backwaren",
+    "Meat": "Fleisch & Fisch",
+    "Chilled": "Kühlregal",
+    "Pantry": "Vorrat",
+    "Sweets": "Süßes & Snacks",
+    "Drinks": "Getränke",
+    "Frozen": "Tiefkühl",
+    "Household": "Haushalt",
+    "Care": "Drogerie",
+    "Pets": "Tierbedarf",
+    "Other": "Sonstiges"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "listomato-icons",
+  "description": "Converts the Noto Emoji the catalogue names into the drawing data the app ships",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node convert.mjs"
+  },
+  "devDependencies": {
+    "@iconify-json/noto": "1.2.10",
+    "svg-parser": "2.0.4",
+    "svgpath": "2.8.0"
+  }
+}

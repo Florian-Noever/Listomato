@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:Listomato.Controls"
+             xmlns:vm="using:Listomato.ViewModels"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:icons="using:Material3.Avalonia.Icons"
+             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="892"
+             x:Class="Listomato.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             x:Name="Root"
+             Background="{DynamicResource Md3SurfaceBrush}"
+             TopLevel.AutoSafeAreaPadding="False"
+             TopLevel.SystemBarColor="{DynamicResource Md3SurfaceBrush}">
+
+    <DockPanel Name="Page">
+        <StackPanel DockPanel.Dock="Top" Margin="20,16,20,4" MaxWidth="{StaticResource ContentMaxWidth}">
+            <TextBlock Classes="headline-small" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Classes="body-medium muted" Text="{Binding CountText}"/>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Md3SurfaceContainerBrush}">
+            <StackPanel Name="InputBar" Margin="16,12,16,16" MaxWidth="{StaticResource ContentMaxWidth}">
+                <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding !!Suggestions.Count}" Margin="0,0,0,10">
+                    <ItemsControl ItemsSource="{Binding Suggestions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SuggestionViewModel">
+                                <!-- Not focusable, so that the text box keeps the focus and the on-screen keyboard stays open. -->
+                                <m3c:SuggestionChip Content="{Binding Name}" Focusable="False"
+                                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).AddSuggestionCommand}" CommandParameter="{Binding}">
+                                    <m3c:SuggestionChip.Icon>
+                                        <Image Source="{Binding Icon}" Width="18" Height="18"/>
+                                    </m3c:SuggestionChip.Icon>
+                                </m3c:SuggestionChip>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <Panel>
+                    <controls:EntryBox Classes="entry" TypedText="{Binding Input}" PlaceholderText="{Binding Texts.AddHint}" AutomationProperties.Name="{Binding Texts.AddHint}"
+                             TextInputOptions.AutoCapitalization="True" TextInputOptions.ReturnKeyType="Go">
+                        <controls:EntryBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding AddCommand}"/>
+                        </controls:EntryBox.KeyBindings>
+                    </controls:EntryBox>
+                    <m3c:IconButton Variant="Filled" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Focusable="False"
+                                    Command="{Binding AddCommand}" AutomationProperties.Name="{Binding Texts.Add}">
+                        <PathIcon Data="{x:Static icons:MaterialSymbols.Add}"/>
+                    </m3c:IconButton>
+                </Panel>
+            </StackPanel>
+        </Border>
+
+        <Panel>
+            <TextBlock Classes="body-large muted" Text="{Binding Texts.EmptyList}" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Sections}" Margin="16,0,16,16" MaxWidth="{StaticResource ContentMaxWidth}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SectionViewModel">
+                            <StackPanel>
+                                <TextBlock Classes="label-large section" Text="{Binding Name}" AutomationProperties.HeadingLevel="2"/>
+                                <Border CornerRadius="{StaticResource Md3CornerLarge}" ClipToBounds="True">
+                                    <ItemsControl ItemsSource="{Binding Items}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="2"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ItemViewModel">
+                                                <CheckBox Classes="item" Theme="{StaticResource ItemRow}" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Name}">
+                                                    <Grid ColumnDefinitions="32,*" ColumnSpacing="14">
+                                                        <Image Source="{Binding Icon}" Width="32" Height="32" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                                        <m3c:Avatar Text="{Binding Name}" Size="32" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                                        <TextBlock Grid.Column="1" Classes="body-large name" Text="{Binding Name}"/>
+                                                    </Grid>
+                                                </CheckBox>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Panel>
+    </DockPanel>
+
+</UserControl>

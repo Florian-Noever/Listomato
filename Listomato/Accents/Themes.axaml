@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <FontFamily x:Key="Md3FontFamilyPlain">Roboto, Segoe UI, Noto Sans, fonts:Inter#Inter</FontFamily>
+    <FontFamily x:Key="Md3FontFamilyBrand">Roboto, Segoe UI, Noto Sans, fonts:Inter#Inter</FontFamily>
+
+    <x:Double x:Key="ContentMaxWidth">640</x:Double>
+</ResourceDictionary>

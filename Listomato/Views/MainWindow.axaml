@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Listomato.Views.MainWindow"
+        Icon="/Assets/icon-x256.png"
+        Title="Listomato"
+        Width="460" Height="860"
+        MinWidth="320" MinHeight="400"
+        WindowStartupLocation="CenterScreen">
+
+</Window>
