@@ -9,6 +9,7 @@ namespace Listomato.Views;
 public sealed partial class MainView : UserControl
 {
     private readonly Thickness _inputBarMargin;
+    private TopLevel? _root;
     private IInsetsManager? _systemBars;
     private IInputPane? _keyboard;
 
@@ -23,14 +24,14 @@ public sealed partial class MainView : UserControl
     {
         base.OnAttachedToVisualTree(e);
 
-        var root = TopLevel.GetTopLevel(this);
-        _systemBars = root?.InsetsManager;
-        _keyboard = root?.InputPane;
+        _root = TopLevel.GetTopLevel(this);
+        _systemBars = _root?.InsetsManager;
+        _keyboard = _root?.InputPane;
 
-        if (_systemBars is not null)
-            _systemBars.SafeAreaChanged += OnSafeAreaChanged;
-        if (_keyboard is not null)
-            _keyboard.StateChanged += OnKeyboardStateChanged;
+        // Android measures its bars before it knows the scaling of the screen, and does not report them again afterwards.
+        _root?.ScalingChanged += OnScalingChanged;
+        _systemBars?.SafeAreaChanged += OnSafeAreaChanged;
+        _keyboard?.StateChanged += OnKeyboardStateChanged;
         KeepClearOfSystem();
     }
 
@@ -38,13 +39,15 @@ public sealed partial class MainView : UserControl
     {
         base.OnDetachedFromVisualTree(e);
 
-        if (_systemBars is not null)
-            _systemBars.SafeAreaChanged -= OnSafeAreaChanged;
-        if (_keyboard is not null)
-            _keyboard.StateChanged -= OnKeyboardStateChanged;
+        _root?.ScalingChanged -= OnScalingChanged;
+        _systemBars?.SafeAreaChanged -= OnSafeAreaChanged;
+        _keyboard?.StateChanged -= OnKeyboardStateChanged;
+        _root = null;
         _systemBars = null;
         _keyboard = null;
     }
+
+    private void OnScalingChanged(object? sender, EventArgs e) => KeepClearOfSystem();
 
     private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) => KeepClearOfSystem();
 
@@ -64,10 +67,10 @@ public sealed partial class MainView : UserControl
 
     private double GetHeightCoveredByKeyboard()
     {
-        if (_keyboard is not { State: InputPaneState.Open } keyboard || TopLevel.GetTopLevel(this) is not { } root)
+        if (_root is null || _keyboard is not { State: InputPaneState.Open } keyboard)
             return 0;
 
-        var bottom = this.TranslatePoint(new Point(0, Bounds.Height), root)?.Y ?? Bounds.Height;
+        var bottom = this.TranslatePoint(new Point(0, Bounds.Height), _root)?.Y ?? Bounds.Height;
         return Math.Max(0, bottom - keyboard.OccludedRect.Top);
     }
 }
