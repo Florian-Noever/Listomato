@@ -8,19 +8,21 @@ namespace Listomato.Repository.IconRepo;
 
 public sealed class AssetIconRepository : IIconRepository
 {
-    private static readonly Uri _source = new("avares://Listomato/Assets/Icons/products.json");
+    private const string Extension = ".json";
 
-    private readonly Lazy<JsonDocument> _icons = new(Load);
+    private static readonly Uri _folder = new("avares://Listomato/Assets/Icons/");
+
+    public IReadOnlyList<string> Names { get; } = [.. AssetLoader.GetAssets(_folder, baseUri: null).Select(asset => Path.GetFileNameWithoutExtension(asset.AbsolutePath)).Order(StringComparer.Ordinal)];
 
     public IReadOnlyList<IconLayer>? Find(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        return _icons.Value.RootElement.TryGetProperty(name, out var layers) ? layers.Deserialize(IconJsonContext.Default.IconLayerArray) : null;
-    }
 
-    private static JsonDocument Load()
-    {
-        using var stream = AssetLoader.Open(_source);
-        return JsonDocument.Parse(stream);
+        var source = new Uri(_folder, name + Extension);
+        if (!AssetLoader.Exists(source))
+            return null;
+
+        using var stream = AssetLoader.Open(source);
+        return JsonSerializer.Deserialize(stream, IconJsonContext.Default.IconLayerArray);
     }
 }

@@ -38,8 +38,8 @@ public sealed class ArticleMatcherTests
     [InlineData("Tomaten passiert", MatchKind.Stem)]
     [InlineData("reife Tomaten", MatchKind.Part)]
     [InlineData("Bio passierte Tomaten", MatchKind.Part)]
-    [InlineData("Strauchtomaten", MatchKind.Compound)]
-    [InlineData("reife Strauchtomaten", MatchKind.Compound)]
+    [InlineData("Partytomaten", MatchKind.Compound)]
+    [InlineData("reife Partytomaten", MatchKind.Compound)]
     [InlineData("Tomtaen", MatchKind.Typo)]
     public void Match_Entry_TellsHowItWasRecognized(string text, MatchKind expected) => Assert.Equal(expected, _german.Match(text)?.Kind);
 

@@ -8,7 +8,7 @@ internal sealed class ArticleMatcher : IArticleMatcher
     private const int MinWordLength = 3;
     private const int MinTypoLength = 4;
     private const int MinModifierLength = 3;
-    private const int MinLongHeadLength = 4;
+    private const int MinLongHeadLength = 5;
     private const int PopularFrom = 5;
 
     private readonly WordIndex _index;
@@ -53,6 +53,8 @@ internal sealed class ArticleMatcher : IArticleMatcher
     {
         if (_index.FindSpelling(text) is { } spelled)
             return new ArticleMatch(spelled, MatchKind.Spelling);
+        if (_index.FindMisspelling(text) is { } meant)
+            return new ArticleMatch(meant, MatchKind.Typo);
 
         return _index.FindStem(text) is { } related ? new ArticleMatch(related, MatchKind.Stem) : null;
     }
@@ -96,7 +98,7 @@ internal sealed class ArticleMatcher : IArticleMatcher
     /// </summary>
     private ArticleMatch? MatchWord(string word)
     {
-        if (MatchKnown(word) is { } known)
+        if ((MatchKnown(word) ?? MatchWithoutSpace(word)) is { } known)
             return known;
 
         var compound = MatchCompound(word, out var isCertain);
@@ -109,6 +111,10 @@ internal sealed class ArticleMatcher : IArticleMatcher
 
         return CreateTypo(typo);
     }
+
+    /// <summary>Finds words the catalogue has in two, such as "soymilk".</summary>
+    private ArticleMatch? MatchWithoutSpace(string word)
+        => Enumerable.Range(1, word.Length - 1).Select(space => _index.FindSpelling(word.Insert(space, " "))).FirstOrDefault(found => found is not null) is { } split ? new ArticleMatch(split, MatchKind.Stem) : null;
 
     private static ArticleMatch? CreateTypo(CloseWord? close) => close is null ? null : new ArticleMatch(close.Word, MatchKind.Typo);
 

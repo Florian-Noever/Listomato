@@ -2,6 +2,6 @@
   "stemmer": "german",
   "headPosition": "First",
   "compoundLinks": ["", "e", "en", "er", "n", "s"],
-  "shortHeads": ["eis", "öl", "tee"],
+  "shortHeads": ["bier", "brot", "eier", "eis", "kohl", "käse", "mehl", "nuss", "obst", "öl", "pilz", "reis", "saft", "salz", "tee", "topf", "wein"],
   "spellings": { "ae": "a", "oe": "o", "ue": "u" }
 }

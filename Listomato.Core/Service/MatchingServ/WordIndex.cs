@@ -20,7 +20,8 @@ internal sealed class WordIndex
     private readonly IndexedWord[] _words;
     private readonly Dictionary<string, CatalogWord> _bySpelling = [];
     private readonly Dictionary<string, CatalogWord> _byStem = [];
-    private readonly (string Text, IndexedWord Word)[] _parts;
+    private readonly Dictionary<string, CatalogWord> _byMisspelling;
+    private readonly WordPart[] _parts;
 
     public WordIndex(LanguagePack language)
     {
@@ -38,11 +39,15 @@ internal sealed class WordIndex
             _byStem.TryAdd(StemAll(word.Folded), word.Word);
         }
 
-        _parts = [.. _words.SelectMany(word => GetParts(word.Folded).Select(part => (part, word)))];
+        _byMisspelling = language.Misspellings.ToDictionary(entry => TextFolding.Fold(entry.Key), entry => _bySpelling[TextFolding.Fold(entry.Value)]);
+        _parts = [.. _words.SelectMany(GetParts), .. _byMisspelling.Select(entry => new WordPart(entry.Key, entry.Value, IsWhole: true))];
         Array.Sort(_parts, static (left, right) => string.CompareOrdinal(left.Text, right.Text));
     }
 
     public CatalogWord? FindSpelling(string text) => _bySpelling.GetValueOrDefault(text);
+
+    /// <summary>Finds the word that a common misspelling stands for.</summary>
+    public CatalogWord? FindMisspelling(string text) => _byMisspelling.GetValueOrDefault(text);
 
     /// <summary>Finds a word by its stem; in a phrase the order of its words does not matter.</summary>
     public CatalogWord? FindStem(string text) => _byStem.GetValueOrDefault(StemAll(text));
@@ -65,7 +70,7 @@ internal sealed class WordIndex
     }
 
     public IEnumerable<WordStart> FindStarts(string text)
-        => FindParts(text).Select(part => new WordStart(part.Word.Word, part.Text.Length - text.Length, part.Text.Length == part.Word.Folded.Length));
+        => FindParts(text).Select(part => new WordStart(part.Word, part.Text.Length - text.Length, part.IsWhole));
 
     /// <summary>Finds words whose start differs from the text by typing mistakes: one in short texts, two in long ones.</summary>
     public IEnumerable<WordStart> FindStartsWithMistakes(string text)
@@ -116,14 +121,14 @@ internal sealed class WordIndex
 
     private static bool HaveSameLetters(string text, string word) => text.Order().SequenceEqual(word.Order());
 
-    private static IEnumerable<string> GetParts(string text)
+    private static IEnumerable<WordPart> GetParts(IndexedWord word)
     {
-        yield return text;
-        for (var space = text.IndexOf(' '); space >= 0; space = text.IndexOf(' ', space + 1))
-            yield return text[(space + 1)..];
+        yield return new WordPart(word.Folded, word.Word, IsWhole: true);
+        for (var space = word.Folded.IndexOf(' '); space >= 0; space = word.Folded.IndexOf(' ', space + 1))
+            yield return new WordPart(word.Folded[(space + 1)..], word.Word, IsWhole: false);
     }
 
-    private IEnumerable<(string Text, IndexedWord Word)> FindParts(string start)
+    private IEnumerable<WordPart> FindParts(string start)
     {
         for (var i = FindFirstPart(start); i < _parts.Length && _parts[i].Text.StartsWith(start, StringComparison.Ordinal); i++)
             yield return _parts[i];

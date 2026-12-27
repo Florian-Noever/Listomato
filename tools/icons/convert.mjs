@@ -1,11 +1,11 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { parse } from 'svg-parser';
 import svgpath from 'svgpath';
 
 const require = createRequire(import.meta.url);
 const catalogUrl = new URL('../../catalog/articles.json', import.meta.url);
-const outputUrl = new URL('../../Listomato/Assets/Icons/products.json', import.meta.url);
+const outputUrl = new URL('../../Listomato/Assets/Icons/', import.meta.url);
 
 const inheritedAttributes = ['fill', 'fill-rule', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'];
 const containers = new Set(['svg', 'g']);
@@ -15,8 +15,9 @@ const catalog = JSON.parse(await readFile(catalogUrl, 'utf8'));
 const noto = JSON.parse(await readFile(require.resolve('@iconify-json/noto/icons.json'), 'utf8'));
 const names = [...new Set(Object.values(catalog).map(article => article.icon))].sort();
 
-const icons = names.map(name => `  ${JSON.stringify(name)}: ${JSON.stringify(convertIcon(name))}`);
-await writeFile(outputUrl, `{\n${icons.join(',\n')}\n}\n`);
+await rm(outputUrl, { recursive: true, force: true });
+await mkdir(outputUrl);
+for (const name of names) await writeFile(new URL(`${name}.json`, outputUrl), `${JSON.stringify(convertIcon(name))}\n`);
 console.log(`Converted ${names.length} icons.`);
 
 function convertIcon(name) {
@@ -38,6 +39,8 @@ function collectLayers(element, inherited, definitions) {
     if (definitionsOnly.has(element.tagName)) return [];
 
     const style = inheritStyle(inherited, element.properties, definitions);
+    if (element.tagName === 'use') return collectLayers(resolveReference(element, definitions), style, definitions);
+
     return containers.has(element.tagName)
         ? element.children.flatMap(child => collectLayers(child, style, definitions))
         : [createLayer(element, style, definitions)];
@@ -96,8 +99,13 @@ function createGradient(element, shapeTransform) {
 
 function createClip(clipPath, transform, definitions) {
     let shape = clipPath.children[0];
-    while (shape.tagName === 'use') shape = definitions.get(shape.properties.href.slice(1));
+    while (shape.tagName === 'use') shape = resolveReference(shape, definitions);
     return toPath(shape, transform);
+}
+
+function resolveReference(element, definitions) {
+    if (element.properties.x || element.properties.y) throw new Error('Moved references are not supported.');
+    return definitions.get(element.properties.href.slice(1));
 }
 
 function resolveUrl(url, definitions) {

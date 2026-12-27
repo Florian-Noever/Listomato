@@ -12,6 +12,7 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
     private const string LanguagesFolder = "languages/";
     private const string WordsFile = "/words.json";
     private const string RulesFile = "/rules.json";
+    private const string MisspellingsFile = "/misspellings.json";
 
     private static readonly Assembly _assembly = typeof(EmbeddedCatalogRepository).Assembly;
 
@@ -29,7 +30,8 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
 
         var rules = Read(LanguagesFolder + code + RulesFile, CatalogJsonContext.Default.LanguageRules);
         var words = Read(LanguagesFolder + code + WordsFile, CatalogJsonContext.Default.DictionaryStringStringArray);
-        return new LanguagePack(code, rules, [.. words.SelectMany(entry => entry.Value.Select((text, index) => new CatalogWord(text, _articles.Value[entry.Key], IsPreferred: index == 0)))]);
+        var misspellings = Read(LanguagesFolder + code + MisspellingsFile, CatalogJsonContext.Default.DictionaryStringString);
+        return new LanguagePack(code, rules, [.. words.SelectMany(entry => entry.Value.Select((text, index) => new CatalogWord(text, _articles.Value[entry.Key], IsPreferred: index == 0)))], misspellings);
     }
 
     private static Dictionary<string, CatalogArticle> LoadArticles()
