@@ -11,6 +11,7 @@ namespace Listomato.Core.Service.ShareServ;
 public sealed partial class ListSharingService : IListSharingService
 {
     private const string ListKey = "#list=";
+    private const int MaxLines = 200;
 
     private readonly IAmountService _amounts;
     private readonly ShareAddress _address;
@@ -35,14 +36,14 @@ public sealed partial class ListSharingService : IListSharingService
     public bool IsList(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return LinkPattern.IsMatch(text) || ReadLines(text).Skip(1).Any();
+        return LinkPattern.IsMatch(text) || ReadLines(text).Entries.Count > 1;
     }
 
     public SharedList? Read(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        var list = LinkPattern.Match(text) is { Success: true } link ? ReadLink(link.Groups[1].Value) : new SharedList(null, [.. ReadLines(text)]);
+        var list = LinkPattern.Match(text) is { Success: true } link ? ReadLink(link.Groups[1].Value) : ReadLines(text);
         return list.Entries.Count == 0 ? null : list;
     }
 
@@ -62,11 +63,18 @@ public sealed partial class ListSharingService : IListSharingService
         }
     }
 
-    private IEnumerable<ParsedEntry> ReadLines(string text)
-        => text.Split('\n').Select(line => BulletPattern.Replace(line, "").Trim()).Where(line => line.Any(char.IsLetterOrDigit)).Select(_amounts.Split);
+    /// <summary>Takes every line for an entry. A first line without a bullet above others that have one is the name of the list.</summary>
+    private SharedList ReadLines(string text)
+    {
+        string[] lines = [.. text.Split('\n', StringSplitOptions.TrimEntries).Where(line => line.Any(char.IsLetterOrDigit)).Take(MaxLines)];
+        var hasName = lines.Length > 1 && !BulletPattern.IsMatch(lines[0]) && lines.Skip(1).All(BulletPattern.IsMatch);
+        return new SharedList(
+            hasName ? lines[0].TrimEnd(':') : null,
+            [.. lines.Skip(hasName ? 1 : 0).Select(line => _amounts.Split(BulletPattern.Replace(line, "")))]);
+    }
 
     /// <summary>Computes a CRC-8, which reveals links that were cut off or changed on their way.</summary>
-    private static byte GetChecksum(byte[] bytes)
+    internal static byte GetChecksum(byte[] bytes)
     {
         const int polynomial = 0x07;
 

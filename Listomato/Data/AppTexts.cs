@@ -45,8 +45,6 @@ public sealed record AppTexts
     public required string EditList { get; init; }
     public required string ListNameHint { get; init; }
     public required string ListRemoved { get; init; }
-    public required string CurrentList { get; init; }
-    public required string Share { get; init; }
     public required string ShareList { get; init; }
     public required string ShareHint { get; init; }
     public required string CopyLink { get; init; }

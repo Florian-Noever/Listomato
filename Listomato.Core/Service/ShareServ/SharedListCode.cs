@@ -99,10 +99,19 @@ internal sealed class SharedListCode
         WriteOptional(writer, amount.Size, WriteAmount);
     }
 
-    private Amount ReadAmount(BitReader reader)
+    private Amount ReadAmount(BitReader reader) => ReadPlainAmount(reader) with { Size = ReadOptional(reader, ReadSize) };
+
+    /// <summary>Reads what each one holds. It has no size of its own, as a manipulated link could otherwise nest them without an end.</summary>
+    private Amount ReadSize(BitReader reader)
+    {
+        var size = ReadPlainAmount(reader);
+        return reader.ReadBit() ? throw new InvalidDataException("An amount is nested too deeply.") : size;
+    }
+
+    private Amount ReadPlainAmount(BitReader reader)
     {
         decimal? value = reader.ReadBit() ? ReadValue(reader) : null;
-        return new Amount(value, ReadOptional(reader, ReadUnit), ReadOptional(reader, ReadAmount));
+        return new Amount(value, ReadOptional(reader, ReadUnit));
     }
 
     private static void WriteValue(BitWriter writer, decimal value)

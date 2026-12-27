@@ -1,3 +1,5 @@
+using System.Buffers.Text;
+
 using Listomato.Core.Data.Lists;
 using Listomato.Core.Service.AmountServ;
 using Listomato.Core.Service.EntryServ;
@@ -93,6 +95,49 @@ public sealed class ListSharingServiceTests
             damaged => Assert.False(Assert.Throws<ShareLinkException>(() => core.Get<IListSharingService>().Read(damaged)).IsFromNewerVersion));
     }
 
+    [Theory]
+    [InlineData(20_000)]
+    [InlineData(200)]
+    public async Task Read_LinkMadeOfTheSameBits_IsDamagedAtMost(int length)
+    {
+        var sharing = (await TestCore.StartAsync()).Get<IListSharingService>();
+
+        foreach (var filler in (byte[])[0x00, 0xFF, 0x55, 0xAA, 0x92, 0x24, 0x49, 0xDB])
+        {
+            byte[] bytes = [0x11, .. Enumerable.Repeat(filler, length)];
+            var link = Address + Base64Url.EncodeToString([.. bytes, ListSharingService.GetChecksum(bytes)]);
+
+            if (Record.Exception(() => sharing.Read(link)) is { } exception)
+                Assert.IsType<ShareLinkException>(exception);
+        }
+    }
+
+    [Fact]
+    public async Task Read_NestedAmounts_IsDamaged()
+    {
+        var bits = new BitWriter();
+        bits.Write(SharedListCode.Version, 4);
+        bits.WriteBit(false);
+        bits.WriteNumber(1, 4);
+        bits.Write(0, 9);
+        bits.WriteBit(true);
+        for (var depth = 0; depth < 100_000; depth++)
+            bits.Write(0b001, 3);
+        var bytes = bits.ToArray();
+        var link = Address + Base64Url.EncodeToString([.. bytes, ListSharingService.GetChecksum(bytes)]);
+
+        var sharing = (await TestCore.StartAsync()).Get<IListSharingService>();
+        Assert.Throws<ShareLinkException>(() => sharing.Read(link));
+    }
+
+    [Fact]
+    public async Task Read_VeryLongText_TakesOnlyItsFirstLines()
+    {
+        var shared = (await TestCore.StartAsync()).Get<IListSharingService>().Read(string.Join('\n', Enumerable.Repeat("Milch", 10_000)));
+
+        Assert.Equal(200, shared?.Entries.Count);
+    }
+
     [Fact]
     public async Task Read_LinkOfANewerVersion_AsksForAnUpdate()
     {
@@ -110,6 +155,18 @@ public sealed class ListSharingServiceTests
 
         Assert.Equal(["Kartoffeln", "Milch", "Brot", "Eier", "Zwiebeln"], shared!.Entries.Select(entry => entry.Name));
         Assert.Equal((new Amount(2, "kg"), new Amount(3, null)), (shared.Entries[0].Amount, shared.Entries[^1].Amount));
+    }
+
+    [Theory]
+    [InlineData("Grillen am Samstag:\n- 8 Würstchen\n- Grillkohle", "Grillen am Samstag", "Würstchen, Grillkohle")]
+    [InlineData("Milch\nBrot", null, "Milch, Brot")]
+    [InlineData("- Milch\nBrot", null, "Milch, Brot")]
+    [InlineData("Milch", null, "Milch")]
+    public async Task Read_HeadingAboveBullets_IsTheNameOfTheList(string text, string? name, string entries)
+    {
+        var shared = (await TestCore.StartAsync()).Get<IListSharingService>().Read(text);
+
+        Assert.Equal((name, entries), (shared?.Name, string.Join(", ", shared!.Entries.Select(entry => entry.Name))));
     }
 
     [Theory]
