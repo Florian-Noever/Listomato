@@ -8,17 +8,13 @@ using Listomato.Service.SheetServ;
 
 namespace Listomato.ViewModels;
 
-/// <summary>Opens, creates, renames and deletes lists.</summary>
-public sealed partial class ListPickerViewModel : ObservableObject
+/// <summary>Opens, creates, renames and deletes lists; the second page names one.</summary>
+public sealed partial class ListPickerViewModel : SheetViewModel
 {
     public AppTexts Texts { get; }
 
     [ObservableProperty]
     public partial IReadOnlyList<ListChoice> Lists { get; private set; } = [];
-
-    /// <summary>Whether a list is being named instead of chosen.</summary>
-    [ObservableProperty]
-    public partial bool IsEditing { get; private set; }
 
     [ObservableProperty]
     public partial string EditorTitle { get; private set; } = "";
@@ -69,11 +65,8 @@ public sealed partial class ListPickerViewModel : ObservableObject
         EditedList = list;
         EditorTitle = list is null ? Texts.NewList : Texts.EditList;
         Name = list?.Name ?? "";
-        IsEditing = true;
+        IsOnSecondPage = true;
     }
-
-    [RelayCommand]
-    private void StopEditing() => ShowLists();
 
     [RelayCommand(CanExecute = nameof(CanSave))]
     private void Save()
@@ -102,7 +95,7 @@ public sealed partial class ListPickerViewModel : ObservableObject
 
     private void ShowLists()
     {
-        IsEditing = false;
+        IsOnSecondPage = false;
         Lists = [.. _lists.Lists.Select(list => new ListChoice(list.Id, Texts.GetName(list), Texts.DescribeCounts(list), list == _lists.Current))];
     }
 }

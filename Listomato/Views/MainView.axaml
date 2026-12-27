@@ -20,7 +20,7 @@
             </m3c:SnackbarHost>
         </DockPanel>
 
-        <controls:ModalSheet Content="{Binding Sheets.Content}" IsOpen="{Binding Sheets.IsOpen}" Padding="{Binding #Root.BottomMargin}">
+        <controls:ModalSheet Content="{Binding Sheets.Content}" BackCommand="{Binding Sheets.Content.GoBackCommand}" IsOpen="{Binding Sheets.IsOpen}" Padding="{Binding #Root.BottomMargin}">
             <controls:ModalSheet.DataTemplates>
                 <DataTemplate DataType="vm:ItemEditorViewModel">
                     <views:ItemEditorView/>

@@ -14,7 +14,7 @@ using Listomato.Service.SheetServ;
 namespace Listomato.ViewModels;
 
 /// <summary>Shows a list that someone has sent, and takes it over if the user wants to.</summary>
-public sealed partial class ImportViewModel : ObservableObject
+public sealed partial class ImportViewModel : SheetViewModel
 {
     public AppTexts Texts { get; }
     public string AddText => AppTexts.Fill(Texts.AddToList, Texts.GetName(_lists.Current));

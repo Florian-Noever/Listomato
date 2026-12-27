@@ -10,7 +10,7 @@
              x:DataType="vm:ItemEditorViewModel">
 
     <Panel>
-        <StackPanel Classes="sheet" IsVisible="{Binding !IsPicking}">
+        <StackPanel Classes="sheet" IsVisible="{Binding !IsOnSecondPage}">
             <TextBlock Classes="title-large" Text="{Binding Texts.EditItem}"/>
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                 <Button Classes="symbol chosen" Command="{Binding ChooseIconCommand}" AutomationProperties.Name="{Binding Texts.ChooseIcon}" ToolTip.Tip="{Binding Texts.ChooseIcon}">
@@ -46,8 +46,8 @@
             </DockPanel>
         </StackPanel>
 
-        <views:IconPickerView DataContext="{Binding Picker}" IsVisible="{Binding $parent[views:ItemEditorView].((vm:ItemEditorViewModel)DataContext).IsPicking}"
-                              BackCommand="{Binding $parent[views:ItemEditorView].((vm:ItemEditorViewModel)DataContext).StopChoosingCommand}"/>
+        <views:IconPickerView DataContext="{Binding Picker}" IsVisible="{Binding $parent[views:ItemEditorView].((vm:ItemEditorViewModel)DataContext).IsOnSecondPage}"
+                              BackCommand="{Binding $parent[views:ItemEditorView].((vm:ItemEditorViewModel)DataContext).GoBackCommand}"/>
     </Panel>
 
 </UserControl>

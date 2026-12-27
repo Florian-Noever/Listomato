@@ -1,3 +1,5 @@
+using System.Windows.Input;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -10,6 +12,8 @@ namespace Listomato.Controls;
 /// <summary>A bottom sheet that takes the keyboard focus while it is open, and that the back button of the system closes.</summary>
 public sealed class ModalSheet : BottomSheet
 {
+    public static readonly StyledProperty<ICommand?> BackCommandProperty = AvaloniaProperty.Register<ModalSheet, ICommand?>(nameof(BackCommand));
+
     private TopLevel? _root;
     private IInputElement? _focusedBefore;
 
@@ -17,6 +21,13 @@ public sealed class ModalSheet : BottomSheet
     {
         FocusAdorner = null;
         KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Cycle);
+    }
+
+    /// <summary>What the back button does instead of closing the sheet, as long as it can be executed.</summary>
+    public ICommand? BackCommand
+    {
+        get => GetValue(BackCommandProperty);
+        set => SetValue(BackCommandProperty, value);
     }
 
     protected override Type StyleKeyOverride => typeof(BottomSheet);
@@ -59,7 +70,10 @@ public sealed class ModalSheet : BottomSheet
         if (!IsOpen || e.Handled)
             return;
 
-        SetCurrentValue(IsOpenProperty, false);
+        if (BackCommand?.CanExecute(null) == true)
+            BackCommand.Execute(null);
+        else
+            SetCurrentValue(IsOpenProperty, false);
         e.Handled = true;
     }
 }

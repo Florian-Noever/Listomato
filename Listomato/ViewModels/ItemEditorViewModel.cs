@@ -16,16 +16,12 @@ using Listomato.Service.SheetServ;
 
 namespace Listomato.ViewModels;
 
-/// <summary>Changes or deletes one item of the list. The chosen symbol and department are remembered for the same entry on every list.</summary>
-public sealed partial class ItemEditorViewModel : ObservableObject
+/// <summary>Changes or deletes one item of the list, with the symbols to choose from on the second page. The chosen symbol and department are remembered for the same entry on every list.</summary>
+public sealed partial class ItemEditorViewModel : SheetViewModel
 {
     public AppTexts Texts { get; }
     public IconPickerViewModel Picker { get; }
     public IReadOnlyList<DepartmentChoice> Departments { get; }
-
-    /// <summary>Whether the symbols to choose from are shown instead of the item.</summary>
-    [ObservableProperty]
-    public partial bool IsPicking { get; private set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
@@ -85,7 +81,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
 
         _itemId = item.Item.Id;
         _hasOwnLook = false;
-        IsPicking = false;
+        IsOnSecondPage = false;
         Name = item.Name;
         AmountText = item.AmountText ?? "";
         ShowLook(_looks.GetLook(Name));
@@ -113,11 +109,8 @@ public sealed partial class ItemEditorViewModel : ObservableObject
     private void ChooseIcon()
     {
         Picker.Start();
-        IsPicking = true;
+        IsOnSecondPage = true;
     }
-
-    [RelayCommand]
-    private void StopChoosing() => IsPicking = false;
 
     partial void OnNameChanged(string value)
     {
@@ -138,7 +131,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
     {
         ShowLook(_look with { Icon = name ?? _looks.GetRecognizedLook(Name).Icon });
         _hasOwnLook = true;
-        IsPicking = false;
+        IsOnSecondPage = false;
     }
 
     private void ShowLook(ItemLook look)

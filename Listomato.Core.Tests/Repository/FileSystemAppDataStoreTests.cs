@@ -35,4 +35,23 @@ public sealed class FileSystemAppDataStoreTests : IDisposable
         Assert.All(stored, value => Assert.Equal(stored[0], value));
         Assert.Equal([Key], Directory.GetFiles(_directory).Select(Path.GetFileName));
     }
+
+    [Fact]
+    public async Task WriteAsync_NewLinuxUserWithoutAConfigurationFolder_CreatesIt()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Only Linux tells this folder through a variable.");
+        const string variable = "XDG_CONFIG_HOME";
+        var before = Environment.GetEnvironmentVariable(variable);
+        Environment.SetEnvironmentVariable(variable, _directory);
+        try
+        {
+            await new FileSystemAppDataStore().WriteAsync(Key, new byte[1], TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, before);
+        }
+
+        Assert.True(File.Exists(Path.Combine(_directory, "Listomato", Key)));
+    }
 }

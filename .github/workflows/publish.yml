@@ -114,8 +114,37 @@ jobs:
             artifacts/*-full.nupkg
             artifacts/releases.*.json
 
+  # The release is for phones only, but the emulator needs an x64 build. Both builds do not fit on one runner together with it.
+  verify-android:
+    name: Verify Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Florian-Noever/Florian-Noever/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install the Android workload
+        run: dotnet workload install android
+
+      - name: Install the Android SDK parts
+        run: dotnet build "$ANDROID_PROJECT" -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSDKLicenses=True -clp:ForceConsoleColor
+
+      - name: Publish
+        run: dotnet publish "$ANDROID_PROJECT" -c Release -r android-x64 -p:PublishDir="$RUNNER_TEMP/publish/" -clp:ForceConsoleColor
+
+      - name: Verify the app starts
+        uses: ./.github/actions/verify-android
+        with:
+          apk-path: ${{ runner.temp }}/publish/io.github.florian_noever.listomato-Signed.apk
+
   android:
     name: Release Android
+    needs: verify-android
     runs-on: ubuntu-latest
 
     permissions:
@@ -151,14 +180,13 @@ jobs:
           key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
           allow-debug-key: ${{ github.event_name != 'release' }}
 
-      # The release is for phones only, but the emulator of the runner needs an x64 build.
-      - name: Publish for the emulator
-        run: dotnet publish "$ANDROID_PROJECT" -c Release -r android-x64 -p:PublishDir="$RUNNER_TEMP/emulator/" -clp:ForceConsoleColor
-
-      - name: Verify the app starts
-        uses: ./.github/actions/verify-android
+      - name: Keep the APK of a trial
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v7
         with:
-          apk-path: ${{ runner.temp }}/emulator/io.github.florian_noever.listomato-Signed.apk
+          name: android
+          path: ${{ steps.publish.outputs.apk-path }}
+          retention-days: 3
 
       - name: Upload to release
         if: github.event_name == 'release'

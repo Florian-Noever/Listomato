@@ -13,8 +13,8 @@ using Listomato.Service.UpdateServ;
 
 namespace Listomato.ViewModels;
 
-/// <summary>Lets the user change the settings, which take effect right away.</summary>
-public sealed partial class SettingsViewModel : ObservableObject
+/// <summary>Lets the user change the settings, which take effect right away; the second page shows the licences.</summary>
+public sealed partial class SettingsViewModel : SheetViewModel
 {
     public AppTexts Texts { get; }
     public IReadOnlyList<LanguageChoice> Languages => field ??= CreateLanguages();
@@ -23,10 +23,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool CanUpdate { get; }
     public string VersionText { get; }
     public string Licences => field ??= _notices.Load();
-
-    /// <summary>Whether the licences are shown instead of the settings.</summary>
-    [ObservableProperty]
-    public partial bool IsShowingLicences { get; private set; }
 
     public LanguageChoice Language
     {
@@ -88,15 +84,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public void Open()
     {
-        IsShowingLicences = false;
+        IsOnSecondPage = false;
         _sheets.Open(this);
     }
 
     [RelayCommand]
-    private void ShowLicences() => IsShowingLicences = true;
-
-    [RelayCommand]
-    private void HideLicences() => IsShowingLicences = false;
+    private void ShowLicences() => IsOnSecondPage = true;
 
     private void Update(Func<AppSettings, AppSettings> change) => _settings.Update(change);
 

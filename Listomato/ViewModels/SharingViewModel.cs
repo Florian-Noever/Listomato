@@ -15,7 +15,7 @@ using Listomato.Service.SheetServ;
 namespace Listomato.ViewModels;
 
 /// <summary>Shares the open list as a link and as a QR code of it.</summary>
-public sealed partial class SharingViewModel : ObservableObject
+public sealed partial class SharingViewModel : SheetViewModel
 {
     public AppTexts Texts { get; }
     public bool CanSend => _sender.IsSupported;

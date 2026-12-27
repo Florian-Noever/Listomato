@@ -27,6 +27,7 @@ runs:
         mkdir -p "$ANDROID_AVD_HOME"
         "$tools/sdkmanager" emulator "$IMAGE" > /dev/null
         "$tools/avdmanager" create avd --name verify --package "$IMAGE" --device medium_phone > /dev/null
+        echo "disk.dataPartition.size=2G" >> "$ANDROID_AVD_HOME/verify.avd/config.ini"
         nohup "$ANDROID_HOME/emulator/emulator" -avd verify -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect > "$log" 2>&1 &
         emulator=$!
 

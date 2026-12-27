@@ -10,7 +10,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        if (Screens.Primary is { } screen)
+        if ((Screens.Primary ?? Screens.All.FirstOrDefault()) is { } screen)
             Height = Math.Min(Height, screen.WorkingArea.Height / screen.Scaling * MaxScreenShare);
     }
 }

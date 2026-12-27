@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-using CommunityToolkit.Mvvm.ComponentModel;
+using Listomato.ViewModels;
 
 namespace Listomato.Service.SheetServ;
 
@@ -8,11 +8,11 @@ namespace Listomato.Service.SheetServ;
 public interface ISheetService : INotifyPropertyChanged
 {
     /// <summary>The view model of the open sheet, or of the last one, which can still be seen while it closes.</summary>
-    ObservableObject? Content { get; }
+    SheetViewModel? Content { get; }
 
     bool IsOpen { get; set; }
 
-    void Open(ObservableObject content);
+    void Open(SheetViewModel content);
 
     void Close();
 }

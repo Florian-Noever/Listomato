@@ -2,6 +2,7 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using Android.Views;
 
 using Avalonia.Android;
 
@@ -37,6 +38,13 @@ public sealed class MainActivity : AvaloniaMainActivity
         base.OnNewIntent(intent);
         Receive(intent);
     }
+
+    /// <summary>
+    /// Keeps the back key from the views, where Avalonia takes it for Escape. As it is a request to go back here as well, it would
+    /// close a sheet and leave the app at once.
+    /// </summary>
+    public override bool DispatchKeyEvent(KeyEvent? e)
+        => e?.KeyCode == Keycode.Back ? e.Dispatch(this, Window?.DecorView.KeyDispatcherState, this) : base.DispatchKeyEvent(e);
 
     /// <summary>Writes what is waiting to be stored, as Android may end the app at any time once it is in the background.</summary>
     protected override void OnStop()

@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
 using Listomato.Core.Service.ShoppingListServ;
@@ -169,6 +169,30 @@ public sealed class SheetTests : IDisposable
 
         Assert.Contains(licences, text => text?.Contains("Noto Emoji", StringComparison.Ordinal) == true);
         Assert.True(FindButton("Lizenzen").IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public void Back_LeavesTheSecondPageFirstAndThenTheSheet()
+    {
+        OpenLists();
+        InvokeButton("Neue Liste");
+
+        var first = GoBack();
+        var isOpen = _main.Sheets.IsOpen;
+        var second = GoBack();
+
+        Assert.Equal((true, true, true), (first, isOpen, second));
+        Assert.False(_main.Sheets.IsOpen);
+        Assert.False(GoBack());
+    }
+
+    /// <summary>Presses the back button of the system; the result tells whether the app has used it.</summary>
+    private bool GoBack()
+    {
+        var back = new RoutedEventArgs(TopLevel.BackRequestedEvent);
+        _window.RaiseEvent(back);
+        HeadlessInput.Render();
+        return back.Handled;
     }
 
     private void OpenLists()

@@ -12,7 +12,7 @@ public sealed class FileSystemAppDataStore : IAppDataStore
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _writeGates = new(StringComparer.OrdinalIgnoreCase);
 
     public FileSystemAppDataStore()
-        : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Constants.AppDataFolderName))
+        : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), Constants.AppDataFolderName))
     {
     }
 
