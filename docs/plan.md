@@ -1,0 +1,38 @@
+# Plan
+
+## Decisions
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| Platforms | Android and web first; Windows x64 and Linux x64 for development and in releases | |
+| Runtime | .NET 11, Avalonia 12.2, Material 3 through `Material3.Avalonia` | |
+| Android | Native AOT, although it is still experimental there; `PublishAot=false` goes back to CoreCLR | The app is a third smaller |
+| Web | Interpreted, not compiled ahead of time | Half the download: about 6.5 MB instead of 12 MB |
+| Symbols | Noto Emoji, converted to plain drawing data | No SVG library needed, and the same look everywhere |
+| Word recognition | Own code with Snowball stemmers | As accurate as SymSpell on mistyped words, and it also completes words and understands compounds |
+| Word data | Own core catalogue; Open Food Facts is to fill the gaps (ODbL, so its data stays in a folder of its own) | It lacks everyday words such as "Klopapier" |
+| Sharing | Only by link in version 1, live sync later | Works without a server |
+
+### The share link
+
+- The most common articles go in as numbers, everything else as compressed text next to them. 40 articles take about 210 characters that way instead of 450.
+- An article goes in as a number only when its name is exactly the one of the catalogue, so nothing the user typed is lost.
+- The table of numbers is frozen with the first release. New articles go in as text, so an older app can read every link.
+- Known articles show up in the language of whoever opens the link.
+
+## Stages
+
+1. **Foundation** (done): all platforms, storage, catalogue, word recognition, symbols, list with check marks and suggestions.
+2. **List**: delete with undo, edit, clear what is done, hint for items that are on the list already.
+3. **Catalogue**: 600 to 800 articles, common misspellings such as "Majonäse", Open Food Facts, own symbol for an item.
+4. **Input**: amounts such as "2 kg potatoes", automatic correction with undo, what is bought often first.
+5. **Several lists and sharing**: lists, share link with QR code, settings, screen stays on while shopping.
+6. **Release**: offline web app, installers, updates, signing.
+
+Later: live sync, Android widget, reminders, barcodes, recipes, prices.
+
+## To test on real devices
+
+- Android: time to start with Native AOT and with CoreCLR, typing with the on-screen keyboard.
+- Web on Android and iPhone: the text box stays above the keyboard, and suggestions show up while typing.
+- Windows: start and look.

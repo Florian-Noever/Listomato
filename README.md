@@ -1,1 +1,88 @@
 # Listomato
+
+A shopping list that recognizes what you type: it completes the word, finds the matching symbol and sorts it into the right department.
+
+> Work in progress: the first version with the basics is running, see [the plan](docs/plan.md).
+
+- **Quick to fill**: "to" suggests tomatoes, toast and tortillas, also with a typing mistake.
+- **Symbols for everything**: "Kirschtomaten", "reife Tomaten" and "Tomtaen" all get the tomato, from [Noto Emoji](https://github.com/googlefonts/noto-emoji).
+- **Sorted like the shop**: fruit & vegetables, bakery, chilled and so on, with what is done at the end.
+- **German and English**, in the language of the device.
+- **Android, web, Windows and Linux** from one code base.
+- **No account, no server**: the list is stored on the device.
+
+## Building
+
+Requirements:
+
+- .NET 11 SDK, with the `wasm-tools` workload for the web version and the `android` workload for the Android app.
+- For the Android app, the Android SDK and NDK (r27 or later), found through `ANDROID_HOME` and `ANDROID_NDK_HOME` or in their usual places.
+- Node.js, only to add symbols.
+
+Run the tests, the desktop app or the web version:
+
+```bash
+dotnet test
+```
+
+```bash
+dotnet run --project Listomato.Desktop
+```
+
+```bash
+dotnet run --project Listomato.Browser
+```
+
+Run the Android app on a connected phone or a running emulator:
+
+```bash
+dotnet build Listomato.Android -t:Run
+```
+
+The desktop app is published as a native executable compiled ahead of time, with its `release` publish profile:
+
+```bash
+dotnet publish Listomato.Desktop -p:PublishProfile=release -r win-x64
+```
+
+The Android app is compiled ahead of time as well when it is published. Native AOT is still experimental on Android; `-p:PublishAot=false` goes back to the standard runtime:
+
+```bash
+dotnet publish Listomato.Android -c Release
+```
+
+## Structure
+
+| Folder | Content |
+| --- | --- |
+| `Listomato.Core` | Lists, storage, catalogue and word recognition, without any UI |
+| `Listomato` | Views, view models and UI services shared by all platforms |
+| `Listomato.Android`, `Listomato.Browser`, `Listomato.Desktop` | The platform heads |
+| `catalog` | Articles with their department, symbol and popularity |
+| `languages` | One folder per language |
+| `tools/icons` | Converts the symbols the catalogue names |
+| `third-party/Snowball` | Word stemmers |
+
+### Add an article
+
+1. Add it to `catalog/articles.json`. The `icon` is a name from [Noto Emoji](https://icon-sets.iconify.design/noto/), the `popularity` a number from 1 to 9.
+2. Add its words to `words.json` in every folder of `languages`, the usual word first.
+3. If the icon is new, convert it:
+
+```bash
+npm --prefix tools/icons ci && npm --prefix tools/icons run build
+```
+
+### Add a language
+
+Add a folder named after its two-letter code to `languages`:
+
+- `words.json`: the words for every article
+- `texts.json`: the texts of the app
+- `rules.json`: how the language forms words, such as its [Snowball](third-party/Snowball/README.md) stemmer and whether the first or the last word of "Chips Paprika" names the article
+
+Tests check that no article or text is missing.
+
+## Third-party licences
+
+See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
