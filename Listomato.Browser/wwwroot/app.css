@@ -1,0 +1,61 @@
+body {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    overflow: hidden;
+    background: #f6fbf3;
+    color: #181d19;
+}
+
+/* HTML styles for the splash screen */
+.avalonia-splash {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    background: inherit;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    pointer-events: none;
+}
+
+.avalonia-splash h2 {
+    font-weight: 600;
+    font-size: 2rem;
+    margin: 0;
+}
+
+.splash-icon {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 1.25rem;
+    animation: splash-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes splash-pulse {
+    50% {
+        transform: scale(0.92);
+        opacity: 0.8;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .splash-icon {
+        animation: none;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    body {
+        background: #0f1511;
+        color: #dfe4dd;
+    }
+}
+
+.avalonia-splash.splash-close {
+    transition: opacity 200ms, display 200ms;
+    display: none;
+    opacity: 0;
+}

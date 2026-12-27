@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="Listomato.Android/Listomato.Android.csproj" />
+  <Project Path="Listomato.Browser/Listomato.Browser.csproj" />
+  <Project Path="Listomato.Core.Tests/Listomato.Core.Tests.csproj" />
+  <Project Path="Listomato.Core/Listomato.Core.csproj" />
+  <Project Path="Listomato.Desktop/Listomato.Desktop.csproj" />
+  <Project Path="Listomato.Tests/Listomato.Tests.csproj" />
+  <Project Path="Listomato/Listomato.csproj" />
+  <Project Path="third-party/Snowball/Snowball.csproj" />
+</Solution>
