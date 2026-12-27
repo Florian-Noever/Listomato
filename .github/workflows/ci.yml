@@ -1,0 +1,116 @@
+name: CI
+
+# Pushes run only for main, so a pull request runs once.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+  DOTNET_VERSION: 11.0.x
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Florian-Noever/Florian-Noever/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Test core
+        run: dotnet test Listomato.Core.Tests -c Release -clp:ForceConsoleColor
+
+      - name: Test UI
+        run: dotnet test Listomato.Tests -c Release -clp:ForceConsoleColor
+
+  desktop:
+    name: AOT ${{ matrix.runtime }}
+    runs-on: ${{ matrix.runtime == 'win-x64' && 'windows-latest' || 'ubuntu-latest' }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [win-x64, linux-x64]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Florian-Noever/Florian-Noever/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Publish
+        run: dotnet publish Listomato.Desktop -r ${{ matrix.runtime }} -p:PublishProfile=release -clp:ForceConsoleColor
+
+  browser:
+    name: Publish web
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Florian-Noever/Florian-Noever/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install wasm-tools
+        run: dotnet workload install wasm-tools
+
+      - name: Publish
+        run: dotnet publish Listomato.Browser -c Release -o publish-output -clp:ForceConsoleColor
+
+  android:
+    name: AOT Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Florian-Noever/Florian-Noever/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Publish
+        id: publish
+        uses: Florian-Noever/Florian-Noever/.github/actions/android-publish@v1
+        with:
+          project-path: Listomato.Android/Listomato.Android.csproj
+          version: 0.0.1
+          apk-path: artifacts/Listomato-android.apk
+          allow-debug-key: "true"
+
+      - name: Keep the APK for trying it out
+        uses: actions/upload-artifact@v7
+        with:
+          name: Listomato-android
+          path: ${{ steps.publish.outputs.apk-path }}
+          if-no-files-found: error
+          retention-days: 3
