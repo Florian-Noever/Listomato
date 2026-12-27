@@ -1,6 +1,7 @@
 using System.Text;
 
-using Listomato.Core.Repository.ShoppingListRepo;
+using Listomato.Core.Data.Lists;
+using Listomato.Core.Repository.DocumentRepo;
 using Listomato.Core.Service.AppDataServ;
 using Listomato.Core.Service.MatchingServ;
 using Listomato.Core.Service.ShoppingListServ;
@@ -50,12 +51,118 @@ public sealed class ShoppingListServiceTests
         Assert.Throws<ArgumentException>(() => service.Add(text));
     }
 
+    [Theory]
+    [InlineData("Tomaten", "tomate")]
+    [InlineData("Käse", "Kaese")]
+    [InlineData("reife Tomaten", "Tomaten, reif")]
+    [InlineData("Geschenk für Oma", "geschenk für oma")]
+    [InlineData("🎁", " 🎁")]
+    public async Task Add_WhatIsOpenAlready_LeavesTheListAsItIs(string listed, string text)
+    {
+        var service = await CreateLoadedAsync();
+        var item = service.Add(listed).Item;
+
+        var result = service.Add(text);
+
+        Assert.Equal(new AddResult(item, AddOutcome.AlreadyListed), result);
+        Assert.Equal([item], service.Current.Items);
+    }
+
+    [Theory]
+    [InlineData("Tomaten", "Kirschtomaten")]
+    [InlineData("Käse", "Gouda")]
+    [InlineData("🎁", "🎂")]
+    public async Task Add_SomethingSimilar_IsAnItemOfItsOwn(string listed, string text)
+    {
+        var service = await CreateLoadedAsync();
+        service.Add(listed);
+
+        Assert.Equal(AddOutcome.Added, service.Add(text).Outcome);
+        Assert.Equal(2, service.Current.Items.Count);
+    }
+
+    [Fact]
+    public async Task Add_WhatIsDone_IsToBeBoughtAgain()
+    {
+        var service = await CreateLoadedAsync();
+        var milk = service.Add("Milch").Item;
+        service.SetChecked(milk.Id, isChecked: true);
+
+        var result = service.Add("milch");
+
+        Assert.Equal((milk.Id, AddOutcome.Reopened), (result.Item.Id, result.Outcome));
+        Assert.False(Assert.Single(service.Current.Items).IsChecked);
+    }
+
+    [Fact]
+    public async Task IsOpen_TellsWhatIsStillToBeBought()
+    {
+        var service = await CreateLoadedAsync();
+        service.Add("Tomaten");
+        service.SetChecked(service.Add("Milch").Item.Id, isChecked: true);
+
+        Assert.Equal((true, false, false), (service.IsOpen("Tomate"), service.IsOpen("Milch"), service.IsOpen("Brot")));
+    }
+
+    [Fact]
+    public async Task Rename_IsSpelledAsInTheCatalogueAndKeepsTheRest()
+    {
+        var service = await CreateLoadedAsync();
+        var item = service.Add("Brot").Item;
+        service.SetChecked(item.Id, isChecked: true);
+
+        service.Rename(item.Id, "milch");
+
+        var renamed = Assert.Single(service.Current.Items);
+        Assert.Equal((item.Id, "Milch", true), (renamed.Id, renamed.Name, renamed.IsChecked));
+    }
+
+    [Fact]
+    public async Task Remove_ThenRestore_PutsTheItemBackInItsPlace()
+    {
+        var service = await CreateLoadedAsync("Brot", "Milch", "Käse");
+        var before = service.Current.Items;
+
+        var removed = service.Remove(before[1].Id);
+        var without = service.Current.Items;
+        service.Restore(removed);
+
+        Assert.Equal(["Brot", "Käse"], without.Select(item => item.Name));
+        Assert.Equal(before, service.Current.Items);
+    }
+
+    [Fact]
+    public async Task RemoveChecked_ThenRestore_PutsEverythingBackAndKeepsWhatIsNew()
+    {
+        var service = await CreateLoadedAsync("Brot", "Milch", "Käse", "Eier");
+        service.SetChecked(service.Current.Items[0].Id, isChecked: true);
+        service.SetChecked(service.Current.Items[2].Id, isChecked: true);
+
+        var removed = service.RemoveChecked();
+        var without = service.Current.Items.Select(item => item.Name).ToArray();
+        service.Add("Tee");
+        service.Restore(removed);
+
+        Assert.Equal(["Milch", "Eier"], without);
+        Assert.Equal(["Brot", "Milch", "Käse", "Eier", "Tee"], service.Current.Items.Select(item => item.Name));
+    }
+
+    [Fact]
+    public async Task Remove_UnknownItem_ChangesNothing()
+    {
+        var service = await CreateLoadedAsync("Brot");
+        service.Changed += () => Assert.Fail("Nothing was removed.");
+
+        Assert.Empty(service.Remove(Guid.NewGuid()));
+        Assert.Empty(service.RemoveChecked());
+    }
+
     [Fact]
     public async Task Changes_AreThereAfterARestart()
     {
         var service = await CreateLoadedAsync();
         service.Add("Milch");
-        service.SetChecked(service.Add("Brot").Id, isChecked: true);
+        service.SetChecked(service.Add("Brot").Item.Id, isChecked: true);
         await service.FlushAsync();
 
         var restarted = await CreateLoadedAsync();
@@ -68,8 +175,8 @@ public sealed class ShoppingListServiceTests
     public async Task SetChecked_ChangesOnlyTheItemAndItsTime()
     {
         var service = await CreateLoadedAsync();
-        var milk = service.Add("Milch");
-        var bread = service.Add("Brot");
+        var milk = service.Add("Milch").Item;
+        var bread = service.Add("Brot").Item;
         _clock.Now += TimeSpan.FromHours(1);
 
         service.SetChecked(bread.Id, isChecked: true);
@@ -84,7 +191,7 @@ public sealed class ShoppingListServiceTests
         var changes = 0;
         service.Changed += () => changes++;
 
-        var milk = service.Add("Milch");
+        var milk = service.Add("Milch").Item;
         service.SetChecked(milk.Id, isChecked: true);
         service.SetChecked(milk.Id, isChecked: true);
         service.SetChecked(Guid.NewGuid(), isChecked: true);
@@ -95,21 +202,21 @@ public sealed class ShoppingListServiceTests
     [Fact]
     public async Task LoadAsync_UnreadableList_KeepsACopyAndStartsEmpty()
     {
-        _store.Documents[ShoppingListRepository.StorageKey] = Encoding.UTF8.GetBytes("no json");
+        _store.Documents[DocumentFormats.ShoppingLists.Key] = Encoding.UTF8.GetBytes("no json");
 
         var service = await CreateLoadedAsync();
         service.Add("Milch");
         await service.FlushAsync();
 
         Assert.Single(service.Current.Items);
-        Assert.Contains(_store.Documents, document => document.Key != ShoppingListRepository.StorageKey && Encoding.UTF8.GetString(document.Value) == "no json");
+        Assert.Contains(_store.Documents, document => document.Key != DocumentFormats.ShoppingLists.Key && Encoding.UTF8.GetString(document.Value) == "no json");
     }
 
     [Fact]
     public async Task LoadAsync_StorageNotAvailable_NeverOverwritesTheStoredList()
     {
         var stored = Encoding.UTF8.GetBytes("""{ "lists": [] }""");
-        _store.Documents[ShoppingListRepository.StorageKey] = stored;
+        _store.Documents[DocumentFormats.ShoppingLists.Key] = stored;
         _store.IsFailing = true;
         var service = await CreateLoadedAsync();
         _store.IsFailing = false;
@@ -117,14 +224,16 @@ public sealed class ShoppingListServiceTests
         service.Add("Milch");
         await service.FlushAsync();
 
-        Assert.Same(stored, _store.Documents[ShoppingListRepository.StorageKey]);
+        Assert.Same(stored, _store.Documents[DocumentFormats.ShoppingLists.Key]);
     }
 
-    private async Task<ShoppingListService> CreateLoadedAsync()
+    private async Task<ShoppingListService> CreateLoadedAsync(params string[] items)
     {
         var unreadable = new UnreadableDataService(_store, _clock, NullLogger<UnreadableDataService>.Instance);
-        var service = new ShoppingListService(new ShoppingListRepository(_store), _matcher, unreadable, _clock, NullLogger<ShoppingListService>.Instance);
+        var service = new ShoppingListService(new JsonDocumentRepository<ShoppingListFile>(_store, DocumentFormats.ShoppingLists), _matcher, unreadable, _clock, NullLogger<ShoppingListService>.Instance);
         await service.LoadAsync(TestContext.Current.CancellationToken);
+        foreach (var item in items)
+            service.Add(item);
         return service;
     }
 }

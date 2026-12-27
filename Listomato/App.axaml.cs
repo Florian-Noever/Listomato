@@ -3,11 +3,15 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 
 using Listomato.Core.Extensions;
+using Listomato.Core.Service.LanguageServ;
+using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
 using Listomato.Repository.IconRepo;
 using Listomato.Repository.TextRepo;
 using Listomato.Service.IconServ;
+using Listomato.Service.ItemRemovalServ;
 using Listomato.Service.KeyboardServ;
+using Listomato.Service.NotificationServ;
 using Listomato.ViewModels;
 using Listomato.Views;
 
@@ -54,7 +58,10 @@ public sealed partial class App : Application
     }
 
     /// <summary>Waits until every change is stored, as the app can end at any time once it is closed or hidden.</summary>
-    public static Task FlushStoredStateAsync() => Services?.GetRequiredService<IShoppingListService>().FlushAsync() ?? Task.CompletedTask;
+    public static Task FlushStoredStateAsync()
+        => Services is null
+            ? Task.CompletedTask
+            : Task.WhenAll(Services.GetRequiredService<IShoppingListService>().FlushAsync(), Services.GetRequiredService<ISettingsService>().FlushAsync());
 
     internal static void ConfigureServices(IServiceCollection services)
     {
@@ -79,10 +86,13 @@ public sealed partial class App : Application
         // repositories
         services.AddSingleton<ITextRepository, EmbeddedTextRepository>();
         services.AddSingleton<IIconRepository, AssetIconRepository>();
+        services.AddSingleton(provider => provider.GetRequiredService<ITextRepository>().Load(provider.GetRequiredService<ILanguageService>().Code));
 
         // services
         services.AddSingleton<IIconService, IconService>();
         services.AddSingleton<IKeyboardService, PlatformKeyboardService>();
+        services.AddSingleton<INotificationService, NotificationService>();
+        services.AddSingleton<IItemRemovalService, ItemRemovalService>();
 
         // views
         services.AddTransient<MainWindow>();
@@ -90,6 +100,7 @@ public sealed partial class App : Application
 
         // view models
         services.AddSingleton<MainViewModel>();
+        services.AddSingleton<ItemEditorViewModel>();
 
         ConfigurePlatformServices?.Invoke(services);
     }

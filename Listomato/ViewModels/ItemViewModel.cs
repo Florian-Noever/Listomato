@@ -10,6 +10,7 @@ namespace Listomato.ViewModels;
 
 public sealed partial class ItemViewModel : ObservableObject
 {
+    public Guid Id { get; }
     public string Name { get; }
     public Department Department { get; }
 
@@ -19,12 +20,11 @@ public sealed partial class ItemViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsChecked { get; set; }
 
-    private readonly Guid _id;
     private readonly IShoppingListService _lists;
 
     public ItemViewModel(ShoppingItem item, Department department, IImage? icon, IShoppingListService lists)
     {
-        _id = item.Id;
+        Id = item.Id;
         _lists = lists;
         Name = item.Name;
         Department = department;
@@ -32,5 +32,5 @@ public sealed partial class ItemViewModel : ObservableObject
         IsChecked = item.IsChecked;
     }
 
-    partial void OnIsCheckedChanged(bool value) => _lists.SetChecked(_id, value);
+    partial void OnIsCheckedChanged(bool value) => _lists.SetChecked(Id, value);
 }

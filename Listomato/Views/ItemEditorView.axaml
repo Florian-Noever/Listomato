@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="260"
+             x:Class="Listomato.Views.ItemEditorView"
+             x:DataType="vm:ItemEditorViewModel">
+
+    <StackPanel Classes="sheet">
+        <TextBlock Classes="title-large" Text="{Binding Texts.EditItem}"/>
+        <TextBox Text="{Binding Name}" PlaceholderText="{Binding Texts.ItemName}" AutomationProperties.Name="{Binding Texts.ItemName}"
+                 TextInputOptions.AutoCapitalization="True" TextInputOptions.ReturnKeyType="Done">
+            <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}"/>
+            </TextBox.KeyBindings>
+        </TextBox>
+        <DockPanel LastChildFill="False">
+            <Button DockPanel.Dock="Left" Classes="text destructive" Content="{Binding Texts.Delete}" Command="{Binding DeleteCommand}"/>
+            <Button DockPanel.Dock="Right" Content="{Binding Texts.Save}" Command="{Binding SaveCommand}"/>
+        </DockPanel>
+    </StackPanel>
+
+</UserControl>

@@ -6,14 +6,15 @@ using CommunityToolkit.Mvvm.Input;
 
 using Listomato.Core.Data.Catalog;
 using Listomato.Core.Data.Lists;
-using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.MatchingServ;
+using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
 using Listomato.Data;
 using Listomato.Extensions;
-using Listomato.Repository.TextRepo;
 using Listomato.Service.IconServ;
+using Listomato.Service.ItemRemovalServ;
 using Listomato.Service.KeyboardServ;
+using Listomato.Service.NotificationServ;
 
 namespace Listomato.ViewModels;
 
@@ -23,6 +24,7 @@ public sealed partial class MainViewModel : ObservableObject
     private const string CountSeparator = " · ";
 
     public AppTexts Texts { get; }
+    public ItemEditorViewModel Editor { get; }
     public string Title => _lists.Current.Name ?? Texts.ListName;
 
     /// <summary>The departments with something left to buy, and below them what is done.</summary>
@@ -35,7 +37,6 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Whether the stored list is loaded, so that adding to it loses nothing.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
     public partial bool IsReady { get; private set; }
 
@@ -48,27 +49,48 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsEmpty => IsReady && Sections.Count == 0;
 
+    /// <summary>Whether to explain how items are edited and deleted, which the user has not done yet.</summary>
+    public bool ShowsItemActionsHint => IsReady && Sections.Count > 0 && !_settings.Current.KnowsItemActions;
+
     private readonly IShoppingListService _lists;
     private readonly IArticleMatcher _matcher;
     private readonly ISuggestionService _suggestions;
     private readonly IIconService _icons;
     private readonly IKeyboardService _keyboard;
+    private readonly INotificationService _notifications;
+    private readonly IItemRemovalService _removal;
+    private readonly ISettingsService _settings;
     private readonly Dictionary<Guid, ItemViewModel> _items = [];
     private readonly Dictionary<Department, SectionViewModel> _departments;
     private readonly SectionViewModel _done;
 
-    public MainViewModel(IShoppingListService lists, IArticleMatcher matcher, ISuggestionService suggestions, IIconService icons, IKeyboardService keyboard, ILanguageService language, ITextRepository texts)
+    public MainViewModel(
+        IShoppingListService lists,
+        IArticleMatcher matcher,
+        ISuggestionService suggestions,
+        IIconService icons,
+        IKeyboardService keyboard,
+        INotificationService notifications,
+        IItemRemovalService removal,
+        ISettingsService settings,
+        ItemEditorViewModel editor,
+        AppTexts texts)
     {
         _lists = lists;
         _matcher = matcher;
         _suggestions = suggestions;
         _icons = icons;
         _keyboard = keyboard;
-        Texts = texts.Load(language.Code);
+        _notifications = notifications;
+        _removal = removal;
+        _settings = settings;
+        Editor = editor;
+        Texts = texts;
         _departments = Texts.Departments.ToDictionary(department => department.Key, department => new SectionViewModel(department.Value));
-        _done = new SectionViewModel(Texts.DoneSection);
+        _done = new SectionViewModel(Texts.DoneSection) { ClearCommand = ClearDoneCommand };
 
         _lists.Changed += ShowList;
+        _settings.Changed += () => OnPropertyChanged(nameof(ShowsItemActionsHint));
         Initialization = InitializeAsync();
     }
 
@@ -80,22 +102,44 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void AddSuggestion(SuggestionViewModel suggestion) => AddItem(suggestion.Name);
 
+    [RelayCommand]
+    private void Edit(ItemViewModel item)
+    {
+        Editor.Open(item);
+        RememberItemActions();
+    }
+
+    [RelayCommand]
+    private void Delete(ItemViewModel item)
+    {
+        _removal.Remove(item.Id);
+        RememberItemActions();
+    }
+
+    [RelayCommand]
+    private void ClearDone() => _removal.RemoveChecked();
+
     partial void OnInputChanged(string value)
-        => Suggestions.SyncWith([.. _suggestions.Suggest(value, SuggestionCount).Select(word => new SuggestionViewModel(word.Text, _icons.GetImage(word.Article.Icon)))]);
+        => Suggestions.SyncWith([.. _suggestions.Suggest(value, SuggestionCount).Select(word => new SuggestionViewModel(word.Text, _icons.GetImage(word.Article.Icon), _lists.IsOpen(word.Text)))]);
 
     private async Task InitializeAsync()
     {
+        await _settings.LoadAsync();
         await _lists.LoadAsync();
-        ShowList();
         IsReady = true;
+        ShowList();
     }
 
     private void AddItem(string text)
     {
-        _lists.Add(text);
+        var result = _lists.Add(text);
         _keyboard.FinishWord();
         Input = "";
+        if (result.Outcome == AddOutcome.AlreadyListed)
+            _notifications.Show(string.Format(CultureInfo.CurrentCulture, Texts.AlreadyListed, result.Item.Name));
     }
+
+    private void RememberItemActions() => _settings.Update(settings => settings with { KnowsItemActions = true });
 
     private void ShowList()
     {
@@ -110,6 +154,7 @@ public sealed partial class MainViewModel : ObservableObject
         Sections.SyncWith(sections);
         CountText = GetCountText(open.Count, done.Count);
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(ShowsItemActionsHint));
         OnPropertyChanged(nameof(Title));
     }
 
@@ -121,8 +166,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     private ItemViewModel GetItem(ShoppingItem item)
     {
-        if (_items.TryGetValue(item.Id, out var known))
+        if (_items.TryGetValue(item.Id, out var known) && known.Name == item.Name)
+        {
+            known.IsChecked = item.IsChecked;
             return known;
+        }
 
         var article = _matcher.Match(item.Name)?.Word.Article;
         return _items[item.Id] = new ItemViewModel(item, article?.Department ?? Department.Other, article is null ? null : _icons.GetImage(article.Icon), _lists);

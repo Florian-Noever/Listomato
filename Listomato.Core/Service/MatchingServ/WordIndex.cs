@@ -47,6 +47,10 @@ internal sealed class WordIndex
     /// <summary>Finds a word by its stem; in a phrase the order of its words does not matter.</summary>
     public CatalogWord? FindStem(string text) => _byStem.GetValueOrDefault(StemAll(text));
 
+    /// <summary>Reduces every word of the text to its stem and puts them in a fixed order.</summary>
+    public string StemAll(string text)
+        => text.Contains(' ') ? string.Join(' ', text.Split(' ').Select(_stemmer.Stem).Order(StringComparer.Ordinal)) : _stemmer.Stem(text);
+
     /// <summary>Whether the text is a word that others can follow in a compound, such as "tomaten" and "erdbeer".</summary>
     public bool IsModifier(string text)
         => text.Length >= MinModifierLength
@@ -140,7 +144,4 @@ internal sealed class WordIndex
 
         return low;
     }
-
-    private string StemAll(string text)
-        => text.Contains(' ') ? string.Join(' ', text.Split(' ').Select(_stemmer.Stem).Order(StringComparer.Ordinal)) : _stemmer.Stem(text);
 }

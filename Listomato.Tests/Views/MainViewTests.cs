@@ -1,6 +1,8 @@
+using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 
 using Listomato.Controls;
@@ -15,6 +17,12 @@ namespace Listomato.Tests.Views;
 
 public sealed class MainViewTests : IDisposable
 {
+    private static readonly Vector _farLeft = new(-260, 4);
+    private static readonly Vector _farRight = new(260, -4);
+
+    private static readonly TimeSpan _longPress = TimeSpan.FromMilliseconds(800);
+    private static readonly TimeSpan _slowTap = TimeSpan.FromMilliseconds(400);
+
     private readonly ServiceProvider _services = TestServices.Create();
     private readonly MainWindow _window;
     private readonly MainViewModel _main;
@@ -38,12 +46,9 @@ public sealed class MainViewTests : IDisposable
     [AvaloniaFact]
     public void Enter_AfterTyping_AddsTheItemAndIsReadyForTheNext()
     {
-        HeadlessInput.Click(_entry);
+        AddItems("Milch", "Brot");
 
-        TypeItem("Milch");
-        TypeItem("Brot");
-
-        Assert.Equal(["Brot", "Milch"], GetRows().Select(row => AutomationPeerOf(row).GetName()));
+        Assert.Equal(["Brot", "Milch"], GetNames());
         Assert.True(_entry.IsFocused);
         Assert.Equal("", _entry.Text ?? "");
     }
@@ -56,42 +61,185 @@ public sealed class MainViewTests : IDisposable
 
         HeadlessInput.Click(Find<SuggestionChip>().First());
 
-        Assert.Equal("Tomaten", AutomationPeerOf(Assert.Single(GetRows())).GetName());
+        Assert.Equal(["Tomaten"], GetNames());
         Assert.True(_entry.IsFocused);
     }
 
     [AvaloniaFact]
     public void Row_ClickedAnywhere_ChecksTheItem()
     {
-        HeadlessInput.Click(_entry);
-        TypeItem("Milch");
+        AddItems("Milch");
 
-        HeadlessInput.Click(Assert.Single(GetRows()));
+        HeadlessInput.Click(GetRow());
 
         Assert.Equal("0 offen · 1 erledigt", _main.CountText);
-        Assert.True(Assert.Single(GetRows()).IsChecked);
+        Assert.True(GetRow().IsChecked);
     }
 
     [AvaloniaFact]
     public void Row_ForScreenReaders_IsOneCheckBoxWithTheNameOfTheItem()
     {
-        HeadlessInput.Click(_entry);
-        TypeItem("Milch");
+        AddItems("Milch");
 
-        var row = AutomationPeerOf(Assert.Single(GetRows()));
+        var row = ControlAutomationPeer.CreatePeerForElement(GetRow());
 
         Assert.Equal((AutomationControlType.CheckBox, "Milch"), (row.GetAutomationControlType(), row.GetName()));
     }
 
-    private void TypeItem(string text)
+    [AvaloniaFact]
+    public async Task Row_SwipedToEitherSide_IsDeletedAndCanBePutBack()
     {
-        HeadlessInput.Type(_window, text);
-        HeadlessInput.PressEnter(_window);
+        AddItems("Milch", "Brot");
+
+        await HeadlessInput.SwipeAsync(GetRow("Milch"), _farLeft);
+        var afterLeft = GetNames();
+        ClickSnackbar();
+        var afterUndo = GetNames();
+        await HeadlessInput.SwipeAsync(GetRow("Brot"), _farRight);
+
+        Assert.Equal(["Brot"], afterLeft);
+        Assert.Equal(["Brot", "Milch"], afterUndo);
+        Assert.Equal(["Milch"], GetNames());
     }
+
+    [AvaloniaFact]
+    public async Task Row_SwipedSlowly_IsDeletedAndDoesNotOpenTheEditor()
+    {
+        AddItems("Milch");
+
+        await HeadlessInput.SwipeAsync(GetRow(), _farLeft, isSlow: true);
+
+        Assert.Empty(GetNames());
+        Assert.False(_main.Editor.IsOpen);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(-60, 0)]
+    [InlineData(-200, 180)]
+    public async Task Row_SwipedNotFarEnoughOrDownwards_StaysAsItIs(double x, double y)
+    {
+        AddItems("Milch");
+
+        await HeadlessInput.SwipeAsync(GetRow(), new Vector(x, y));
+
+        Assert.False(GetRow().IsChecked);
+        Assert.False(_main.Editor.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public async Task Row_Held_OpensTheEditorWithoutCheckingTheItem()
+    {
+        AddItems("Milch");
+
+        await HeadlessInput.HoldAsync(GetRow(), _longPress);
+
+        Assert.True(_main.Editor.IsOpen);
+        Assert.Equal("Milch", _main.Editor.Name);
+        Assert.False(GetRow().IsChecked);
+    }
+
+    [AvaloniaFact]
+    public async Task Row_TappedSlowly_IsCheckedAndNotEdited()
+    {
+        AddItems("Milch");
+        GetRow().HoldTime = TimeSpan.FromMinutes(1);
+
+        await HeadlessInput.HoldAsync(GetRow(), _slowTap);
+        await HeadlessInput.SettleAsync();
+
+        Assert.True(GetRow().IsChecked);
+        Assert.False(_main.Editor.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Row_RightClicked_CanBeRenamed()
+    {
+        AddItems("Milch");
+
+        HeadlessInput.RightClick(GetRow());
+        _main.Editor.Name = "Käse";
+        _main.Editor.SaveCommand.Execute(null);
+        HeadlessInput.Render();
+
+        Assert.Equal(["Käse"], GetNames());
+        Assert.False(_main.Editor.IsOpen);
+        Assert.Equal("Kühlregal", _main.Sections[0].Name);
+    }
+
+    [AvaloniaFact]
+    public void Row_ClickedAfterItWasEdited_IsCheckedAsUsual()
+    {
+        AddItems("Milch");
+        HeadlessInput.RightClick(GetRow());
+        HeadlessInput.Press(_window, PhysicalKey.Escape);
+
+        HeadlessInput.Click(GetRow());
+
+        Assert.True(GetRow().IsChecked);
+    }
+
+    [AvaloniaFact]
+    public void Row_OnTheKeyboard_IsEditedWithF2AndDeletedWithDelete()
+    {
+        AddItems("Milch", "Brot");
+        GetRow("Brot").Focus(NavigationMethod.Tab);
+
+        HeadlessInput.Press(_window, PhysicalKey.F2);
+        var wasOpen = _main.Editor.IsOpen;
+        HeadlessInput.Press(_window, PhysicalKey.Escape);
+        HeadlessInput.Press(_window, PhysicalKey.Delete);
+
+        Assert.True(wasOpen);
+        Assert.False(_main.Editor.IsOpen);
+        Assert.Equal(["Milch"], GetNames());
+        Assert.True(GetRow("Milch").IsFocused);
+    }
+
+    [AvaloniaFact]
+    public void ClearDone_DeletesWhatIsCheckedAndCanBeUndone()
+    {
+        AddItems("Milch", "Brot", "Käse");
+        HeadlessInput.Click(GetRow("Milch"));
+        HeadlessInput.Click(GetRow("Käse"));
+
+        HeadlessInput.Click(Find<Button>().Single(button => button.IsEffectivelyVisible && button.Content as string == _main.Texts.ClearDone));
+        var afterClearing = GetNames();
+        var message = Find<Snackbar>().Single().Message;
+        ClickSnackbar();
+
+        Assert.Equal(["Brot"], afterClearing);
+        Assert.Equal("2 Artikel gelöscht", message);
+        Assert.Equal("1 offen · 2 erledigt", _main.CountText);
+    }
+
+    [AvaloniaFact]
+    public void Enter_ForWhatIsListed_SaysSoInsteadOfAddingItTwice()
+    {
+        AddItems("Milch", "milch");
+
+        Assert.Equal(["Milch"], GetNames());
+        Assert.Equal("„Milch“ steht schon auf der Liste.", Find<Snackbar>().Single().Message);
+    }
+
+    private void AddItems(params string[] items)
+    {
+        HeadlessInput.Click(_entry);
+        foreach (var item in items)
+        {
+            HeadlessInput.Type(_window, item);
+            HeadlessInput.Press(_window, PhysicalKey.Enter);
+        }
+    }
+
+    private void ClickSnackbar() => HeadlessInput.Click(Find<Snackbar>().Single().GetVisualDescendants().OfType<Button>().Single());
 
     private IEnumerable<T> Find<T>() => _window.GetVisualDescendants().OfType<T>();
 
-    private IEnumerable<CheckBox> GetRows() => Find<CheckBox>().Where(row => row.Classes.Contains("item"));
+    private string[] GetNames() => [.. Find<ItemRow>().Select(GetName)];
 
-    private static AutomationPeer AutomationPeerOf(Control control) => ControlAutomationPeer.CreatePeerForElement(control);
+    private ItemRow GetRow() => Assert.Single(Find<ItemRow>());
+
+    private ItemRow GetRow(string name) => Find<ItemRow>().Single(row => GetName(row) == name);
+
+    private static string GetName(ItemRow row) => ControlAutomationPeer.CreatePeerForElement(row).GetName();
 }

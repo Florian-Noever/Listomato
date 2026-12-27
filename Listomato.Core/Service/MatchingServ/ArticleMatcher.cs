@@ -33,6 +33,14 @@ internal sealed class ArticleMatcher : IArticleMatcher
         return other is not null && (match is null || other.Kind < match.Kind) ? other : match;
     }
 
+    public string GetKey(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        var folded = TextFolding.Fold(text);
+        return folded.Length == 0 ? text.Trim() : _index.StemAll(_index.Respell(folded) ?? folded);
+    }
+
     private ArticleMatch? MatchFolded(string text)
     {
         if (text.Length == 0)

@@ -1,7 +1,7 @@
 namespace Listomato.Core.Data.Lists;
 
 /// <summary>The document the shopping lists are stored as.</summary>
-public sealed record ShoppingListFile
+public sealed record ShoppingListFile : IStoredDocument
 {
     public const int CurrentSchemaVersion = 1;
 

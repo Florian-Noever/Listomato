@@ -1,9 +1,12 @@
+using Listomato.Core.Data.Lists;
+using Listomato.Core.Data.Settings;
 using Listomato.Core.Repository.AppDataRepo;
 using Listomato.Core.Repository.CatalogRepo;
-using Listomato.Core.Repository.ShoppingListRepo;
+using Listomato.Core.Repository.DocumentRepo;
 using Listomato.Core.Service.AppDataServ;
 using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.MatchingServ;
+using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -27,7 +30,8 @@ public static class ServiceCollectionExtensions
 
             // repositories
             services.AddSingleton<IAppDataStore, FileSystemAppDataStore>();
-            services.AddSingleton<IShoppingListRepository, ShoppingListRepository>();
+            services.AddSingleton<IDocumentRepository<ShoppingListFile>>(provider => new JsonDocumentRepository<ShoppingListFile>(provider.GetRequiredService<IAppDataStore>(), DocumentFormats.ShoppingLists));
+            services.AddSingleton<IDocumentRepository<AppSettings>>(provider => new JsonDocumentRepository<AppSettings>(provider.GetRequiredService<IAppDataStore>(), DocumentFormats.Settings));
             services.AddSingleton<ICatalogRepository, EmbeddedCatalogRepository>();
 
             // language and word recognition
@@ -37,8 +41,9 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IArticleMatcher, ArticleMatcher>();
             services.AddSingleton<ISuggestionService, SuggestionService>();
 
-            // shopping list
+            // stored data
             services.AddSingleton<IUnreadableDataService, UnreadableDataService>();
+            services.AddSingleton<ISettingsService, SettingsService>();
             services.AddSingleton<IShoppingListService, ShoppingListService>();
             return services;
         }

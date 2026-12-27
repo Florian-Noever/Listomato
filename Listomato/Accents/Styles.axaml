@@ -1,10 +1,13 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Listomato.Controls"
+        xmlns:icons="using:Material3.Avalonia.Icons"
+        xmlns:m3c="using:Material3.Avalonia.Controls"
         xmlns:m3p="using:Material3.Avalonia.Primitives">
 
     <Styles.Resources>
-        <!-- A row of the list: the whole row is one check box, with its box at the end. -->
-        <ControlTheme x:Key="ItemRow" TargetType="CheckBox">
+        <!-- A row of the list: the whole row is one check box, with its box at the end. Swiping it uncovers the trash behind it. -->
+        <ControlTheme x:Key="{x:Type controls:ItemRow}" TargetType="controls:ItemRow">
             <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
             <Setter Property="CornerRadius" Value="{StaticResource Md3CornerExtraSmall}"/>
@@ -15,7 +18,10 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Panel>
-                        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Border Name="PART_Back" Background="{DynamicResource Md3ErrorContainerBrush}" CornerRadius="{TemplateBinding CornerRadius}" Padding="20,0" IsVisible="False">
+                            <PathIcon Data="{x:Static icons:MaterialSymbols.Delete}" Foreground="{DynamicResource Md3OnErrorContainerBrush}" VerticalAlignment="Center"/>
+                        </Border>
+                        <Border Name="PART_Front" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
                             <Panel>
                                 <Border Name="PART_StateLayer" Background="{TemplateBinding Foreground}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False"/>
                                 <m3p:RippleHost RippleBrush="{TemplateBinding Foreground}" RippleOpacity="{StaticResource Md3StatePressedOpacity}" RippleClipRadius="{TemplateBinding CornerRadius}"/>
@@ -30,6 +36,26 @@
                 </ControlTemplate>
             </Setter>
 
+            <Style Selector="^ /template/ Border#PART_Front">
+                <Setter Property="RenderTransform" Value="translateX(0px)"/>
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
+                    </Transitions>
+                </Setter>
+            </Style>
+            <Style Selector="^:swiping-left /template/ Border#PART_Back">
+                <Setter Property="IsVisible" Value="True"/>
+            </Style>
+            <Style Selector="^:swiping-right /template/ Border#PART_Back">
+                <Setter Property="IsVisible" Value="True"/>
+            </Style>
+            <Style Selector="^:swiping-left /template/ Border#PART_Back PathIcon">
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+            </Style>
+            <Style Selector="^:swiping-right /template/ Border#PART_Back PathIcon">
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+            </Style>
             <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
                 <Setter Property="Opacity" Value="{StaticResource Md3StateHoverOpacity}"/>
             </Style>
@@ -43,17 +69,41 @@
         <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
     </Style>
 
-    <Style Selector="TextBlock.section">
-        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
-        <Setter Property="Margin" Value="6,14,6,6"/>
+    <Style Selector="TextBlock.hint">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="8,20,8,4"/>
     </Style>
 
-    <Style Selector="CheckBox.item TextBlock.name">
+    <Style Selector="DockPanel.section">
+        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="Margin" Value="6,4,0,0"/>
+    </Style>
+
+    <Style Selector="DockPanel.section > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Button.text.destructive">
+        <Setter Property="Foreground" Value="{DynamicResource Md3ErrorBrush}"/>
+    </Style>
+
+    <Style Selector="StackPanel.sheet">
+        <Setter Property="Spacing" Value="20"/>
+        <Setter Property="Margin" Value="24,0,24,24"/>
+    </Style>
+
+    <Style Selector="m3c|BottomSheet /template/ Border#PART_Sheet">
+        <Setter Property="MaxWidth" Value="{StaticResource ContentMaxWidth}"/>
+    </Style>
+
+    <Style Selector="controls|ItemRow TextBlock.name">
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
-    <Style Selector="CheckBox.item:checked TextBlock.name">
+    <Style Selector="controls|ItemRow:checked TextBlock.name">
         <Setter Property="TextDecorations" Value="Strikethrough"/>
         <Setter Property="Opacity" Value="0.55"/>
     </Style>

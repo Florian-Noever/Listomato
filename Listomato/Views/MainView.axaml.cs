@@ -2,22 +2,47 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 
+using Listomato.Service.NotificationServ;
 using Listomato.ViewModels;
 
 namespace Listomato.Views;
 
 public sealed partial class MainView : UserControl
 {
-    private readonly Thickness _inputBarMargin;
+    public static readonly StyledProperty<Thickness> TopMarginProperty = AvaloniaProperty.Register<MainView, Thickness>(nameof(TopMargin));
+    public static readonly StyledProperty<Thickness> BottomMarginProperty = AvaloniaProperty.Register<MainView, Thickness>(nameof(BottomMargin));
+    public static readonly StyledProperty<Thickness> KeyboardMarginProperty = AvaloniaProperty.Register<MainView, Thickness>(nameof(KeyboardMargin));
+
     private TopLevel? _root;
     private IInsetsManager? _systemBars;
     private IInputPane? _keyboard;
 
-    public MainView(MainViewModel viewModel)
+    public MainView(MainViewModel viewModel, INotificationService notifications)
     {
         InitializeComponent();
-        _inputBarMargin = InputBar.Margin;
         DataContext = viewModel;
+        notifications.Setup(Snackbars);
+    }
+
+    /// <summary>The room the system takes at the top and at the sides, for its status bar and the camera.</summary>
+    public Thickness TopMargin
+    {
+        get => GetValue(TopMarginProperty);
+        private set => SetValue(TopMarginProperty, value);
+    }
+
+    /// <summary>The room the system takes at the bottom, for its navigation bar. The background still reaches down to the edge.</summary>
+    public Thickness BottomMargin
+    {
+        get => GetValue(BottomMarginProperty);
+        private set => SetValue(BottomMarginProperty, value);
+    }
+
+    /// <summary>The room the on-screen keyboard takes.</summary>
+    public Thickness KeyboardMargin
+    {
+        get => GetValue(KeyboardMarginProperty);
+        private set => SetValue(KeyboardMarginProperty, value);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -53,16 +78,13 @@ public sealed partial class MainView : UserControl
 
     private void OnKeyboardStateChanged(object? sender, InputPaneStateEventArgs e) => KeepClearOfSystem();
 
-    /// <summary>
-    /// Keeps the content clear of the system bars and of the on-screen keyboard, which both can cover the view.
-    /// The background of the input bar still reaches down to the edge of the screen.
-    /// </summary>
     private void KeepClearOfSystem()
     {
         var safeArea = _systemBars?.SafeAreaPadding ?? default;
         var keyboard = GetHeightCoveredByKeyboard();
-        Page.Margin = new Thickness(safeArea.Left, safeArea.Top, safeArea.Right, keyboard);
-        InputBar.Margin = _inputBarMargin + new Thickness(0, 0, 0, Math.Max(0, safeArea.Bottom - keyboard));
+        TopMargin = new Thickness(safeArea.Left, safeArea.Top, safeArea.Right, 0);
+        BottomMargin = new Thickness(0, 0, 0, Math.Max(0, safeArea.Bottom - keyboard));
+        KeyboardMargin = new Thickness(0, 0, 0, keyboard);
     }
 
     private double GetHeightCoveredByKeyboard()
