@@ -2,11 +2,15 @@ using Avalonia;
 using Avalonia.Controls;
 
 using Listomato.Core.Service.SettingsServ;
+using Listomato.Data;
+using Listomato.Service.NotificationServ;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.ThemeServ;
+using Listomato.Service.UpdateServ;
 using Listomato.ViewModels;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Listomato.Views;
 
@@ -16,6 +20,7 @@ public sealed partial class AppView : UserControl
     private IServiceProvider? _services;
     private ISettingsService? _settings;
     private string? _language;
+    private bool _hasLookedForUpdate;
 
     public AppView()
     {
@@ -56,6 +61,7 @@ public sealed partial class AppView : UserControl
 
         Content = _services.GetRequiredService<MainView>();
         OpenReceivedText();
+        await UpdateAsync(_services);
     }
 
     private async void ApplySettings()
@@ -70,6 +76,31 @@ public sealed partial class AppView : UserControl
 
         _language = settings.Language;
         await App.RestartAsync();
+    }
+
+    /// <summary>Loads a newer version in the background. Without a network the next start tries again.</summary>
+    private async Task UpdateAsync(IServiceProvider services)
+    {
+        var updates = services.GetRequiredService<IUpdateService>();
+        if (_hasLookedForUpdate || !updates.IsSupported || !services.GetRequiredService<ISettingsService>().Current.UpdatesAutomatically)
+            return;
+
+        _hasLookedForUpdate = true;
+        try
+        {
+            if (await updates.PrepareAsync() is { } version)
+                ShowUpdate(services, version);
+        }
+        catch (HttpRequestException ex)
+        {
+            services.GetRequiredService<ILogger<AppView>>().LogWarning(ex, "The releases cannot be reached");
+        }
+    }
+
+    private static void ShowUpdate(IServiceProvider services, string version)
+    {
+        var texts = services.GetRequiredService<AppTexts>();
+        services.GetRequiredService<INotificationService>().Show(AppTexts.Fill(texts.UpdateReady, version), texts.Restart, services.GetRequiredService<IUpdateService>().Restart);
     }
 
     private void OpenReceivedText()

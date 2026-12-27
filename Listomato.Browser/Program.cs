@@ -52,9 +52,9 @@ internal sealed partial class Program
     [JSExport]
     internal static Task FlushStoredStateAsync() => App.FlushStoredStateAsync();
 
-    /// <summary>Called by the page when it was opened with a link to a list.</summary>
+    /// <summary>Called by the page when it was opened with a link to a list or with text from another app.</summary>
     [JSExport]
-    internal static void Receive(string link) => App.Receive(link);
+    internal static void Receive(string text) => App.Receive(text);
 
     /// <summary>Called by the page for typed text that Avalonia does not take over by itself.</summary>
     [JSExport]

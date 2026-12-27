@@ -2,7 +2,7 @@
 
 A shopping list that recognizes what you type: it completes the word, finds the matching symbol and sorts it into the right department.
 
-> Work in progress: the first version with the basics is running, see [the plan](docs/plan.md).
+> Not released yet: the first version is complete and being tried out, see [the plan](docs/plan.md).
 
 - **Quick to fill**: "to" suggests tomatoes, toast and toilet paper, and what you buy often comes first. Typing mistakes are corrected, which you can undo.
 - **Understands amounts**: "2 kg potatoes", "milk 3x" and "a can of corn" are split into the item and its amount, and "500 g flour" adds up with the kilo that is on the list already.
@@ -14,7 +14,7 @@ A shopping list that recognizes what you type: it completes the word, finds the 
 - **German and English**, in the language of the device or the one you choose, with a light and a dark theme.
 - **Ready for the shop**: the screen can stay on while you walk through the aisles.
 - **Android, web, Windows and Linux** from one code base.
-- **No account, no server**: the list is stored on the device.
+- **No account, no server**: the list is stored on the device, and the web version works without a network once it was opened.
 
 ## Building
 
@@ -55,6 +55,8 @@ The Android app is compiled ahead of time as well when it is published. Native A
 ```bash
 dotnet publish Listomato.Android -c Release
 ```
+
+[Releasing](docs/release.md) explains how a new version is published.
 
 ## Structure
 

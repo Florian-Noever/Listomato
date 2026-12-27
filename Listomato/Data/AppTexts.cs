@@ -69,6 +69,12 @@ public sealed record AppTexts
     public required string KeepsScreenOn { get; init; }
     public required string KeepsScreenOnHint { get; init; }
     public required string UnexpectedError { get; init; }
+    public required string UpdatesAutomatically { get; init; }
+    public required string UpdatesAutomaticallyHint { get; init; }
+    public required string UpdateReady { get; init; }
+    public required string Restart { get; init; }
+    public required string Version { get; init; }
+    public required string Licences { get; init; }
     public required IReadOnlyDictionary<Department, string> Departments { get; init; }
 
     public string GetName(ShoppingList list) => list.Name ?? ListName;

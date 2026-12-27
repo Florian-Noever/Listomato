@@ -1,0 +1,61 @@
+name: Verify Windows App
+description: Starts the app, types an item with a mistake in it, checks what the app stored, and takes a picture of the window
+
+inputs:
+  exe-path:
+    description: Path of the app to start
+    required: true
+  picture-path:
+    description: Path of the picture to write
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Start the app and use it
+      shell: pwsh
+      env:
+        EXE_PATH: ${{ inputs.exe-path }}
+        PICTURE_PATH: ${{ inputs.picture-path }}
+      run: |
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing, Microsoft.VisualBasic
+        $lists = Join-Path $env:APPDATA 'Listomato/shopping-lists.json'
+        $app = Start-Process -FilePath $env:EXE_PATH -PassThru
+
+        function Wait-Until([string] $failure, [scriptblock] $condition) {
+            $deadline = (Get-Date).AddSeconds(60)
+            while (-not (& $condition)) {
+                if ($app.HasExited) { throw "The app stopped with exit code $($app.ExitCode)." }
+                if ((Get-Date) -gt $deadline) { throw $failure }
+                Start-Sleep -Milliseconds 250
+                $app.Refresh()
+            }
+        }
+
+        function Save-Picture {
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $picture = [System.Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
+            [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $env:PICTURE_PATH) | Out-Null
+            $picture.Save([IO.Path]::GetFullPath($env:PICTURE_PATH, $PWD.Path))
+        }
+
+        try {
+            Wait-Until 'The app has shown no window within a minute.' { $app.MainWindowHandle -ne 0 }
+            Start-Sleep -Seconds 3
+            [Microsoft.VisualBasic.Interaction]::AppActivate($app.Id)
+            foreach ($entry in '2 lb potatos', 'milk', '3x bananas', 'to') {
+                [System.Windows.Forms.SendKeys]::SendWait($entry)
+                Start-Sleep -Milliseconds 700
+                if ($entry -ne 'to') { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}') }
+                Start-Sleep -Milliseconds 700
+            }
+            Wait-Until 'The app has not stored the corrected item within a minute.' { (Test-Path $lists) -and (Get-Content $lists -Raw) -match '"Potatoes"' }
+        } finally {
+            Save-Picture
+            if (-not $app.HasExited) { $app.CloseMainWindow() | Out-Null; $app.WaitForExit(10000) | Out-Null }
+        }
+
+        if (-not $app.HasExited) { $app.Kill(); throw 'The app did not close.' }
+        if ($app.ExitCode -ne 0) { throw "The app closed with exit code $($app.ExitCode)." }
+        Write-Host "The app starts, corrects and stores: $(Get-Content $lists -Raw)"

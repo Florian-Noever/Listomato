@@ -10,6 +10,7 @@ using Listomato.Core.Service.ShoppingListServ;
 using Listomato.Core.Service.VocabularyServ;
 using Listomato.Data;
 using Listomato.Repository.IconRepo;
+using Listomato.Repository.NoticeRepo;
 using Listomato.Repository.TextRepo;
 using Listomato.Service.ClipboardServ;
 using Listomato.Service.IconServ;
@@ -22,6 +23,7 @@ using Listomato.Service.SendServ;
 using Listomato.Service.SheetServ;
 using Listomato.Service.ThemeServ;
 using Listomato.Service.TopLevelServ;
+using Listomato.Service.UpdateServ;
 using Listomato.ViewModels;
 using Listomato.Views;
 
@@ -169,6 +171,7 @@ public sealed partial class App : Application
 
         // repositories
         services.AddSingleton<ITextRepository, EmbeddedTextRepository>();
+        services.AddSingleton<INoticeRepository, EmbeddedNoticeRepository>();
         services.AddSingleton<IIconRepository, AssetIconRepository>();
         services.AddSingleton(provider => provider.GetRequiredService<ITextRepository>().Load(provider.GetRequiredService<ILanguageService>().Code));
 
@@ -183,6 +186,7 @@ public sealed partial class App : Application
         services.AddSingleton<IScreenService, NoScreenService>();
         services.AddSingleton<ISendService, NoSendService>();
         services.AddSingleton<IQrCodeService, QrCodeService>();
+        services.AddSingleton<IUpdateService, NoUpdateService>();
         services.AddSingleton<IItemRemovalService, ItemRemovalService>();
 
         // views

@@ -6,7 +6,10 @@ using Avalonia.VisualTree;
 using Listomato.Core.Data.Settings;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
+using Listomato.Service.UpdateServ;
 using Listomato.Views;
+
+using Material3.Avalonia.Controls;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -64,6 +67,26 @@ public sealed class AppViewTests : IDisposable
 
         Assert.Single(_window.GetVisualDescendants().OfType<ImportView>());
         Assert.Null(App.TakeReceivedText());
+    }
+
+    [AvaloniaFact]
+    public async Task Start_WithANewerVersion_LoadsItAndOffersARestart()
+    {
+        var updates = new FakeUpdateService("1.2.0");
+        var platform = App.ConfigurePlatformServices;
+        App.ConfigurePlatformServices = services =>
+        {
+            platform?.Invoke(services);
+            services.AddSingleton<IUpdateService>(updates);
+        };
+
+        await App.RestartAsync();
+        HeadlessInput.Render();
+        var snackbar = _window.GetVisualDescendants().OfType<Snackbar>().Single();
+        HeadlessInput.Invoke(snackbar.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Single());
+
+        Assert.Equal("Version 1.2.0 ist bereit", snackbar.Message);
+        Assert.True(updates.IsRestarted);
     }
 
     private string GetTitle() => _window.GetVisualDescendants().OfType<HeaderView>().Single().GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().First().Text ?? "";

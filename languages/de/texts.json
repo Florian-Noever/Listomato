@@ -54,6 +54,12 @@
   "keepsScreenOn": "Bildschirm anlassen",
   "keepsScreenOnHint": "Solange die App offen ist",
   "unexpectedError": "Das hat leider nicht geklappt.",
+  "updatesAutomatically": "Automatisch aktualisieren",
+  "updatesAutomaticallyHint": "Lädt neue Versionen von GitHub",
+  "updateReady": "Version {0} ist bereit",
+  "restart": "Neu starten",
+  "version": "Version {0}",
+  "licences": "Lizenzen",
   "departments": {
     "Produce": "Obst & Gemüse",
     "Bakery": "Backwaren",

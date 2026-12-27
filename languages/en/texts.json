@@ -54,6 +54,12 @@
   "keepsScreenOn": "Keep the screen on",
   "keepsScreenOnHint": "While the app is open",
   "unexpectedError": "Sorry, that did not work.",
+  "updatesAutomatically": "Update automatically",
+  "updatesAutomaticallyHint": "Loads new versions from GitHub",
+  "updateReady": "Version {0} is ready",
+  "restart": "Restart",
+  "version": "Version {0}",
+  "licences": "Licences",
   "departments": {
     "Produce": "Fruit & vegetables",
     "Bakery": "Bakery",

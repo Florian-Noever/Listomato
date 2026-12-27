@@ -7,12 +7,17 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- Compiling ahead of time would double the download, and a shopping list is fast enough without it. -->
     <RunAOTCompilation>false</RunAOTCompilation>
+    <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
   </PropertyGroup>
 
   <PropertyGroup>
     <AssemblyTitle>Listomato Web</AssemblyTitle>
     <Description>Browser host for Listomato.</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Browser" />

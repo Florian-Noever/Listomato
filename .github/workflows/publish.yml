@@ -1,0 +1,167 @@
+name: Publish Release
+
+# Started by hand, this is a trial that builds and checks every target without uploading anything.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+  DOTNET_VERSION: 11.0.x
+  TAG: ${{ github.event.release.tag_name || 'v0.0.1' }}
+  AUTHOR: Florian Noever
+  # Names the install folder and the files of the updates, so it must never change after the first release.
+  PACKAGE_NAME: Listomato
+  DESKTOP_PROJECT: Listomato.Desktop/Listomato.Desktop.csproj
+  ANDROID_PROJECT: Listomato.Android/Listomato.Android.csproj
+  ICON: Listomato/Assets/icon-x256.png
+
+jobs:
+  desktop:
+    name: Release ${{ matrix.runtime }}
+    # Ahead-of-time compiled apps need at least the glibc of the system they were built on, so Linux builds on an older one.
+    runs-on: ${{ matrix.runtime == 'win-x64' && 'windows-latest' || 'ubuntu-22.04' }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [win-x64, linux-x64]
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Florian-Noever/Florian-Noever/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Resolve version
+        id: version
+        uses: Florian-Noever/Florian-Noever/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ env.TAG }}
+
+      - name: Publish
+        id: publish
+        uses: Florian-Noever/Florian-Noever/.github/actions/dotnet-publish@v1
+        with:
+          project-path: ${{ env.DESKTOP_PROJECT }}
+          runtime: ${{ matrix.runtime }}
+          version: ${{ steps.version.outputs.value }}
+          publish-profile: release
+
+      - name: Pack
+        id: pack
+        uses: Florian-Noever/Florian-Noever/.github/actions/velopack-pack@v1
+        with:
+          project-path: ${{ env.DESKTOP_PROJECT }}
+          publish-dir: ${{ steps.publish.outputs.dir }}
+          runtime: ${{ matrix.runtime }}
+          version: ${{ steps.version.outputs.value }}
+          author: ${{ env.AUTHOR }}
+          package-name: ${{ env.PACKAGE_NAME }}
+          splash-image: ${{ env.ICON }}
+          icon: ${{ env.ICON }}
+          categories: Utility
+          output-dir: artifacts
+
+      - name: Verify installer
+        if: runner.os == 'Windows'
+        uses: Florian-Noever/Florian-Noever/.github/actions/verify-velopack@v1
+        with:
+          setup-path: ${{ steps.pack.outputs.setup-path }}
+          package-name: ${{ env.PACKAGE_NAME }}
+          version: ${{ steps.version.outputs.value }}
+
+      - name: Start the app
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/verify-windows
+        with:
+          exe-path: ${{ steps.publish.outputs.dir }}/Listomato.Desktop.exe
+          picture-path: ${{ runner.temp }}/picture/Listomato.png
+
+      - name: Keep the files of a trial
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.runtime }}
+          path: artifacts/
+          retention-days: 3
+
+      # Installed copies find a newer version through the releases file and load its full package.
+      - name: Upload to release
+        if: github.event_name == 'release'
+        uses: Florian-Noever/Florian-Noever/.github/actions/github-release-upload@v1
+        with:
+          files: |
+            ${{ steps.pack.outputs.setup-path }}
+            ${{ steps.pack.outputs.portable-path }}
+            artifacts/*-full.nupkg
+            artifacts/releases.*.json
+
+  android:
+    name: Release Android
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Florian-Noever/Florian-Noever/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Resolve version
+        id: version
+        uses: Florian-Noever/Florian-Noever/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ env.TAG }}
+
+      - name: Publish
+        id: publish
+        uses: Florian-Noever/Florian-Noever/.github/actions/android-publish@v1
+        with:
+          project-path: ${{ env.ANDROID_PROJECT }}
+          version: ${{ steps.version.outputs.value }}
+          apk-path: artifacts/${{ env.PACKAGE_NAME }}-android.apk
+          keystore-base64: ${{ secrets.ANDROID_KEYSTORE }}
+          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          allow-debug-key: ${{ github.event_name != 'release' }}
+
+      # The release is for phones only, but the emulator of the runner needs an x64 build.
+      - name: Publish for the emulator
+        run: dotnet publish "$ANDROID_PROJECT" -c Release -r android-x64 -p:PublishDir="$RUNNER_TEMP/emulator/" -clp:ForceConsoleColor
+
+      - name: Verify the app starts
+        uses: ./.github/actions/verify-android
+        with:
+          apk-path: ${{ runner.temp }}/emulator/io.github.florian_noever.listomato-Signed.apk
+
+      - name: Upload to release
+        if: github.event_name == 'release'
+        uses: Florian-Noever/Florian-Noever/.github/actions/github-release-upload@v1
+        with:
+          files: ${{ steps.publish.outputs.apk-path }}

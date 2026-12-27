@@ -144,6 +144,12 @@ The 2D graphics and text shaping libraries Avalonia draws with. https://github.c
 
 - Licence: MIT. Copyright (c) Manuel Bleichenbacher; it is based on the QR Code generator library of Project Nayuki.
 
+## Velopack
+
+`Velopack` installs and updates the desktop app on Windows and Linux. https://github.com/velopack/velopack
+
+- Licence: MIT. Copyright © Velopack Ltd.
+
 ## CommunityToolkit.Mvvm
 
 The MVVM helpers of the app's view models. https://github.com/CommunityToolkit/dotnet

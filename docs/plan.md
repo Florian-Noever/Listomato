@@ -11,6 +11,7 @@
 | Symbols | Noto Emoji, converted to plain drawing data | No SVG library needed, and the same look everywhere |
 | Word recognition | Own code with Snowball stemmers | As accurate as SymSpell on mistyped words, and it also completes words and understands compounds |
 | Word data | Own catalogue only | The word lists of Open Food Facts lack everyday words such as "Klopapier", and only its product database is clearly under an open data licence: the lists are part of its AGPL code |
+| Installers and updates | Velopack with its own feed in the GitHub releases | Hardly any code; Cubiomes-Viewer rebuilds the package from the portable zip instead, to keep two files out of its releases |
 | Texts in links | Own code with short codes for frequent letters | About five bits per letter without a compression library, and the same on every platform |
 | QR codes | `Net.Codecrete.QrCodeGenerator` | Small, MIT, no dependencies |
 | Sharing | Only by link in version 1, live sync later | Works without a server |
@@ -30,7 +31,7 @@
 3. **Catalogue** (done): 750 articles with 2,700 words, common misspellings such as "Majonäse", own symbol and department for an item.
 4. **Input** (done): amounts such as "2 kg potatoes", automatic correction with undo, what is bought often first.
 5. **Several lists and sharing** (done): lists, share link with QR code, settings, screen stays on while shopping.
-6. **Release**: offline web app, installers, updates, signing.
+6. **Release** (prepared, see [Releasing](release.md)): offline web app, installers, updates, signing.
 
 Later: live sync, Android widget, reminders, barcodes, recipes, prices.
 
@@ -38,4 +39,4 @@ Later: live sync, Android widget, reminders, barcodes, recipes, prices.
 
 - Android: time to start with Native AOT and with CoreCLR, typing with the on-screen keyboard.
 - Web on Android and iPhone: the text box stays above the keyboard, and suggestions show up while typing.
-- Windows: start and look.
+- Windows: how it looks and feels. CI starts it, types an item and takes a picture.

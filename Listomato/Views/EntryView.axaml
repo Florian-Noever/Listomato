@@ -39,7 +39,7 @@
             </ItemsControl>
         </ScrollViewer>
         <Panel>
-            <controls:EntryBox Classes="entry" TypedText="{Binding Input}" PasteCommand="{Binding ImportCommand}" PlaceholderText="{Binding Texts.AddHint}" AutomationProperties.Name="{Binding Texts.AddHint}"
+            <controls:EntryBox Name="Entry" Classes="entry" TypedText="{Binding Input}" PasteCommand="{Binding ImportCommand}" PlaceholderText="{Binding Texts.AddHint}" AutomationProperties.Name="{Binding Texts.AddHint}"
                                TextInputOptions.AutoCapitalization="True" TextInputOptions.ReturnKeyType="Go">
                 <controls:EntryBox.KeyBindings>
                     <KeyBinding Gesture="Enter" Command="{Binding AddCommand}"/>

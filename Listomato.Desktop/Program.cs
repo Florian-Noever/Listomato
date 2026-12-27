@@ -1,5 +1,11 @@
 using Avalonia;
 
+using Listomato.Service.UpdateServ;
+
+using Microsoft.Extensions.DependencyInjection;
+
+using Velopack;
+
 namespace Listomato.Desktop;
 
 internal sealed class Program
@@ -10,6 +16,8 @@ internal sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        VelopackApp.Build().Run();
+        App.ConfigurePlatformServices = services => services.AddSingleton<IUpdateService, VelopackUpdateService>();
         if (args is [var link])
             App.Receive(link);
 

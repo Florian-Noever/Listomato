@@ -19,12 +19,15 @@ document.addEventListener("visibilitychange", () => {
 
 forwardText(exports.Program.InsertText, exports.Program.ReplaceText);
 
-// Links to lists have them behind the "#". It is taken off again, so that a reload does not offer the same list once more.
+// Links to lists have them behind the "#", and other apps share text as a query. Both are taken off again, so that a reload
+// does not offer the same list once more.
 function receiveList() {
-    if (location.hash.length <= 1)
+    const query = new URLSearchParams(location.search);
+    const text = location.hash.length > 1 ? location.href : [query.get('text'), query.get('url')].filter(Boolean).join('\n');
+    if (!text)
         return;
 
-    exports.Program.Receive(location.href);
+    exports.Program.Receive(text);
     history.replaceState(null, '', address);
 }
 
@@ -32,3 +35,4 @@ receiveList();
 window.addEventListener('hashchange', receiveList);
 
 await dotnetRuntime.runMain(config.mainAssemblyName, [navigator.language, address]);
+navigator.serviceWorker?.register('./service-worker.js', { updateViaCache: 'none' });

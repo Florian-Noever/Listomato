@@ -157,6 +157,20 @@ public sealed class SheetTests : IDisposable
         Assert.Equal(("Dunkel", false), (settings.Theme.Name, settings.CorrectsMistakes));
     }
 
+    [AvaloniaFact]
+    public void Settings_Licences_AreShownAndLeftAgain()
+    {
+        _main.Header.OpenSettingsCommand.Execute(null);
+        HeadlessInput.Render();
+
+        InvokeButton("Lizenzen");
+        var licences = Find<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text).ToArray();
+        HeadlessInput.Invoke(Find<SettingsView>().Single().GetVisualDescendants().OfType<IconButton>().Single(button => button.IsEffectivelyVisible));
+
+        Assert.Contains(licences, text => text?.Contains("Noto Emoji", StringComparison.Ordinal) == true);
+        Assert.True(FindButton("Lizenzen").IsEffectivelyVisible);
+    }
+
     private void OpenLists()
     {
         _main.Header.ChooseListCommand.Execute(null);

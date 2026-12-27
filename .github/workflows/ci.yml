@@ -64,7 +64,24 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Publish
-        run: dotnet publish Listomato.Desktop -r ${{ matrix.runtime }} -p:PublishProfile=release -clp:ForceConsoleColor
+        run: dotnet publish Listomato.Desktop -r ${{ matrix.runtime }} -p:PublishProfile=release -p:PublishDir=${{ github.workspace }}/publish/ -clp:ForceConsoleColor
+
+      - name: Start the app
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/verify-windows
+        with:
+          exe-path: publish/Listomato.Desktop.exe
+          picture-path: publish-picture/Listomato.png
+
+      - name: Keep the app for trying it out
+        if: runner.os == 'Windows' && !cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Listomato-win-x64
+          path: |
+            publish/
+            publish-picture/
+          retention-days: 3
 
   browser:
     name: Publish web

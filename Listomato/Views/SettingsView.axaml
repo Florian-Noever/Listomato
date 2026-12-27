@@ -3,35 +3,61 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:icons="using:Material3.Avalonia.Icons"
              xmlns:vm="using:Listomato.ViewModels"
              mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="400"
              x:Class="Listomato.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
-    <StackPanel Classes="sheet">
-        <TextBlock Classes="title-large" Text="{Binding Texts.Settings}"/>
-        <Grid ColumnDefinitions="2*,3*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-            <TextBlock Classes="body-large" Text="{Binding Texts.Language}" VerticalAlignment="Center"/>
-            <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.Language}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:LanguageChoice">
-                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-            <TextBlock Grid.Row="1" Classes="body-large" Text="{Binding Texts.Theme}" VerticalAlignment="Center"/>
-            <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.Theme}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ThemeChoice">
-                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-        </Grid>
-        <StackPanel Margin="-16,-8">
-            <m3c:SwitchSettingItem Headline="{Binding Texts.CorrectsMistakes}" SupportingText="{Binding Texts.CorrectsMistakesHint}" IsChecked="{Binding CorrectsMistakes}" AutomationProperties.Name="{Binding Texts.CorrectsMistakes}"/>
-            <m3c:SwitchSettingItem Headline="{Binding Texts.KeepsScreenOn}" SupportingText="{Binding Texts.KeepsScreenOnHint}" IsChecked="{Binding KeepsScreenOn}" IsVisible="{Binding CanKeepScreenOn}" AutomationProperties.Name="{Binding Texts.KeepsScreenOn}"/>
+    <Panel>
+        <StackPanel Classes="sheet" IsVisible="{Binding !IsShowingLicences}">
+            <TextBlock Classes="title-large" Text="{Binding Texts.Settings}"/>
+            <Grid ColumnDefinitions="2*,3*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                <TextBlock Classes="body-large" Text="{Binding Texts.Language}" VerticalAlignment="Center"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.Language}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LanguageChoice">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Grid.Row="1" Classes="body-large" Text="{Binding Texts.Theme}" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.Theme}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ThemeChoice">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </Grid>
+            <StackPanel Margin="-16,-8">
+                <m3c:SwitchSettingItem Headline="{Binding Texts.CorrectsMistakes}" SupportingText="{Binding Texts.CorrectsMistakesHint}" IsChecked="{Binding CorrectsMistakes}" AutomationProperties.Name="{Binding Texts.CorrectsMistakes}"/>
+                <m3c:SwitchSettingItem Headline="{Binding Texts.KeepsScreenOn}" SupportingText="{Binding Texts.KeepsScreenOnHint}" IsChecked="{Binding KeepsScreenOn}" IsVisible="{Binding CanKeepScreenOn}" AutomationProperties.Name="{Binding Texts.KeepsScreenOn}"/>
+                <m3c:SwitchSettingItem Headline="{Binding Texts.UpdatesAutomatically}" SupportingText="{Binding Texts.UpdatesAutomaticallyHint}" IsChecked="{Binding UpdatesAutomatically}" IsVisible="{Binding CanUpdate}" AutomationProperties.Name="{Binding Texts.UpdatesAutomatically}"/>
+            </StackPanel>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="text" Content="{Binding Texts.Licences}" Command="{Binding ShowLicencesCommand}"/>
+                <TextBlock Classes="body-medium muted" Text="{Binding VersionText}" VerticalAlignment="Center"/>
+            </DockPanel>
         </StackPanel>
-    </StackPanel>
+
+        <StackPanel Classes="sheet" IsVisible="{Binding IsShowingLicences}">
+            <DockPanel HorizontalSpacing="4">
+                <m3c:IconButton DockPanel.Dock="Left" Margin="-12,0,0,0" Command="{Binding HideLicencesCommand}" AutomationProperties.Name="{Binding Texts.Back}">
+                    <PathIcon Data="{x:Static icons:MaterialSymbols.ArrowBack}"/>
+                </m3c:IconButton>
+                <TextBlock Classes="title-large" Text="{Binding Texts.Licences}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <ScrollViewer Height="{StaticResource SheetListHeight}">
+                <ContentControl Content="{Binding}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="vm:SettingsViewModel">
+                            <TextBlock Classes="body-small muted" Text="{Binding Licences}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+            </ScrollViewer>
+        </StackPanel>
+    </Panel>
 
 </UserControl>
