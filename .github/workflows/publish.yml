@@ -137,6 +137,12 @@ jobs:
       - name: Publish
         run: dotnet publish "$ANDROID_PROJECT" -c Release -r android-x64 -p:PublishDir="$RUNNER_TEMP/publish/" -clp:ForceConsoleColor
 
+      # The runner itself is thrown away after the job, so what the emulator does not need can go.
+      - name: Make room for the emulator
+        run: |
+          sudo rm -rf "$ANDROID_HOME/ndk" /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
+
       - name: Verify the app starts
         uses: ./.github/actions/verify-android
         with:
