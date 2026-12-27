@@ -7,7 +7,7 @@
 | Platforms | Android and web first; Windows x64 and Linux x64 for development and in releases | |
 | Runtime | .NET 11, Avalonia 12.2, Material 3 through `Material3.Avalonia` | |
 | Android | Native AOT, although it is still experimental there; `PublishAot=false` goes back to CoreCLR | The app is a third smaller |
-| Web | Interpreted, not compiled ahead of time | Half the download: about 6.5 MB instead of 12 MB |
+| Web | Interpreted, not compiled ahead of time | Half the download: about 6 MB instead of 12 MB |
 | Symbols | Noto Emoji, converted to plain drawing data | No SVG library needed, and the same look everywhere |
 | Word recognition | Own code with Snowball stemmers | As accurate as SymSpell on mistyped words, and it also completes words and understands compounds |
 | Word data | Own catalogue only | The word lists of Open Food Facts lack everyday words such as "Klopapier", and only its product database is clearly under an open data licence: the lists are part of its AGPL code |

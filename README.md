@@ -9,7 +9,7 @@ A shopping list that recognizes what you type: it completes the word, finds the 
 - **Symbols for everything**: "Kirschtomaten", "reife Tomaten" and "Tomtaen" all get the tomato, from [Noto Emoji](https://github.com/googlefonts/noto-emoji). You can choose another symbol, and the app remembers it.
 - **Sorted like the shop**: fruit & vegetables, bakery, chilled and so on, with what is done at the end.
 - **Several lists**: for the supermarket, the DIY store or the next party.
-- **Shared with a link**: a link or a QR code holds the whole list, so sharing needs no account and no server. Known items show up in the language of whoever opens it. Lines of a message can be pasted or shared with the app as well.
+- **Shared with a link**: a link or a QR code holds everything that is still to buy, so sharing needs no account and no server. Known items show up in the language of whoever opens it. Lines of a message can be pasted or shared with the app as well.
 - **Easy to change**: swipe an item to delete it and undo it if you did not mean to, hold or right-click it to edit it.
 - **German and English**, in the language of the device or the one you choose, with a light and a dark theme.
 - **Ready for the shop**: the screen can stay on while you walk through the aisles.
