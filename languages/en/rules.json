@@ -1,0 +1,7 @@
+{
+  "stemmer": "english",
+  "headPosition": "Last",
+  "compoundLinks": ["", "s"],
+  "shortHeads": ["egg", "ham", "oil", "tea"],
+  "spellings": {}
+}

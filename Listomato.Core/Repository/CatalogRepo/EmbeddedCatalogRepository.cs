@@ -1,0 +1,44 @@
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+
+using Listomato.Core.Data.Catalog;
+
+namespace Listomato.Core.Repository.CatalogRepo;
+
+public sealed class EmbeddedCatalogRepository : ICatalogRepository
+{
+    private const string ArticlesFile = "catalog/articles.json";
+    private const string LanguagesFolder = "languages/";
+    private const string WordsFile = "/words.json";
+    private const string RulesFile = "/rules.json";
+
+    private static readonly Assembly _assembly = typeof(EmbeddedCatalogRepository).Assembly;
+
+    private readonly Lazy<IReadOnlyDictionary<string, CatalogArticle>> _articles = new(LoadArticles);
+
+    public IReadOnlyList<string> LanguageCodes { get; } = [.. _assembly.GetManifestResourceNames()
+        .Where(name => name.StartsWith(LanguagesFolder, StringComparison.Ordinal) && name.EndsWith(WordsFile, StringComparison.Ordinal))
+        .Select(name => name[LanguagesFolder.Length..^WordsFile.Length])];
+
+    public LanguagePack LoadLanguage(string code)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+        if (!LanguageCodes.Contains(code))
+            throw new ArgumentException($"The catalogue has no words for the language '{code}'.", nameof(code));
+
+        var rules = Read(LanguagesFolder + code + RulesFile, CatalogJsonContext.Default.LanguageRules);
+        var words = Read(LanguagesFolder + code + WordsFile, CatalogJsonContext.Default.DictionaryStringStringArray);
+        return new LanguagePack(code, rules, [.. words.SelectMany(entry => entry.Value.Select((text, index) => new CatalogWord(text, _articles.Value[entry.Key], IsPreferred: index == 0)))]);
+    }
+
+    private static Dictionary<string, CatalogArticle> LoadArticles()
+        => Read(ArticlesFile, CatalogJsonContext.Default.DictionaryStringArticleEntry)
+            .ToDictionary(entry => entry.Key, entry => new CatalogArticle(entry.Key, entry.Value.Department, entry.Value.Icon, entry.Value.Popularity));
+
+    private static T Read<T>(string name, JsonTypeInfo<T> type)
+    {
+        using var stream = _assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException($"The catalogue file '{name}' is missing.");
+        return JsonSerializer.Deserialize(stream, type) ?? throw new InvalidOperationException($"The catalogue file '{name}' is empty.");
+    }
+}

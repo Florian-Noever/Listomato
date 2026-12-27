@@ -1,0 +1,7 @@
+{
+  "stemmer": "german",
+  "headPosition": "First",
+  "compoundLinks": ["", "e", "en", "er", "n", "s"],
+  "shortHeads": ["eis", "öl", "tee"],
+  "spellings": { "ae": "a", "oe": "o", "ue": "u" }
+}

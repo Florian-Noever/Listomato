@@ -1,0 +1,11 @@
+using Listomato.Core.Data.Catalog;
+
+namespace Listomato.Core.Service.MatchingServ;
+
+/// <summary>A word of the catalogue that starts, or has a part that starts, like what was typed.</summary>
+/// <param name="Word">The word that was found.</param>
+/// <param name="MissingLetters">How many letters are still to be typed.</param>
+/// <param name="IsFirstPart">Whether the word itself starts like the text, not one of its later parts.</param>
+/// <param name="Mistakes">The typing mistakes in the text.</param>
+/// <param name="HasSameFirstLetter">Whether at least the first letter was typed right.</param>
+internal readonly record struct WordStart(CatalogWord Word, int MissingLetters, bool IsFirstPart = true, int Mistakes = 0, bool HasSameFirstLetter = true);

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <AssemblyTitle>Listomato Core</AssemblyTitle>
+    <Description>Shopping lists, catalogue and word recognition for Listomato.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Listomato.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\catalog\articles.json" LogicalName="catalog/articles.json" />
+    <EmbeddedResource Include="..\languages\**\rules.json;..\languages\**\words.json" LogicalName="languages/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\third-party\Snowball\Snowball.csproj" />
+  </ItemGroup>
+</Project>
