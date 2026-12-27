@@ -1,0 +1,24 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Product>Listomato</Product>
+    <Company>Florian Noever</Company>
+    <Authors>Florian Noever</Authors>
+    <Copyright>Copyright © 2026 Florian Noever</Copyright>
+    <Version>0.0.0</Version>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <!-- The compact names hold control characters that break Native AOT on Android: https://github.com/AvaloniaUI/Avalonia/issues/23117 -->
+  <PropertyGroup>
+    <AvaloniaXamlIlCompactHelperNames>false</AvaloniaXamlIlCompactHelperNames>
+  </PropertyGroup>
+</Project>
