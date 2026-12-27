@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -22,6 +24,13 @@ internal static class HeadlessInput
         var (root, center) = Locate(control);
         root.MouseDown(center, MouseButton.Left);
         root.MouseUp(center, MouseButton.Left);
+        Render();
+    }
+
+    /// <summary>Triggers a button the way a screen reader does, which also works while the button is still moving.</summary>
+    public static void Invoke(Button button)
+    {
+        ((IInvokeProvider)ControlAutomationPeer.CreatePeerForElement(button)).Invoke();
         Render();
     }
 

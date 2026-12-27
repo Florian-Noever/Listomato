@@ -289,7 +289,7 @@ public sealed class MainViewTests : IDisposable
 
         _main.Editor.ChooseIconCommand.Execute(null);
         HeadlessInput.Render();
-        HeadlessInput.Click(Find<IconPickerView>().Single().GetVisualDescendants().OfType<Button>().First(button => button.DataContext is IconChoice { Name: "carrot" }));
+        HeadlessInput.Invoke(Find<IconPickerView>().Single().GetVisualDescendants().OfType<Button>().First(button => button.DataContext is IconChoice { Name: "carrot" }));
         _main.Editor.Department = _main.Editor.Departments.First(department => department.Name == "Getränke");
         _main.Editor.SaveCommand.Execute(null);
         HeadlessInput.Render();
