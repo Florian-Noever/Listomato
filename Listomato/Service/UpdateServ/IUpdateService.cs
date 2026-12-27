@@ -8,7 +8,7 @@ public interface IUpdateService
 
     /// <summary>Downloads a newer version, if there is one, and installs it once the app is closed.</summary>
     /// <returns>The newer version; null when this is the newest.</returns>
-    /// <exception cref="HttpRequestException">The releases cannot be reached.</exception>
+    /// <exception cref="UpdateException">The releases cannot be reached, or the download failed.</exception>
     Task<string?> PrepareAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Installs the prepared version right away and starts the app again.</summary>

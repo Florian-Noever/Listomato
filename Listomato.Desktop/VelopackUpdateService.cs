@@ -17,13 +17,20 @@ internal sealed class VelopackUpdateService : IUpdateService
 
     public async Task<string?> PrepareAsync(CancellationToken cancellationToken = default)
     {
-        if (await _manager.CheckForUpdatesAsync() is not { } update)
-            return null;
+        try
+        {
+            if (await _manager.CheckForUpdatesAsync() is not { } update)
+                return null;
 
-        await _manager.DownloadUpdatesAsync(update, cancelToken: cancellationToken);
-        _prepared = update.TargetFullRelease;
-        _manager.WaitExitThenApplyUpdates(_prepared, silent: true, restart: false);
-        return _prepared.Version.ToString();
+            await _manager.DownloadUpdatesAsync(update, cancelToken: cancellationToken);
+            _prepared = update.TargetFullRelease;
+            _manager.WaitExitThenApplyUpdates(_prepared, silent: true, restart: false);
+            return _prepared.Version.ToString();
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new UpdateException(ex.Message, ex);
+        }
     }
 
     public void Restart()

@@ -91,9 +91,9 @@ public sealed partial class AppView : UserControl
             if (await updates.PrepareAsync() is { } version)
                 ShowUpdate(services, version);
         }
-        catch (HttpRequestException ex)
+        catch (UpdateException ex)
         {
-            services.GetRequiredService<ILogger<AppView>>().LogWarning(ex, "The releases cannot be reached");
+            services.GetRequiredService<ILogger<AppView>>().LogWarning(ex, "The app could not be updated");
         }
     }
 

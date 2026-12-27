@@ -73,20 +73,34 @@ public sealed class AppViewTests : IDisposable
     public async Task Start_WithANewerVersion_LoadsItAndOffersARestart()
     {
         var updates = new FakeUpdateService("1.2.0");
-        var platform = App.ConfigurePlatformServices;
-        App.ConfigurePlatformServices = services =>
-        {
-            platform?.Invoke(services);
-            services.AddSingleton<IUpdateService>(updates);
-        };
 
-        await App.RestartAsync();
-        HeadlessInput.Render();
+        await RestartAsync(updates);
         var snackbar = _window.GetVisualDescendants().OfType<Snackbar>().Single();
         HeadlessInput.Invoke(snackbar.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Single());
 
         Assert.Equal("Version 1.2.0 ist bereit", snackbar.Message);
         Assert.True(updates.IsRestarted);
+    }
+
+    [AvaloniaFact]
+    public async Task Start_WithoutANetwork_SaysNothingAboutUpdates()
+    {
+        await RestartAsync(new FakeUpdateService(null));
+
+        Assert.Equal("Einkaufsliste", GetTitle());
+        Assert.Empty(_window.GetVisualDescendants().OfType<Snackbar>());
+    }
+
+    private static async Task RestartAsync(IUpdateService updates)
+    {
+        var platform = App.ConfigurePlatformServices;
+        App.ConfigurePlatformServices = services =>
+        {
+            platform?.Invoke(services);
+            services.AddSingleton(updates);
+        };
+        await App.RestartAsync();
+        HeadlessInput.Render();
     }
 
     private string GetTitle() => _window.GetVisualDescendants().OfType<HeaderView>().Single().GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().First().Text ?? "";
