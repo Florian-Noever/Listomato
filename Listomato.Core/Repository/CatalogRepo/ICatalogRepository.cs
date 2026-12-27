@@ -12,4 +12,6 @@ public interface ICatalogRepository
     IReadOnlyList<string> LanguageCodes { get; }
 
     LanguagePack LoadLanguage(string code);
+
+    ShareNumbers LoadShareNumbers();
 }

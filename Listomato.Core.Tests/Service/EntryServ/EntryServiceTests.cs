@@ -1,4 +1,5 @@
 using Listomato.Core.Data.Lists;
+using Listomato.Core.Service.AmountServ;
 using Listomato.Core.Service.EntryServ;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
@@ -16,7 +17,7 @@ public sealed class EntryServiceTests
         var result = core.Get<IEntryService>().Add("2 kg Kartofeln");
 
         Assert.Equal(new ParsedEntry("Kartofeln", new Amount(2, "kg")), result.Typed);
-        Assert.Equal(["Kartoffeln: Amount { Value = 2, Unit = kg }"], Describe(core));
+        Assert.Equal(["Kartoffeln: 2 kg"], Describe(core));
     }
 
     [Fact]
@@ -29,7 +30,7 @@ public sealed class EntryServiceTests
         entries.KeepSpelling(entries.Add("3 Tomtaen"));
         var again = (await core.RestartAsync()).Get<IEntryService>().Add("Tomtaen");
 
-        Assert.Equal(["Tomaten: ", "Tomtaen: Amount { Value = 3, Unit =  }"], Describe(core));
+        Assert.Equal(["Tomaten: ", "Tomtaen: 3×"], Describe(core));
         Assert.Null(again.Typed);
     }
 
@@ -59,5 +60,6 @@ public sealed class EntryServiceTests
         Assert.False(Assert.Single(core.Get<IShoppingListService>().Current.Items).IsChecked);
     }
 
-    private static IEnumerable<string> Describe(TestCore core) => core.Get<IShoppingListService>().Current.Items.Select(item => $"{item.Name}: {item.Amount}");
+    private static IEnumerable<string> Describe(TestCore core)
+        => core.Get<IShoppingListService>().Current.Items.Select(item => $"{item.Name}: {(item.Amount is null ? "" : core.Get<IAmountService>().Format(item.Amount))}");
 }

@@ -9,6 +9,7 @@ namespace Listomato.Core.Repository.CatalogRepo;
 public sealed class EmbeddedCatalogRepository : ICatalogRepository
 {
     private const string ArticlesFile = "catalog/articles.json";
+    private const string ShareNumbersFile = "catalog/share-numbers.json";
     private const string LanguagesFolder = "languages/";
     private const string WordsFile = "/words.json";
     private const string ExtraWordsFile = "/extra-words.json";
@@ -41,6 +42,8 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
         var amounts = Read(LanguagesFolder + code + AmountsFile, CatalogJsonContext.Default.AmountRules);
         return new LanguagePack(code, rules, [.. CreateWords(words, WordUse.Preferred, WordUse.Usual), .. CreateWords(extraWords, WordUse.Rare, WordUse.Rare)], misspellings, otherWords, amounts);
     }
+
+    public ShareNumbers LoadShareNumbers() => Read(ShareNumbersFile, CatalogJsonContext.Default.ShareNumbers);
 
     private IEnumerable<CatalogWord> CreateWords(Dictionary<string, string[]> words, WordUse first, WordUse others)
         => words.SelectMany(entry => entry.Value.Select((text, index) => new CatalogWord(text, _articles.Value[entry.Key], index == 0 ? first : others)));

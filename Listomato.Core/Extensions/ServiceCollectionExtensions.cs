@@ -11,6 +11,7 @@ using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.LookServ;
 using Listomato.Core.Service.MatchingServ;
 using Listomato.Core.Service.SettingsServ;
+using Listomato.Core.Service.ShareServ;
 using Listomato.Core.Service.ShoppingListServ;
 using Listomato.Core.Service.VocabularyServ;
 
@@ -57,6 +58,10 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ILookService, LookService>();
             services.AddSingleton<IShoppingListService, ShoppingListService>();
             services.AddSingleton<IEntryService, EntryService>();
+
+            // sharing
+            services.AddSingleton(ShareAddress.Default);
+            services.AddSingleton<IListSharingService, ListSharingService>();
             return services;
         }
     }

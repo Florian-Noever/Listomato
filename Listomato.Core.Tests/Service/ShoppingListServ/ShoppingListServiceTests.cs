@@ -187,6 +187,81 @@ public sealed class ShoppingListServiceTests
     }
 
     [Fact]
+    public async Task Lists_CreatedOpenedAndRenamed_AreThereAfterARestart()
+    {
+        var service = await CreateLoadedAsync("Brot");
+        var first = service.Current.Id;
+        service.CreateList(" Baumarkt ");
+        service.Add("Schrauben");
+        service.CreateList("Drogerie");
+        service.RenameList(first, "Supermarkt");
+        service.OpenList(service.Lists[1].Id);
+        await service.FlushAsync();
+
+        var restarted = await CreateLoadedAsync();
+
+        Assert.Equal(["Supermarkt", "Baumarkt", "Drogerie"], restarted.Lists.Select(list => list.Name));
+        Assert.Equal(("Baumarkt", "Schrauben"), (restarted.Current.Name, Assert.Single(restarted.Current.Items).Name));
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public async Task RemoveList_TheOpenOne_OpensANeighbourUntilItIsRestored(int removedIndex, int neighbourIndex)
+    {
+        var service = await CreateLoadedAsync();
+        service.CreateList("Baumarkt");
+        service.CreateList("Drogerie");
+        service.OpenList(service.Lists[removedIndex].Id);
+        var before = service.Lists;
+
+        var removed = service.RemoveList(service.Current.Id);
+        var neighbour = service.Current;
+        service.RestoreList(removed);
+
+        Assert.Equal(before[neighbourIndex], neighbour);
+        Assert.Equal(before, service.Lists);
+        Assert.Equal(before[removedIndex], service.Current);
+    }
+
+    [Fact]
+    public async Task RemoveList_TheOnlyOne_IsNotPossible()
+    {
+        var service = await CreateLoadedAsync("Brot");
+
+        Assert.Throws<InvalidOperationException>(() => service.RemoveList(service.Current.Id));
+    }
+
+    [Fact]
+    public async Task Undo_AfterAnotherListWasOpened_ChangesTheListOfTheItem()
+    {
+        var service = await CreateLoadedAsync("Brot", "Milch");
+        var removed = service.Remove(service.Current.Items[0].Id);
+        var added = service.Add("Eier");
+        service.CreateList("Baumarkt");
+
+        service.Restore(removed);
+        service.Revert(added);
+
+        Assert.Equal(["Brot", "Milch"], service.Lists[0].Items.Select(item => item.Name));
+        Assert.Empty(service.Current.Items);
+    }
+
+    [Fact]
+    public async Task AddAll_SeveralEntries_IsOneChange()
+    {
+        var service = await CreateLoadedAsync("Brot");
+        var changes = 0;
+        service.Changed += () => changes++;
+
+        service.AddAll([new ParsedEntry("Milch", null), new ParsedEntry("brot", _twoKilos), new ParsedEntry("Eier", null)]);
+
+        Assert.Equal(1, changes);
+        Assert.Equal([("Brot", _twoKilos), ("Milch", null), ("Eier", null)], service.Current.Items.Select(item => (item.Name, item.Amount)));
+    }
+
+    [Fact]
     public async Task Remove_UnknownItem_ChangesNothing()
     {
         var service = await CreateLoadedAsync("Brot");

@@ -12,5 +12,6 @@ namespace Listomato.Core.Repository.CatalogRepo;
 [JsonSerializable(typeof(Dictionary<string, string>))]
 [JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(LanguageRules))]
+[JsonSerializable(typeof(ShareNumbers))]
 [JsonSerializable(typeof(AmountRules))]
 internal sealed partial class CatalogJsonContext : JsonSerializerContext;

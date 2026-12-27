@@ -3,7 +3,10 @@ namespace Listomato.Core.Data.Catalog;
 /// <summary>A unit of amounts, such as "Dose".</summary>
 public sealed record AmountUnit
 {
-    /// <summary>The unit after the number one, which also is its name.</summary>
+    /// <summary>What the unit is called in every language, such as "can".</summary>
+    public required string Id { get; init; }
+
+    /// <summary>The unit after the number one.</summary>
     public required string One { get; init; }
 
     /// <summary>The unit after other numbers; null when it stays the same.</summary>

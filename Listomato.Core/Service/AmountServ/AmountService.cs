@@ -24,7 +24,8 @@ internal sealed class AmountService : IAmountService
 
     private readonly IArticleMatcher _matcher;
     private readonly AmountRules _rules;
-    private readonly Dictionary<string, AmountUnit> _units = [];
+    private readonly Dictionary<string, AmountUnit> _units;
+    private readonly Dictionary<string, AmountUnit> _unitsByName = [];
     private readonly Dictionary<string, decimal> _numbers;
     private readonly string[][] _inexact;
 
@@ -34,9 +35,10 @@ internal sealed class AmountService : IAmountService
         _rules = language.Amounts;
         _numbers = _rules.Numbers.ToDictionary(number => TextFolding.Fold(number.Key), number => number.Value);
         _inexact = [.. _rules.Inexact.Select(phrase => TextFolding.Fold(phrase).Split(' ')).OrderByDescending(words => words.Length)];
+        _units = _rules.Units.ToDictionary(unit => unit.Id);
         foreach (var unit in _rules.Units)
             foreach (var name in unit.Also.Append(unit.Many ?? unit.One).Append(unit.One))
-                _units[TextFolding.Fold(name)] = unit;
+                _unitsByName.TryAdd(TextFolding.Fold(name), unit);
     }
 
     public ParsedEntry Split(string entry)
@@ -77,11 +79,12 @@ internal sealed class AmountService : IAmountService
 
         if (amount.Value is not { } value)
             return amount.Unit ?? "";
+        if (amount.Size is { } size)
+            return $"{FormatNumber(value)} {Times} {Format(size)}";
         if (amount.Unit is null)
             return _fractions.FirstOrDefault(fraction => fraction.Value == value).Key ?? FormatNumber(value) + Times;
 
-        var unit = _units.GetValueOrDefault(TextFolding.Fold(amount.Unit)) is { } known ? (value == 1 ? known.One : known.Many ?? known.One) : amount.Unit;
-        return $"{FormatNumber(value)} {unit}";
+        return $"{FormatNumber(value)} {GetUnitName(amount.Unit, value)}";
     }
 
     public Amount Add(Amount first, Amount second)
@@ -93,7 +96,7 @@ internal sealed class AmountService : IAmountService
             return first;
         if (first.Unit != second.Unit)
             (first, second) = (Enlarge(first, second.Unit), Enlarge(second, first.Unit));
-        return first.Unit == second.Unit && first.Value + second.Value is { } sum ? first with { Value = sum } : new Amount(null, Format(first) + ListSeparator + Format(second));
+        return first.Unit == second.Unit && first.Size == second.Size && first.Value + second.Value is { } sum ? first with { Value = sum } : new Amount(null, Format(first) + ListSeparator + Format(second));
     }
 
     /// <summary>Turns a small unit into the large one it is part of, when that is the wanted one.</summary>
@@ -105,6 +108,14 @@ internal sealed class AmountService : IAmountService
     private static bool IsFraction(AmountToken token) => _fractions.ContainsKey(token.Text);
 
     private bool IsKnown(string name) => _matcher.Match(name) is { Kind: < MatchKind.Typo };
+
+    private string GetUnitName(string unit, decimal value)
+    {
+        if (!_units.TryGetValue(unit, out var known))
+            return unit;
+
+        return value == 1 ? known.One : known.Many ?? known.One;
+    }
 
     private string FormatNumber(decimal value) => value.ToString(NumberFormat, CultureInfo.InvariantCulture).Replace(".", _rules.DecimalSeparator, StringComparison.Ordinal);
 
@@ -126,7 +137,7 @@ internal sealed class AmountService : IAmountService
     /// <summary>Reads "Dose Mais", which means one, when something known follows. Languages with a word like "of" need it: a "can opener" is no can.</summary>
     private ParsedEntry? SplitContainer(string text, List<AmountToken> tokens, Func<string, bool> isWanted)
     {
-        if (tokens.Count < 2 || tokens[0].Text.Length < MinContainerLength || _units.GetValueOrDefault(TextFolding.Fold(tokens[0].Text)) is not { } unit || TextFolding.Fold(unit.One) != TextFolding.Fold(tokens[0].Text))
+        if (tokens.Count < 2 || tokens[0].Text.Length < MinContainerLength || _unitsByName.GetValueOrDefault(TextFolding.Fold(tokens[0].Text)) is not { } unit || TextFolding.Fold(unit.One) != TextFolding.Fold(tokens[0].Text))
             return null;
 
         var start = _rules.Connectors.Contains(TextFolding.Fold(tokens[1].Text)) ? 2 : 1;
@@ -134,7 +145,7 @@ internal sealed class AmountService : IAmountService
             return null;
 
         var name = text[tokens[start].Start..];
-        return isWanted(name) ? new ParsedEntry(name, new Amount(1, unit.One)) : null;
+        return isWanted(name) ? new ParsedEntry(name, new Amount(1, unit.Id)) : null;
     }
 
     /// <summary>Reads "Kartoffeln 2 kg" and "Milch 3x". A number alone counts only behind something known, as "Vitamin B 12" is a name.</summary>
@@ -165,10 +176,10 @@ internal sealed class AmountService : IAmountService
         if (end < tokens.Count && tokens[end].Text is Times or TimesLetter)
         {
             end++;
-            return ReadPackSize(tokens, ref end) is { } size ? new Amount(value, $"{Times} {size}") : new Amount(value, null);
+            return new Amount(value, null, ReadPackSize(tokens, ref end));
         }
 
-        return ReadUnit(tokens, ref end) is { } unit ? new Amount(value, unit.One) : new Amount(value, null);
+        return new Amount(value, ReadUnit(tokens, ref end));
     }
 
     private Amount? ReadInexact(List<AmountToken> tokens, int start, out int end)
@@ -185,23 +196,24 @@ internal sealed class AmountService : IAmountService
     }
 
     /// <summary>Reads the "500 g" of "2 x 500 g".</summary>
-    private string? ReadPackSize(List<AmountToken> tokens, ref int end)
+    private Amount? ReadPackSize(List<AmountToken> tokens, ref int end)
     {
         var next = end + 1;
         if (end >= tokens.Count || ReadNumber(tokens[end].Text) is not { } size || ReadUnit(tokens, ref next) is not { } unit)
             return null;
 
         end = next;
-        return Format(new Amount(size, unit.One));
+        return new Amount(size, unit);
     }
 
-    private AmountUnit? ReadUnit(List<AmountToken> tokens, ref int end)
+    /// <summary>Reads the name of a unit and returns its id.</summary>
+    private string? ReadUnit(List<AmountToken> tokens, ref int end)
     {
-        if (end >= tokens.Count || !_units.TryGetValue(TextFolding.Fold(tokens[end].Text), out var unit))
+        if (end >= tokens.Count || !_unitsByName.TryGetValue(TextFolding.Fold(tokens[end].Text), out var unit))
             return null;
 
         end++;
-        return unit;
+        return unit.Id;
     }
 
     private decimal? ReadNumber(string text)

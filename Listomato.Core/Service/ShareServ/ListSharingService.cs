@@ -1,0 +1,84 @@
+using System.Buffers.Text;
+using System.Text.RegularExpressions;
+
+using Listomato.Core.Data.Catalog;
+using Listomato.Core.Data.Lists;
+using Listomato.Core.Repository.CatalogRepo;
+using Listomato.Core.Service.AmountServ;
+
+namespace Listomato.Core.Service.ShareServ;
+
+public sealed partial class ListSharingService : IListSharingService
+{
+    private const string ListKey = "#list=";
+
+    private readonly IAmountService _amounts;
+    private readonly ShareAddress _address;
+    private readonly Lazy<SharedListCode> _code;
+
+    public ListSharingService(ICatalogRepository catalog, LanguagePack language, IAmountService amounts, ShareAddress address)
+    {
+        _amounts = amounts;
+        _address = address;
+        _code = new Lazy<SharedListCode>(() => new SharedListCode(catalog.LoadShareNumbers(), language));
+    }
+
+    public string CreateLink(ShoppingList list)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+
+        var shared = new SharedList(list.Name, [.. list.Items.Where(item => !item.IsChecked).Select(item => new ParsedEntry(item.Name, item.Amount))]);
+        var bytes = _code.Value.Write(shared);
+        return _address.Url + ListKey + Base64Url.EncodeToString([.. bytes, GetChecksum(bytes)]);
+    }
+
+    public SharedList? Read(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        var list = LinkPattern.Match(text) is { Success: true } link ? ReadLink(link.Groups[1].Value) : new SharedList(null, [.. ReadLines(text)]);
+        return list.Entries.Count == 0 ? null : list;
+    }
+
+    private SharedList ReadLink(string code)
+    {
+        try
+        {
+            var bytes = Base64Url.DecodeFromChars(code);
+            if (bytes is not [.. var content, var checksum] || checksum != GetChecksum(content))
+                throw new InvalidDataException("The checksum is wrong.");
+
+            return _code.Value.Read(content);
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidDataException)
+        {
+            throw new ShareLinkException("The link is damaged.", ex);
+        }
+    }
+
+    private IEnumerable<ParsedEntry> ReadLines(string text)
+        => text.Split('\n').Select(line => BulletPattern.Replace(line, "").Trim()).Where(line => line.Any(char.IsLetterOrDigit)).Select(_amounts.Split);
+
+    /// <summary>Computes a CRC-8, which reveals links that were cut off or changed on their way.</summary>
+    private static byte GetChecksum(byte[] bytes)
+    {
+        const int polynomial = 0x07;
+
+        var checksum = 0;
+        foreach (var value in bytes)
+        {
+            checksum ^= value;
+            for (var bit = 0; bit < 8; bit++)
+                checksum = (checksum & 0x80) != 0 ? (checksum << 1 ^ polynomial) & 0xFF : checksum << 1;
+        }
+
+        return (byte)checksum;
+    }
+
+    [GeneratedRegex(ListKey + "([A-Za-z0-9_-]+)")]
+    private static partial Regex LinkPattern { get; }
+
+    /// <summary>The signs notes and messages put in front of the lines of a list, such as "- [ ]", "•" and "1.".</summary>
+    [GeneratedRegex(@"^(?:\s|[-*•·–☐☑✓✔□▢]|\[[ xX]?\]|\d+[.)](?=\s))+")]
+    private static partial Regex BulletPattern { get; }
+}
