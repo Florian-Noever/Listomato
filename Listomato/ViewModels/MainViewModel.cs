@@ -32,6 +32,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     public ObservableCollection<SuggestionViewModel> Suggestions { get; } = [];
 
+    /// <summary>Raised after an entry was added, with the item that stands for it, so that the view can bring it into sight.</summary>
+    public event Action<ItemViewModel>? ItemAdded;
+
     /// <summary>Completes once the stored list is shown.</summary>
     public Task Initialization { get; }
 
@@ -137,6 +140,7 @@ public sealed partial class MainViewModel : ObservableObject
         Input = "";
         if (result.Outcome == AddOutcome.AlreadyListed)
             _notifications.Show(string.Format(CultureInfo.CurrentCulture, Texts.AlreadyListed, result.Item.Name));
+        ItemAdded?.Invoke(_items[result.Item.Id]);
     }
 
     private void RememberItemActions() => _settings.Update(settings => settings with { KnowsItemActions = true });

@@ -221,6 +221,22 @@ public sealed class MainViewTests : IDisposable
         Assert.Equal("„Milch“ steht schon auf der Liste.", Find<Snackbar>().Single().Message);
     }
 
+    [AvaloniaFact]
+    public void Enter_InALongList_ScrollsToTheNewItem()
+    {
+        AddItems("Klopapier", "Seife", "Shampoo", "Deo", "Pflaster", "Windeln", "Hundefutter", "Kerzen", "Batterien", "Schwamm", "Alufolie", "Backpapier", "Blumen", "Müllbeutel", "Waschmittel");
+        var scroller = GetRow("Seife").FindAncestorOfType<ScrollViewer>();
+        Assert.NotNull(scroller);
+
+        scroller.ScrollToEnd();
+        AddItems("Tomaten");
+        var afterFirst = scroller.Offset.Y;
+        AddItems("Katzenfutter");
+
+        Assert.True(afterFirst < GetRow("Tomaten").Bounds.Height);
+        Assert.True(scroller.Offset.Y > scroller.Viewport.Height / 2);
+    }
+
     private void AddItems(params string[] items)
     {
         HeadlessInput.Click(_entry);

@@ -7,6 +7,7 @@ A shopping list that recognizes what you type: it completes the word, finds the 
 - **Quick to fill**: "to" suggests tomatoes, toast and toilet paper, and typing mistakes do not matter.
 - **Symbols for everything**: "Kirschtomaten", "reife Tomaten" and "Tomtaen" all get the tomato, from [Noto Emoji](https://github.com/googlefonts/noto-emoji).
 - **Sorted like the shop**: fruit & vegetables, bakery, chilled and so on, with what is done at the end.
+- **Easy to change**: swipe an item to delete it and undo it if you did not mean to, hold or right-click it to edit it.
 - **German and English**, in the language of the device.
 - **Android, web, Windows and Linux** from one code base.
 - **No account, no server**: the list is stored on the device.

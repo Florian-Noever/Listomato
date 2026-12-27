@@ -1,7 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
+using Listomato.Controls;
 using Listomato.Service.NotificationServ;
 using Listomato.ViewModels;
 
@@ -13,6 +16,7 @@ public sealed partial class MainView : UserControl
     public static readonly StyledProperty<Thickness> BottomMarginProperty = AvaloniaProperty.Register<MainView, Thickness>(nameof(BottomMargin));
     public static readonly StyledProperty<Thickness> KeyboardMarginProperty = AvaloniaProperty.Register<MainView, Thickness>(nameof(KeyboardMargin));
 
+    private readonly MainViewModel _viewModel;
     private TopLevel? _root;
     private IInsetsManager? _systemBars;
     private IInputPane? _keyboard;
@@ -20,7 +24,7 @@ public sealed partial class MainView : UserControl
     public MainView(MainViewModel viewModel, INotificationService notifications)
     {
         InitializeComponent();
-        DataContext = viewModel;
+        DataContext = _viewModel = viewModel;
         notifications.Setup(Snackbars);
     }
 
@@ -57,6 +61,7 @@ public sealed partial class MainView : UserControl
         _root?.ScalingChanged += OnScalingChanged;
         _systemBars?.SafeAreaChanged += OnSafeAreaChanged;
         _keyboard?.StateChanged += OnKeyboardStateChanged;
+        _viewModel.ItemAdded += OnItemAdded;
         KeepClearOfSystem();
     }
 
@@ -67,6 +72,7 @@ public sealed partial class MainView : UserControl
         _root?.ScalingChanged -= OnScalingChanged;
         _systemBars?.SafeAreaChanged -= OnSafeAreaChanged;
         _keyboard?.StateChanged -= OnKeyboardStateChanged;
+        _viewModel.ItemAdded -= OnItemAdded;
         _root = null;
         _systemBars = null;
         _keyboard = null;
@@ -77,6 +83,8 @@ public sealed partial class MainView : UserControl
     private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) => KeepClearOfSystem();
 
     private void OnKeyboardStateChanged(object? sender, InputPaneStateEventArgs e) => KeepClearOfSystem();
+
+    private void OnItemAdded(ItemViewModel item) => Dispatcher.UIThread.Post(() => this.GetVisualDescendants().OfType<ItemRow>().FirstOrDefault(row => row.DataContext == item)?.BringIntoView(), DispatcherPriority.Background);
 
     private void KeepClearOfSystem()
     {

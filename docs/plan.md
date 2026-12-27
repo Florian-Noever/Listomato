@@ -23,7 +23,7 @@
 ## Stages
 
 1. **Foundation** (done): all platforms, storage, catalogue, word recognition, symbols, list with check marks and suggestions.
-2. **List**: delete with undo, edit, clear what is done, hint for items that are on the list already.
+2. **List** (done): delete with undo, edit, clear what is done, hint for items that are on the list already.
 3. **Catalogue**: 600 to 800 articles, common misspellings such as "Majonäse", Open Food Facts, own symbol for an item.
 4. **Input**: amounts such as "2 kg potatoes", automatic correction with undo, what is bought often first.
 5. **Several lists and sharing**: lists, share link with QR code, settings, screen stays on while shopping.
