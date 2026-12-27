@@ -4,7 +4,9 @@ using Listomato.Core.Data.Vocabulary;
 using Listomato.Core.Repository.AppDataRepo;
 using Listomato.Core.Repository.CatalogRepo;
 using Listomato.Core.Repository.DocumentRepo;
+using Listomato.Core.Service.AmountServ;
 using Listomato.Core.Service.AppDataServ;
+using Listomato.Core.Service.EntryServ;
 using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.LookServ;
 using Listomato.Core.Service.MatchingServ;
@@ -41,9 +43,12 @@ public static class ServiceCollectionExtensions
             // language and word recognition
             services.AddSingleton<ISystemLanguageProvider, CultureLanguageProvider>();
             services.AddSingleton<ILanguageService, LanguageService>();
-            services.AddSingleton(provider => new WordIndex(provider.GetRequiredService<ICatalogRepository>().LoadLanguage(provider.GetRequiredService<ILanguageService>().Code)));
+            services.AddSingleton(provider => provider.GetRequiredService<ICatalogRepository>().LoadLanguage(provider.GetRequiredService<ILanguageService>().Code));
+            services.AddSingleton<WordIndex>();
             services.AddSingleton<IArticleMatcher, ArticleMatcher>();
             services.AddSingleton<ISuggestionService, SuggestionService>();
+            services.AddSingleton<ICorrectionService, CorrectionService>();
+            services.AddSingleton<IAmountService, AmountService>();
 
             // stored data
             services.AddSingleton<IUnreadableDataService, UnreadableDataService>();
@@ -51,6 +56,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IVocabularyService, VocabularyService>();
             services.AddSingleton<ILookService, LookService>();
             services.AddSingleton<IShoppingListService, ShoppingListService>();
+            services.AddSingleton<IEntryService, EntryService>();
             return services;
         }
     }

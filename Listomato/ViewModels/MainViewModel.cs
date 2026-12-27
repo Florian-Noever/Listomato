@@ -8,6 +8,8 @@ using CommunityToolkit.Mvvm.Input;
 
 using Listomato.Core.Data.Catalog;
 using Listomato.Core.Data.Lists;
+using Listomato.Core.Service.AmountServ;
+using Listomato.Core.Service.EntryServ;
 using Listomato.Core.Service.LookServ;
 using Listomato.Core.Service.MatchingServ;
 using Listomato.Core.Service.SettingsServ;
@@ -25,6 +27,7 @@ namespace Listomato.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     private const int SuggestionCount = 6;
+    private const int HabitCount = 10;
     private const string CountSeparator = " · ";
 
     public AppTexts Texts { get; }
@@ -34,6 +37,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The departments with something left to buy, and below them what is done.</summary>
     public ObservableCollection<SectionViewModel> Sections { get; } = [];
 
+    /// <summary>What completes the typed text, or what the user usually buys while there is none.</summary>
     public ObservableCollection<SuggestionViewModel> Suggestions { get; } = [];
 
     /// <summary>Raised after an entry was added, with the item that stands for it, so that the view can bring it into sight.</summary>
@@ -60,6 +64,8 @@ public sealed partial class MainViewModel : ObservableObject
     public bool ShowsItemActionsHint => IsReady && Sections.Count > 0 && !_settings.Current.KnowsItemActions;
 
     private readonly IShoppingListService _lists;
+    private readonly IEntryService _entries;
+    private readonly IAmountService _amounts;
     private readonly ILookService _looks;
     private readonly IVocabularyService _vocabulary;
     private readonly ISuggestionService _suggestions;
@@ -74,6 +80,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public MainViewModel(
         IShoppingListService lists,
+        IEntryService entries,
+        IAmountService amounts,
         ILookService looks,
         IVocabularyService vocabulary,
         ISuggestionService suggestions,
@@ -86,6 +94,8 @@ public sealed partial class MainViewModel : ObservableObject
         AppTexts texts)
     {
         _lists = lists;
+        _entries = entries;
+        _amounts = amounts;
         _looks = looks;
         _vocabulary = vocabulary;
         _suggestions = suggestions;
@@ -108,10 +118,10 @@ public sealed partial class MainViewModel : ObservableObject
     private bool CanAdd => IsReady && !string.IsNullOrWhiteSpace(Input);
 
     [RelayCommand(CanExecute = nameof(CanAdd))]
-    private void Add() => AddItem(Input);
+    private void Add() => AddEntry(Input);
 
     [RelayCommand]
-    private void AddSuggestion(SuggestionViewModel suggestion) => AddItem(suggestion.Name);
+    private void AddSuggestion(SuggestionViewModel suggestion) => AddEntry(suggestion.Text);
 
     [RelayCommand]
     private void Edit(ItemViewModel item)
@@ -123,15 +133,14 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Delete(ItemViewModel item)
     {
-        _removal.Remove(item.Id);
+        _removal.Remove(item.Item.Id);
         RememberItemActions();
     }
 
     [RelayCommand]
     private void ClearDone() => _removal.RemoveChecked();
 
-    partial void OnInputChanged(string value)
-        => Suggestions.SyncWith([.. _suggestions.Suggest(value, SuggestionCount).Select(word => new SuggestionViewModel(word.Text, GetIcon(_looks.GetLook(word.Text)), _lists.IsOpen(word.Text)))]);
+    partial void OnInputChanged(string value) => ShowSuggestions();
 
     private async Task InitializeAsync()
     {
@@ -142,15 +151,40 @@ public sealed partial class MainViewModel : ObservableObject
         ShowList();
     }
 
-    private void AddItem(string text)
+    private void AddEntry(string text)
     {
-        var result = _lists.Add(text);
+        var result = _entries.Add(text);
         _keyboard.FinishWord();
         Input = "";
-        if (result.Outcome == AddOutcome.AlreadyListed)
-            _notifications.Show(string.Format(CultureInfo.CurrentCulture, Texts.AlreadyListed, result.Item.Name));
-        ItemAdded?.Invoke(_items[result.Item.Id]);
+        Report(result);
     }
+
+    private void Report(EntryResult result)
+    {
+        var item = _items[result.Added.Item.Id];
+        if (result.Typed is { } typed)
+            _notifications.Show(string.Format(CultureInfo.CurrentCulture, Texts.Corrected, typed.Name, item.Name), Texts.Undo, () => Report(_entries.KeepSpelling(result)));
+        else if (result.Added.Outcome == AddOutcome.AmountChanged)
+            _notifications.Show(string.Format(CultureInfo.CurrentCulture, Texts.AmountChanged, item.Name, item.AmountText), Texts.Undo, () => _lists.Revert(result.Added));
+        else if (result.Added.Outcome == AddOutcome.AlreadyListed)
+            _notifications.Show(string.Format(CultureInfo.CurrentCulture, Texts.AlreadyListed, item.Name));
+
+        ItemAdded?.Invoke(item);
+    }
+
+    private void ShowSuggestions() => Suggestions.SyncWith([.. string.IsNullOrWhiteSpace(Input) ? SuggestHabits() : SuggestCompletions()]);
+
+    private IEnumerable<SuggestionViewModel> SuggestHabits()
+        => _vocabulary.GetHabits().Where(word => !_lists.IsOpen(word.Name)).Take(HabitCount).Select(word => CreateSuggestion(word.Name, null));
+
+    private IEnumerable<SuggestionViewModel> SuggestCompletions()
+    {
+        var typed = _amounts.SplitUnfinished(Input);
+        return _suggestions.Suggest(typed.Name, SuggestionCount).Select(suggestion => CreateSuggestion(suggestion.Name, typed.Amount));
+    }
+
+    private SuggestionViewModel CreateSuggestion(string name, Amount? amount)
+        => new(name, amount is null ? name : $"{_amounts.Format(amount)} {name}", GetIcon(_looks.GetLook(name)), _lists.IsOpen(name));
 
     private void RememberItemActions() => _settings.Update(settings => settings with { KnowsItemActions = true });
 
@@ -165,6 +199,7 @@ public sealed partial class MainViewModel : ObservableObject
             sections.Add(Fill(_done, done));
 
         Sections.SyncWith(sections);
+        ShowSuggestions();
         CountText = GetCountText(open.Count, done.Count);
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(ShowsItemActionsHint));
@@ -180,13 +215,13 @@ public sealed partial class MainViewModel : ObservableObject
     private ItemViewModel GetItem(ShoppingItem item)
     {
         var look = _looks.GetLook(item.Name);
-        if (_items.TryGetValue(item.Id, out var known) && known.Name == item.Name && known.Look == look)
+        if (_items.TryGetValue(item.Id, out var known) && known.Name == item.Name && known.Item.Amount == item.Amount && known.Look == look)
         {
             known.IsChecked = item.IsChecked;
             return known;
         }
 
-        return _items[item.Id] = new ItemViewModel(item, look, GetIcon(look), _lists);
+        return _items[item.Id] = new ItemViewModel(item, look, GetIcon(look), item.Amount is null ? null : _amounts.Format(item.Amount), _entries);
     }
 
     private IImage? GetIcon(ItemLook look) => look.Icon is null ? null : _icons.GetImage(look.Icon);

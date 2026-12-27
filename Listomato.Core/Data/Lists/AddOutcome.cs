@@ -11,4 +11,7 @@ public enum AddOutcome
 
     /// <summary>The item is on the list already, which stays as it is.</summary>
     AlreadyListed,
+
+    /// <summary>The item is on the list already, and its amount grew by the added one.</summary>
+    AmountChanged,
 }

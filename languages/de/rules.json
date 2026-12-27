@@ -1,6 +1,7 @@
 {
   "stemmer": "german",
   "headPosition": "First",
+  "capitalizesNouns": true,
   "compoundLinks": ["", "e", "en", "er", "n", "s"],
   "shortHeads": ["bier", "brot", "eier", "eis", "kohl", "käse", "mehl", "nuss", "obst", "öl", "pilz", "reis", "saft", "salz", "tee", "topf", "wein"],
   "spellings": { "ae": "a", "oe": "o", "ue": "u" }

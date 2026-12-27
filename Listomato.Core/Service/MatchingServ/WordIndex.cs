@@ -21,6 +21,7 @@ internal sealed class WordIndex
     private readonly Dictionary<string, CatalogWord> _bySpelling = [];
     private readonly Dictionary<string, CatalogWord> _byStem = [];
     private readonly Dictionary<string, CatalogWord> _byMisspelling;
+    private readonly HashSet<string> _otherWords;
     private readonly WordPart[] _parts;
 
     public WordIndex(LanguagePack language)
@@ -40,6 +41,7 @@ internal sealed class WordIndex
         }
 
         _byMisspelling = language.Misspellings.ToDictionary(entry => TextFolding.Fold(entry.Key), entry => _bySpelling[TextFolding.Fold(entry.Value)]);
+        _otherWords = [.. language.OtherWords.Select(TextFolding.Fold)];
         _parts = [.. _words.SelectMany(GetParts), .. _byMisspelling.Select(entry => new WordPart(entry.Key, entry.Value, IsWhole: true, Mistakes: 1))];
         Array.Sort(_parts, static (left, right) => string.CompareOrdinal(left.Text, right.Text));
     }
@@ -90,12 +92,20 @@ internal sealed class WordIndex
     }
 
     /// <summary>Finds the word that differs least from the text, and of several the most popular one.</summary>
-    public CloseWord? FindClosest(string text)
-    {
-        if (text.Length > TypoCounter.MaxLength)
-            return null;
+    public CloseWord? FindClosest(string text) => FindClose(text, GetMistakeLimit(text)).FirstOrDefault();
 
-        var limit = GetMistakeLimit(text);
+    /// <summary>Finds the word that differs from the text by a single typing mistake, unless this is true for words of several articles.</summary>
+    public CatalogWord? FindOnlyMeant(string text)
+    {
+        var close = FindClose(text, limit: 1).Select(found => found.Word).ToArray();
+        return close.DistinctBy(word => word.Article.Id).Count() == 1 ? close[0] : null;
+    }
+
+    private IEnumerable<CloseWord> FindClose(string text, int limit)
+    {
+        if (text.Length > TypoCounter.MaxLength || _otherWords.Contains(text))
+            return [];
+
         var letters = _alphabet.Encode(text);
         var counter = new TypoCounter(letters);
         return _words
@@ -103,8 +113,7 @@ internal sealed class WordIndex
             .Select(word => (Word: word, Mistakes: counter.CountTo(word.Letters, limit)))
             .Where(found => found.Mistakes <= limit)
             .OrderByDescending(found => GetScore(found.Word, found.Mistakes, letters[0]))
-            .Select(found => new CloseWord(found.Word.Word, found.Mistakes))
-            .FirstOrDefault();
+            .Select(found => new CloseWord(found.Word.Word, found.Mistakes));
     }
 
     private static int GetMistakeLimit(string text) => text.Length < MinLettersForTwoMistakes ? 1 : 2;

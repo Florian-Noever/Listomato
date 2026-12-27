@@ -14,6 +14,8 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
     private const string ExtraWordsFile = "/extra-words.json";
     private const string RulesFile = "/rules.json";
     private const string MisspellingsFile = "/misspellings.json";
+    private const string OtherWordsFile = "/other-words.json";
+    private const string AmountsFile = "/amounts.json";
 
     private static readonly Assembly _assembly = typeof(EmbeddedCatalogRepository).Assembly;
 
@@ -35,7 +37,9 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
         var words = Read(LanguagesFolder + code + WordsFile, CatalogJsonContext.Default.DictionaryStringStringArray);
         var extraWords = Read(LanguagesFolder + code + ExtraWordsFile, CatalogJsonContext.Default.DictionaryStringStringArray);
         var misspellings = Read(LanguagesFolder + code + MisspellingsFile, CatalogJsonContext.Default.DictionaryStringString);
-        return new LanguagePack(code, rules, [.. CreateWords(words, WordUse.Preferred, WordUse.Usual), .. CreateWords(extraWords, WordUse.Rare, WordUse.Rare)], misspellings);
+        var otherWords = Read(LanguagesFolder + code + OtherWordsFile, CatalogJsonContext.Default.StringArray);
+        var amounts = Read(LanguagesFolder + code + AmountsFile, CatalogJsonContext.Default.AmountRules);
+        return new LanguagePack(code, rules, [.. CreateWords(words, WordUse.Preferred, WordUse.Usual), .. CreateWords(extraWords, WordUse.Rare, WordUse.Rare)], misspellings, otherWords, amounts);
     }
 
     private IEnumerable<CatalogWord> CreateWords(Dictionary<string, string[]> words, WordUse first, WordUse others)

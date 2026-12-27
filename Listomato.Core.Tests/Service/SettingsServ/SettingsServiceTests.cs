@@ -39,6 +39,14 @@ public sealed class SettingsServiceTests
     }
 
     [Fact]
+    public async Task LoadAsync_SettingsOfAnOlderVersion_HaveTheDefaultsOfWhatIsNew()
+    {
+        _store.Documents[DocumentFormats.Settings.Key] = """{ "knowsItemActions": true }"""u8.ToArray();
+
+        Assert.Equal(new AppSettings { KnowsItemActions = true }, (await CreateLoadedAsync()).Current);
+    }
+
+    [Fact]
     public async Task LoadAsync_UnreadableSettings_StartsWithTheDefaults()
     {
         _store.Documents[DocumentFormats.Settings.Key] = Encoding.UTF8.GetBytes("no json");

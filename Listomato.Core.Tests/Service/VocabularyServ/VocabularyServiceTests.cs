@@ -1,29 +1,18 @@
 using Listomato.Core.Data.Catalog;
-using Listomato.Core.Data.Vocabulary;
-using Listomato.Core.Repository.DocumentRepo;
-using Listomato.Core.Service.AppDataServ;
 using Listomato.Core.Service.LookServ;
-using Listomato.Core.Service.MatchingServ;
 using Listomato.Core.Service.VocabularyServ;
-
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Listomato.Core.Tests.Service.VocabularyServ;
 
 public sealed class VocabularyServiceTests
 {
-    private static readonly ArticleMatcher _matcher = new(TestLanguage.CreateIndex(TestLanguage.German));
-
-    private readonly MemoryAppDataStore _store = new();
-
     [Fact]
     public async Task SetLook_IsUsedForEveryFormOfTheWordAndAfterARestart()
     {
-        var vocabulary = await CreateLoadedAsync();
-        vocabulary.SetLook("Tomate", "ribbon", Department.Household);
-        await vocabulary.FlushAsync();
+        var core = await TestCore.StartAsync();
+        core.Get<IVocabularyService>().SetLook("Tomate", "ribbon", Department.Household);
 
-        var looks = new LookService(_matcher, await CreateLoadedAsync());
+        var looks = (await core.RestartAsync()).Get<ILookService>();
 
         Assert.Equal(new ItemLook("ribbon", Department.Household), looks.GetLook("tomaten"));
         Assert.Equal(new ItemLook("tomato", Department.Produce), looks.GetRecognizedLook("tomaten"));
@@ -33,11 +22,11 @@ public sealed class VocabularyServiceTests
     [Fact]
     public async Task SetLook_PartOfTheLook_LeavesTheRestToTheRecognizedArticle()
     {
-        var vocabulary = await CreateLoadedAsync();
-        var looks = new LookService(_matcher, vocabulary);
+        var core = await TestCore.StartAsync();
+        var looks = core.Get<ILookService>();
 
-        vocabulary.SetLook("Milch", icon: null, Department.Pantry);
-        vocabulary.SetLook("Zaubertrank", "teapot", department: null);
+        core.Get<IVocabularyService>().SetLook("Milch", icon: null, Department.Pantry);
+        core.Get<IVocabularyService>().SetLook("Zaubertrank", "teapot", department: null);
 
         Assert.Equal(new ItemLook("glass-of-milk", Department.Pantry), looks.GetLook("Milch"));
         Assert.Equal(new ItemLook("teapot", Department.Other), looks.GetLook("Zaubertrank"));
@@ -46,21 +35,54 @@ public sealed class VocabularyServiceTests
     [Fact]
     public async Task Changed_IsRaisedOnlyWhenSomethingIsNew()
     {
-        var vocabulary = await CreateLoadedAsync();
+        var vocabulary = (await TestCore.StartAsync()).Get<IVocabularyService>();
         var changes = 0;
         vocabulary.Changed += () => changes++;
 
         vocabulary.SetLook("Milch", "teapot", department: null);
         vocabulary.SetLook("milch", "teapot", department: null);
+        vocabulary.Remember("Milch");
+        vocabulary.Remember("Zaubertrank");
+        vocabulary.Remember("zaubertrank");
 
-        Assert.Equal(1, changes);
+        Assert.Equal(2, changes);
     }
 
-    private async Task<VocabularyService> CreateLoadedAsync()
+    [Fact]
+    public async Task CountPurchase_SoonAfterTheLastOne_IsTheSamePurchase()
     {
-        var unreadable = new UnreadableDataService(_store, TimeProvider.System, NullLogger<UnreadableDataService>.Instance);
-        var vocabulary = new VocabularyService(new JsonDocumentRepository<PersonalVocabulary>(_store, DocumentFormats.Vocabulary), _matcher, unreadable, NullLogger<VocabularyService>.Instance);
-        await vocabulary.LoadAsync(TestContext.Current.CancellationToken);
-        return vocabulary;
+        var core = await TestCore.StartAsync();
+        var vocabulary = core.Get<IVocabularyService>();
+
+        vocabulary.CountPurchase("Milch");
+        vocabulary.CountPurchase("Milch");
+        core.Clock.Now += TimeSpan.FromDays(1);
+        vocabulary.CountPurchase("milch");
+
+        Assert.Equal((2, core.Clock.Now), (vocabulary.Find("Milch")?.Purchases, vocabulary.Find("Milch")?.LastPurchase));
+    }
+
+    [Fact]
+    public async Task GetHabits_PutsWhatIsBoughtOftenAndLatelyFirst()
+    {
+        var core = await TestCore.StartAsync();
+        var vocabulary = core.Get<IVocabularyService>();
+
+        Buy("Sonnencreme", "Sonnencreme", "Sonnencreme", "Sonnencreme");
+        core.Clock.Now += TimeSpan.FromDays(300);
+        Buy("Brot", "Milch", "Milch");
+        Buy("Eier");
+        vocabulary.Remember("Zaubertrank");
+
+        Assert.Equal(["Milch", "Brot", "Sonnencreme"], vocabulary.GetHabits().Select(word => word.Name));
+
+        void Buy(params string[] names)
+        {
+            foreach (var name in names)
+            {
+                core.Clock.Now += TimeSpan.FromDays(1);
+                vocabulary.CountPurchase(name);
+            }
+        }
     }
 }

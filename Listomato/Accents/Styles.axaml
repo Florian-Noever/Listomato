@@ -137,6 +137,16 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
+    <Style Selector="controls|ItemRow TextBlock.amount">
+        <Setter Property="MaxWidth" Value="140"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="controls|ItemRow:checked TextBlock.amount">
+        <Setter Property="Opacity" Value="0.55"/>
+    </Style>
+
     <Style Selector="controls|ItemRow:checked TextBlock.name">
         <Setter Property="TextDecorations" Value="Strikethrough"/>
         <Setter Property="Opacity" Value="0.55"/>

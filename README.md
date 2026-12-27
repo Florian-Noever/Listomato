@@ -4,7 +4,8 @@ A shopping list that recognizes what you type: it completes the word, finds the 
 
 > Work in progress: the first version with the basics is running, see [the plan](docs/plan.md).
 
-- **Quick to fill**: "to" suggests tomatoes, toast and toilet paper, and typing mistakes do not matter.
+- **Quick to fill**: "to" suggests tomatoes, toast and toilet paper, and what you buy often comes first. Typing mistakes are corrected, which you can undo.
+- **Understands amounts**: "2 kg potatoes", "milk 3x" and "a can of corn" are split into the item and its amount, and "500 g flour" adds up with the kilo that is on the list already.
 - **Symbols for everything**: "Kirschtomaten", "reife Tomaten" and "Tomtaen" all get the tomato, from [Noto Emoji](https://github.com/googlefonts/noto-emoji). You can choose another symbol, and the app remembers it.
 - **Sorted like the shop**: fruit & vegetables, bakery, chilled and so on, with what is done at the end.
 - **Easy to change**: swipe an item to delete it and undo it if you did not mean to, hold or right-click it to edit it.
@@ -81,6 +82,8 @@ Add a folder named after its two-letter code to `languages`:
 - `words.json`: the usual words for every article, the most usual one first
 - `extra-words.json`: rarer kinds, brands and regional words, which are recognized but suggested last
 - `misspellings.json`: common mistakes that are more than a slip of the finger, such as "Majonäse"
+- `other-words.json`: words that look like a mistyped article but are none, such as "chair" next to "chai"
+- `amounts.json`: units, numbers and other words for amounts
 - `texts.json`: the texts of the app
 - `rules.json`: how the language forms words, such as its [Snowball](third-party/Snowball/README.md) stemmer and whether the first or the last word of "Chips Paprika" names the article
 

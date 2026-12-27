@@ -7,6 +7,9 @@ public sealed record AppSettings : IStoredDocument
 
     public int SchemaVersion { get; init; } = CurrentSchemaVersion;
 
+    /// <summary>Whether clear typing mistakes are corrected when an entry is added.</summary>
+    public bool CorrectsMistakes { get; init; } = true;
+
     /// <summary>Whether the user has edited or deleted an item before, so that the list no longer has to explain how.</summary>
     public bool KnowsItemActions { get; init; }
 }

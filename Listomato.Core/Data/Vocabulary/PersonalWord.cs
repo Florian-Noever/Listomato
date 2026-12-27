@@ -13,4 +13,9 @@ public sealed record PersonalWord
 
     /// <summary>The department the user chose; null for the one of the recognized article.</summary>
     public Department? Department { get; init; }
+
+    /// <summary>How often it was ticked off.</summary>
+    public int Purchases { get; init; }
+
+    public DateTimeOffset? LastPurchase { get; init; }
 }

@@ -239,6 +239,49 @@ public sealed class MainViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Enter_WithATypingMistake_CorrectsItUntilThisIsUndone()
+    {
+        AddItems("3 Tomtaen");
+        var corrected = GetNames();
+
+        HeadlessInput.Click(Find<Snackbar>().Single().GetVisualDescendants().OfType<Button>().First());
+        AddItems("Tomtaen");
+
+        Assert.Equal(["Tomaten, 3×"], corrected);
+        Assert.Equal(["Tomtaen, 3×"], GetNames());
+    }
+
+    [AvaloniaFact]
+    public void Enter_ForMoreOfWhatIsListed_RaisesTheAmountUntilThisIsUndone()
+    {
+        AddItems("500 g Mehl", "1 kg Mehl");
+        var raised = _main.Sections[0].Items[0].AmountText;
+
+        HeadlessInput.Click(Find<Snackbar>().Single().GetVisualDescendants().OfType<Button>().First());
+
+        Assert.Equal("1,5 kg", raised);
+        Assert.Equal("500 g", _main.Sections[0].Items[0].AmountText);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Mehl", "2 kg", "2 kg")]
+    [InlineData("2 kg Mehl", "", "2 kg")]
+    [InlineData("Mehl", "", null)]
+    [InlineData("Mehl", "genug für zwei Kuchen", "genug für zwei Kuchen")]
+    public void Editor_AmountInEitherField_IsShownInTheRow(string name, string amount, string? expected)
+    {
+        AddItems("500 g Mehl");
+        HeadlessInput.RightClick(GetRow());
+
+        _main.Editor.Name = name;
+        _main.Editor.AmountText = amount;
+        _main.Editor.SaveCommand.Execute(null);
+
+        var item = Assert.Single(_main.Sections[0].Items);
+        Assert.Equal(("Mehl", expected), (item.Name, item.AmountText));
+    }
+
+    [AvaloniaFact]
     public void Editor_ChosenSymbolAndDepartment_AreUsedFromThenOn()
     {
         AddItems("Zaubertrank");

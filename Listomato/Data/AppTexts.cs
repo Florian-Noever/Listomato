@@ -15,6 +15,8 @@ public sealed record AppTexts
     public required string AddHint { get; init; }
     public required string Add { get; init; }
     public required string AlreadyListed { get; init; }
+    public required string AmountChanged { get; init; }
+    public required string Corrected { get; init; }
     public required string ItemActionsHint { get; init; }
     public required string ClearDone { get; init; }
     public required string ItemRemoved { get; init; }
@@ -22,6 +24,7 @@ public sealed record AppTexts
     public required string Undo { get; init; }
     public required string EditItem { get; init; }
     public required string ItemName { get; init; }
+    public required string ItemAmount { get; init; }
     public required string ItemDepartment { get; init; }
     public required string ChooseIcon { get; init; }
     public required string SearchIcon { get; init; }

@@ -14,6 +14,9 @@ public sealed record LanguageRules
     /// <summary>Words short enough to end others by chance that still count as the end of a compound, such as "Eis" in "Erdbeereis".</summary>
     public required IReadOnlyList<string> ShortHeads { get; init; }
 
+    /// <summary>Whether nouns start with a capital letter in the middle of an entry, too.</summary>
+    public bool CapitalizesNouns { get; init; }
+
     /// <summary>Other ways to write a letter, by what they stand for once accents are dropped, such as "ae" for the "a" of "Käse".</summary>
     public required IReadOnlyDictionary<string, string> Spellings { get; init; }
 }

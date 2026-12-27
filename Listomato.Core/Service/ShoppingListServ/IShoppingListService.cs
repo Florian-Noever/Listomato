@@ -14,17 +14,21 @@ public interface IShoppingListService
     Task LoadAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Adds an entry, spelled as in the catalogue when it holds the word. What is on the list already is not added twice;
-    /// when it was done, it is to be bought again.
+    /// Adds an entry, spelled as in the catalogue when it holds the word. What is on the list already is not added twice,
+    /// but its amount grows; when it was done, it is to be bought again.
     /// </summary>
-    AddResult Add(string text);
+    AddResult Add(string name, Amount? amount = null);
+
+    /// <summary>Takes back what <see cref="Add"/> did.</summary>
+    void Revert(AddResult added);
 
     /// <summary>Whether an entry like this one is still to be bought.</summary>
-    bool IsOpen(string text);
+    bool IsOpen(string name);
 
-    void SetChecked(Guid itemId, bool isChecked);
+    /// <summary>Marks an item as done or open; the result tells whether it was different before.</summary>
+    bool SetChecked(Guid itemId, bool isChecked);
 
-    void Rename(Guid itemId, string name);
+    void Edit(Guid itemId, string name, Amount? amount);
 
     /// <summary>Takes an item off the list. The result lets <see cref="Restore"/> put it back.</summary>
     IReadOnlyList<RemovedItem> Remove(Guid itemId);

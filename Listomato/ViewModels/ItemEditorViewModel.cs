@@ -4,6 +4,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using Listomato.Core.Data.Catalog;
+using Listomato.Core.Data.Lists;
+using Listomato.Core.Service.AmountServ;
 using Listomato.Core.Service.LookServ;
 using Listomato.Core.Service.ShoppingListServ;
 using Listomato.Core.Service.VocabularyServ;
@@ -31,6 +33,9 @@ public sealed partial class ItemEditorViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial string Name { get; set; } = "";
 
+    [ObservableProperty]
+    public partial string AmountText { get; set; } = "";
+
     /// <summary>The symbol the item will have; null when there is none.</summary>
     [ObservableProperty]
     public partial IImage? Icon { get; private set; }
@@ -39,6 +44,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
     public partial DepartmentChoice? Department { get; set; }
 
     private readonly IShoppingListService _lists;
+    private readonly IAmountService _amounts;
     private readonly ILookService _looks;
     private readonly IVocabularyService _vocabulary;
     private readonly IIconService _icons;
@@ -49,6 +55,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
 
     public ItemEditorViewModel(
         IShoppingListService lists,
+        IAmountService amounts,
         ILookService looks,
         IVocabularyService vocabulary,
         IIconService icons,
@@ -57,6 +64,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         AppTexts texts)
     {
         _lists = lists;
+        _amounts = amounts;
         _looks = looks;
         _vocabulary = vocabulary;
         _icons = icons;
@@ -74,10 +82,11 @@ public sealed partial class ItemEditorViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        _itemId = item.Id;
+        _itemId = item.Item.Id;
         _hasOwnLook = false;
         IsPicking = false;
         Name = item.Name;
+        AmountText = item.AmountText ?? "";
         ShowLook(_looks.GetLook(Name));
         IsOpen = true;
     }
@@ -85,9 +94,10 @@ public sealed partial class ItemEditorViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanSave))]
     private void Save()
     {
-        _lists.Rename(_itemId, Name);
+        var (name, amount) = Read();
+        _lists.Edit(_itemId, name, amount);
         if (_hasOwnLook)
-            RememberLook();
+            RememberLook(name);
         IsOpen = false;
     }
 
@@ -137,9 +147,12 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         Department = Departments.First(department => department.Value == look.Department);
     }
 
-    private void RememberLook()
+    /// <summary>An amount in front of the name counts as well, as long as the field for it is empty.</summary>
+    private ParsedEntry Read() => _amounts.Parse(AmountText) is { } amount ? new ParsedEntry(Name, amount) : _amounts.Split(Name);
+
+    private void RememberLook(string name)
     {
-        var recognized = _looks.GetRecognizedLook(Name);
-        _vocabulary.SetLook(Name, _look.Icon == recognized.Icon ? null : _look.Icon, _look.Department == recognized.Department ? null : _look.Department);
+        var recognized = _looks.GetRecognizedLook(name);
+        _vocabulary.SetLook(name, _look.Icon == recognized.Icon ? null : _look.Icon, _look.Department == recognized.Department ? null : _look.Department);
     }
 }

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Listomato.Core.Data.Catalog;
 using Listomato.Core.Repository.CatalogRepo;
 using Listomato.Core.Service.MatchingServ;
 using Listomato.Data;
@@ -46,7 +47,7 @@ public sealed partial class IconPickerViewModel : ObservableObject
     private void Pick(IconChoice? choice) => Picked?.Invoke(choice?.Name);
 
     partial void OnSearchChanged(string value)
-        => Choices = string.IsNullOrWhiteSpace(value) ? _all.Value : CreateChoices(_suggestions.Suggest(value, MaxFound).Select(word => word.Article.Icon));
+        => Choices = string.IsNullOrWhiteSpace(value) ? _all.Value : CreateChoices(_suggestions.Suggest(value, MaxFound).Select(suggestion => suggestion.Article).OfType<CatalogArticle>().Select(article => article.Icon));
 
     private IReadOnlyList<IconChoice> CreateChoices(IEnumerable<string> names) => [.. names.Distinct().Select(name => new IconChoice(name, _icons))];
 }

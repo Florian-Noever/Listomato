@@ -1,3 +1,6 @@
+using System.Collections.Concurrent;
+
+using Listomato.Core.Data.Catalog;
 using Listomato.Core.Repository.CatalogRepo;
 using Listomato.Core.Service.MatchingServ;
 
@@ -10,8 +13,12 @@ internal static class TestLanguage
     public const string English = "en";
 
     private static readonly EmbeddedCatalogRepository _catalog = new();
+    private static readonly ConcurrentDictionary<string, LanguagePack> _languages = new();
 
-    public static WordIndex CreateIndex(string language) => new(_catalog.LoadLanguage(language));
+    public static LanguagePack Load(string language) => _languages.GetOrAdd(language, _catalog.LoadLanguage);
+
+    /// <summary>Builds an index of its own for every caller, as the stemmer in it is not safe to share between tests that run at the same time.</summary>
+    public static WordIndex CreateIndex(string language) => new(Load(language));
 
     /// <summary>Reads lines such as "Tomte = tomato": what is typed, and the ids of the articles that are right for it.</summary>
     public static TheoryData<string, string[]> ReadCases(string language, string file)

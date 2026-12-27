@@ -11,11 +11,13 @@ internal static class TestServices
     public const string German = "de";
     public const string English = "en";
 
-    public static ServiceProvider Create(string language = German, IAppDataStore? store = null)
+    public static ServiceProvider Create(string language = German, IAppDataStore? store = null, TimeProvider? clock = null)
     {
         var services = new ServiceCollection();
         App.ConfigureServices(services);
         UseIsolatedPlatform(services, language, store);
+        if (clock is not null)
+            services.AddSingleton(clock);
         return services.BuildServiceProvider();
     }
 

@@ -1,0 +1,126 @@
+using Listomato.Core.Data.Lists;
+using Listomato.Core.Service.AmountServ;
+using Listomato.Core.Service.MatchingServ;
+
+namespace Listomato.Core.Tests.Service.AmountServ;
+
+public sealed class AmountServiceTests
+{
+    private static readonly AmountService _german = Create(TestLanguage.German);
+    private static readonly AmountService _english = Create(TestLanguage.English);
+
+    [Theory]
+    [InlineData("2 kg Kartoffeln", "Kartoffeln", "2 kg")]
+    [InlineData("500g Mehl", "Mehl", "500 g")]
+    [InlineData("1,5 l Milch", "Milch", "1,5 l")]
+    [InlineData("1.5l Milch", "Milch", "1,5 l")]
+    [InlineData("3x Milch", "Milch", "3×")]
+    [InlineData("3 x Milch", "Milch", "3×")]
+    [InlineData("6 Eier", "Eier", "6×")]
+    [InlineData("2 Packungen Nudeln", "Nudeln", "2 Packungen")]
+    [InlineData("2 Pck. Nudeln", "Nudeln", "2 Packungen")]
+    [InlineData("1 Packungen Nudeln", "Nudeln", "1 Packung")]
+    [InlineData("2 x 500 g Nudeln", "Nudeln", "2 × 500 g")]
+    [InlineData("2x500g Nudeln", "Nudeln", "2 × 500 g")]
+    [InlineData("zwei Dosen Mais", "Mais", "2 Dosen")]
+    [InlineData("ein Bund Petersilie", "Petersilie", "1 Bund")]
+    [InlineData("Bund Petersilie", "Petersilie", "1 Bund")]
+    [InlineData("Netz Zitronen", "Zitronen", "1 Netz")]
+    [InlineData("eine Gurke", "Gurke", null)]
+    [InlineData("1 Gurke", "Gurke", "1×")]
+    [InlineData("1/2 Brot", "Brot", "½")]
+    [InlineData("halbes Brot", "Brot", "½")]
+    [InlineData("0,5 kg Hackfleisch", "Hackfleisch", "0,5 kg")]
+    [InlineData("Kartoffeln 2 kg", "Kartoffeln", "2 kg")]
+    [InlineData("Milch 3x", "Milch", "3×")]
+    [InlineData("Milch (2x)", "Milch", "2×")]
+    [InlineData("Eier, 10 Stück", "Eier", "10 Stück")]
+    [InlineData("Eier 10", "Eier", "10×")]
+    [InlineData("Cola 2 x 1,5 l", "Cola", "2 × 1,5 l")]
+    [InlineData("3 Zaubertränke", "Zaubertränke", "3×")]
+    [InlineData("ein paar Äpfel", "Äpfel", "ein paar")]
+    [InlineData("2 Paar Socken", "Socken", "2 Paar")]
+    [InlineData("etwas Petersilie", "Petersilie", "etwas")]
+    public void Split_GermanEntryWithAnAmount_TakesItOff(string entry, string name, string? amount) => AssertSplit(_german, entry, name, amount);
+
+    [Theory]
+    [InlineData("2 lbs potatoes", "potatoes", "2 lb")]
+    [InlineData("1.5 l milk", "milk", "1.5 l")]
+    [InlineData("a can of tomatoes", "tomatoes", "1 can")]
+    [InlineData("can of tomatoes", "tomatoes", "1 can")]
+    [InlineData("two loaves of bread", "bread", "2 loaves")]
+    [InlineData("half a cucumber", "cucumber", "½")]
+    [InlineData("a cucumber", "cucumber", null)]
+    [InlineData("a few apples", "apples", "a few")]
+    [InlineData("a couple of lemons", "lemons", "a couple")]
+    [InlineData("a dozen eggs", "eggs", "1 dozen")]
+    [InlineData("milk 3x", "milk", "3×")]
+    public void Split_EnglishEntryWithAnAmount_TakesItOff(string entry, string name, string? amount) => AssertSplit(_english, entry, name, amount);
+
+    [Theory]
+    [InlineData("Milch")]
+    [InlineData("7up")]
+    [InlineData("Vitamin D3")]
+    [InlineData("Vitamin B 12")]
+    [InlineData("Milch 3,5 %")]
+    [InlineData("1,5 % Milch")]
+    [InlineData("2 kg")]
+    [InlineData("4711")]
+    [InlineData("Paket abholen")]
+    [InlineData("Dose")]
+    [InlineData("Windeln Größe 4")]
+    [InlineData("Wein 2019")]
+    [InlineData("0 Cola")]
+    public void Split_EntryWithoutAnAmount_KeepsItWhole(string entry) => AssertSplit(_german, entry, entry, null);
+
+    [Theory]
+    [InlineData("can opener")]
+    [InlineData("box cutter")]
+    public void Split_EnglishCompoundWithAUnit_KeepsItWhole(string entry) => AssertSplit(_english, entry, entry, null);
+
+    [Theory]
+    [InlineData("2 kg kar", "kar", "2 kg")]
+    [InlineData("Dose ma", "ma", "1 Dose")]
+    [InlineData("3x m", "m", "3×")]
+    [InlineData("ein paar ä", "ä", "ein paar")]
+    [InlineData("2 kg", "2 kg", null)]
+    [InlineData("7u", "7u", null)]
+    [InlineData("Dose", "Dose", null)]
+    [InlineData("Kartoffeln 2 k", "Kartoffeln 2 k", null)]
+    public void SplitUnfinished_WhatIsStillTyped_TakesItOffTheStart(string entry, string name, string? amount) => AssertParsed(_german, _german.SplitUnfinished(entry), name, amount);
+
+    [Theory]
+    [InlineData("2 kg", "2 kg")]
+    [InlineData("3", "3×")]
+    [InlineData("5 Flaschen", "5 Flaschen")]
+    [InlineData("ein paar", "ein paar")]
+    [InlineData("  ", null)]
+    public void Parse_Text_ReadsWhatItCan(string text, string? expected) => Assert.Equal(expected, _german.Parse(text) is { } amount ? _german.Format(amount) : null);
+
+    [Theory]
+    [InlineData("2 kg", "1 kg", "3 kg")]
+    [InlineData("500 g", "1 kg", "1,5 kg")]
+    [InlineData("1 l", "250 ml", "1,25 l")]
+    [InlineData("2", "3", "5×")]
+    [InlineData("1 Dose", "2 Dosen", "3 Dosen")]
+    [InlineData("2 x 500 g", "1 x 500 g", "3 × 500 g")]
+    [InlineData("2 kg", "1 Netz", "2 kg + 1 Netz")]
+    [InlineData("ein paar", "2", "ein paar + 2×")]
+    [InlineData("ein paar", "ein paar", "ein paar")]
+    public void Add_TwoAmounts_SumsThemWhenTheirUnitsGoTogether(string first, string second, string expected)
+    {
+        var sum = _german.Add(Parse(first), Parse(second));
+
+        Assert.Equal(expected, _german.Format(sum));
+    }
+
+    private static AmountService Create(string language)
+        => new(TestLanguage.Load(language), new ArticleMatcher(TestLanguage.CreateIndex(language)));
+
+    private static Amount Parse(string text) => _german.Parse(text) ?? throw new ArgumentException($"'{text}' is no amount.", nameof(text));
+
+    private static void AssertSplit(AmountService amounts, string entry, string name, string? amount) => AssertParsed(amounts, amounts.Split(entry), name, amount);
+
+    private static void AssertParsed(AmountService amounts, ParsedEntry parsed, string name, string? amount)
+        => Assert.Equal((name, amount), (parsed.Name, parsed.Amount is null ? null : amounts.Format(parsed.Amount)));
+}

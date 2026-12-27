@@ -1,6 +1,7 @@
 using Avalonia.Headless.XUnit;
 
 using Listomato.Core.Service.ShoppingListServ;
+using Listomato.Core.Service.VocabularyServ;
 using Listomato.ViewModels;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -10,6 +11,7 @@ namespace Listomato.Tests.ViewModels;
 public sealed class MainViewModelTests : IDisposable
 {
     private readonly MemoryAppDataStore _store = new();
+    private readonly FixedTimeProvider _clock = new(new DateTimeOffset(2026, 12, 27, 18, 30, 0, TimeSpan.Zero));
     private readonly List<ServiceProvider> _apps = [];
 
     public void Dispose() => _apps.ForEach(app => app.Dispose());
@@ -84,7 +86,7 @@ public sealed class MainViewModelTests : IDisposable
 
         main.Input = "to";
 
-        Assert.Equal("Tomaten", main.Suggestions[0].Name);
+        Assert.Equal("Tomaten", main.Suggestions[0].Text);
         Assert.All(main.Suggestions, suggestion => Assert.NotNull(suggestion.Icon));
     }
 
@@ -97,6 +99,36 @@ public sealed class MainViewModelTests : IDisposable
         main.AddSuggestionCommand.Execute(main.Suggestions[0]);
 
         Assert.Equal(["Obst & Gemüse: Tomaten"], Describe(main));
+    }
+
+    [AvaloniaFact]
+    public async Task AddSuggestion_AfterAnAmount_AddsBoth()
+    {
+        var main = await StartAsync();
+        main.Input = "2 kg kart";
+
+        main.AddSuggestionCommand.Execute(main.Suggestions[0]);
+
+        var item = Assert.Single(main.Sections[0].Items);
+        Assert.Equal(("Kartoffeln", "2 kg", "Kartoffeln, 2 kg"), (item.Name, item.AmountText, item.Description));
+    }
+
+    [AvaloniaFact]
+    public async Task Suggestions_WithoutText_AreWhatWasBoughtBeforeAndIsNotOpen()
+    {
+        var main = await StartAsync();
+        Add(main, "Milch", "Brot", "Zaubertrank", "Eier");
+        foreach (var item in main.Sections.SelectMany(section => section.Items).Where(item => item.Name != "Eier").ToList())
+            item.IsChecked = true;
+        var rightAfter = main.Suggestions.Count;
+        await Task.WhenAll(_apps[^1].GetRequiredService<IVocabularyService>().FlushAsync(), _apps[^1].GetRequiredService<IShoppingListService>().FlushAsync());
+        _clock.Now += TimeSpan.FromDays(7);
+
+        var nextWeek = await StartAsync();
+        Add(nextWeek, "Milch");
+
+        Assert.Equal(0, rightAfter);
+        Assert.Equal(["Brot", "Zaubertrank"], nextWeek.Suggestions.Select(suggestion => suggestion.Text).Order());
     }
 
     [AvaloniaTheory]
@@ -124,7 +156,7 @@ public sealed class MainViewModelTests : IDisposable
 
     private async Task<MainViewModel> StartAsync(string language = TestServices.German)
     {
-        var app = TestServices.Create(language, _store);
+        var app = TestServices.Create(language, _store, _clock);
         _apps.Add(app);
         var main = app.GetRequiredService<MainViewModel>();
         await main.Initialization;

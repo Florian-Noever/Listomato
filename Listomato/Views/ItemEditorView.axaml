@@ -26,13 +26,20 @@
                     </TextBox.KeyBindings>
                 </TextBox>
             </Grid>
-            <ComboBox ItemsSource="{Binding Departments}" SelectedItem="{Binding Department}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.ItemDepartment}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:DepartmentChoice">
-                        <TextBlock Text="{Binding Name}"/>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
+            <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                <TextBox Text="{Binding AmountText}" PlaceholderText="{Binding Texts.ItemAmount}" AutomationProperties.Name="{Binding Texts.ItemAmount}" TextInputOptions.ReturnKeyType="Done">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}"/>
+                    </TextBox.KeyBindings>
+                </TextBox>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Departments}" SelectedItem="{Binding Department}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.ItemDepartment}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DepartmentChoice">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </Grid>
             <DockPanel LastChildFill="False">
                 <Button DockPanel.Dock="Left" Classes="text destructive" Content="{Binding Texts.Delete}" Command="{Binding DeleteCommand}"/>
                 <Button DockPanel.Dock="Right" Content="{Binding Texts.Save}" Command="{Binding SaveCommand}"/>
