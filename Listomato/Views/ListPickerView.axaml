@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:icons="using:Material3.Avalonia.Icons"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="400"
+             x:Class="Listomato.Views.ListPickerView"
+             x:DataType="vm:ListPickerViewModel"
+             x:Name="Root">
+
+    <Panel>
+        <StackPanel Classes="sheet" IsVisible="{Binding !IsEditing}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="tonal" Content="{Binding Texts.NewList}" Command="{Binding CreateCommand}"/>
+                <TextBlock Classes="title-large" Text="{Binding Texts.Lists}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <ScrollViewer MaxHeight="{StaticResource SheetListHeight}" Margin="-12,0">
+                <ItemsControl ItemsSource="{Binding Lists}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="4"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ListChoice">
+                            <Panel>
+                                <Button Classes="plain row" Classes.chosen="{Binding IsOpen}" Command="{Binding #Root.((vm:ListPickerViewModel)DataContext).ChooseCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
+                                    <StackPanel>
+                                        <TextBlock Classes="body-large" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Classes="body-small muted" Text="{Binding CountText}"/>
+                                    </StackPanel>
+                                </Button>
+                                <m3c:IconButton HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Command="{Binding #Root.((vm:ListPickerViewModel)DataContext).EditCommand}" CommandParameter="{Binding}"
+                                                AutomationProperties.Name="{Binding #Root.((vm:ListPickerViewModel)DataContext).Texts.EditList}">
+                                    <PathIcon Data="{x:Static icons:MaterialSymbols.Edit}"/>
+                                </m3c:IconButton>
+                            </Panel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </StackPanel>
+
+        <StackPanel Classes="sheet" IsVisible="{Binding IsEditing}">
+            <DockPanel HorizontalSpacing="4">
+                <m3c:IconButton DockPanel.Dock="Left" Margin="-12,0,0,0" Command="{Binding StopEditingCommand}" AutomationProperties.Name="{Binding Texts.Back}">
+                    <PathIcon Data="{x:Static icons:MaterialSymbols.ArrowBack}"/>
+                </m3c:IconButton>
+                <TextBlock Classes="title-large" Text="{Binding EditorTitle}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBox Text="{Binding Name}" PlaceholderText="{Binding Texts.ListNameHint}" AutomationProperties.Name="{Binding Texts.ListNameHint}" TextInputOptions.AutoCapitalization="True" TextInputOptions.ReturnKeyType="Done">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}"/>
+                </TextBox.KeyBindings>
+            </TextBox>
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Left" Classes="text destructive" Content="{Binding Texts.Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding EditedList, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                <Button DockPanel.Dock="Right" Content="{Binding Texts.Save}" Command="{Binding SaveCommand}"/>
+            </DockPanel>
+        </StackPanel>
+    </Panel>
+
+</UserControl>

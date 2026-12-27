@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:Listomato.Controls"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:icons="using:Material3.Avalonia.Icons"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="140"
+             x:Class="Listomato.Views.EntryView"
+             x:DataType="vm:EntryViewModel"
+             x:Name="Root"
+             Background="{DynamicResource Md3SurfaceContainerBrush}">
+
+    <StackPanel Margin="16,12,16,16" MaxWidth="{StaticResource ContentMaxWidth}">
+        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding !!Suggestions.Count}" Margin="0,0,0,10">
+            <ItemsControl ItemsSource="{Binding Suggestions}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SuggestionViewModel">
+                        <!-- Not focusable, so that the text box keeps the focus and the on-screen keyboard stays open. -->
+                        <m3c:SuggestionChip Content="{Binding Text}" Focusable="False" Command="{Binding #Root.((vm:EntryViewModel)DataContext).AddSuggestionCommand}" CommandParameter="{Binding}">
+                            <m3c:SuggestionChip.Icon>
+                                <Panel>
+                                    <Panel IsVisible="{Binding !IsListed}">
+                                        <Image Source="{Binding Icon}" Width="18" Height="18" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                        <m3c:Avatar Text="{Binding Name}" Size="18" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                    </Panel>
+                                    <PathIcon Data="{x:Static icons:MaterialSymbols.Check}" Width="18" Height="18" IsVisible="{Binding IsListed}"/>
+                                </Panel>
+                            </m3c:SuggestionChip.Icon>
+                        </m3c:SuggestionChip>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <Panel>
+            <controls:EntryBox Classes="entry" TypedText="{Binding Input}" PasteCommand="{Binding ImportCommand}" PlaceholderText="{Binding Texts.AddHint}" AutomationProperties.Name="{Binding Texts.AddHint}"
+                               TextInputOptions.AutoCapitalization="True" TextInputOptions.ReturnKeyType="Go">
+                <controls:EntryBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding AddCommand}"/>
+                </controls:EntryBox.KeyBindings>
+            </controls:EntryBox>
+            <m3c:IconButton Variant="Filled" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Focusable="False"
+                            Command="{Binding AddCommand}" AutomationProperties.Name="{Binding Texts.Add}">
+                <PathIcon Data="{x:Static icons:MaterialSymbols.Add}"/>
+            </m3c:IconButton>
+        </Panel>
+    </StackPanel>
+
+</UserControl>

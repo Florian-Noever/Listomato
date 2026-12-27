@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:icons="using:Material3.Avalonia.Icons"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="80"
+             x:Class="Listomato.Views.HeaderView"
+             x:DataType="vm:HeaderViewModel">
+
+    <Grid ColumnDefinitions="*,Auto,Auto" Margin="8,8,8,0" MaxWidth="{StaticResource ContentMaxWidth}">
+        <Button Classes="plain" HorizontalAlignment="Left" Command="{Binding ChooseListCommand}" AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding Texts.Lists}">
+            <StackPanel>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                    <TextBlock Classes="headline-small" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                    <PathIcon Grid.Column="1" Classes="muted" Data="{x:Static icons:MaterialSymbols.KeyboardArrowDown}"/>
+                </Grid>
+                <TextBlock Classes="body-medium muted" Text="{Binding CountText}"/>
+            </StackPanel>
+        </Button>
+        <m3c:IconButton Grid.Column="1" Command="{Binding ShareCommand}" AutomationProperties.Name="{Binding Texts.ShareList}" ToolTip.Tip="{Binding Texts.ShareList}">
+            <PathIcon Data="{x:Static icons:MaterialSymbols.Share}"/>
+        </m3c:IconButton>
+        <m3c:IconButton Grid.Column="2" Command="{Binding OpenSettingsCommand}" AutomationProperties.Name="{Binding Texts.Settings}" ToolTip.Tip="{Binding Texts.Settings}">
+            <PathIcon Data="{x:Static icons:MaterialSymbols.Settings}"/>
+        </m3c:IconButton>
+    </Grid>
+
+</UserControl>

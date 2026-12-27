@@ -3,6 +3,7 @@ using Listomato.Core.Data.Vocabulary;
 using Listomato.Core.Repository.DocumentRepo;
 using Listomato.Core.Service.AppDataServ;
 using Listomato.Core.Service.MatchingServ;
+using Listomato.Core.Service.TranslationServ;
 
 using Microsoft.Extensions.Logging;
 
@@ -19,19 +20,30 @@ public sealed class VocabularyService : IVocabularyService
 
     private readonly StoredValue<PersonalVocabulary> _stored;
     private readonly IArticleMatcher _matcher;
+    private readonly ITranslationService _translations;
     private readonly TimeProvider _timeProvider;
     private Dictionary<string, PersonalWord> _words = [];
 
-    public VocabularyService(IDocumentRepository<PersonalVocabulary> repository, IArticleMatcher matcher, IUnreadableDataService unreadable, TimeProvider timeProvider, ILogger<VocabularyService> logger)
+    public VocabularyService(
+        IDocumentRepository<PersonalVocabulary> repository,
+        IArticleMatcher matcher,
+        ITranslationService translations,
+        IUnreadableDataService unreadable,
+        TimeProvider timeProvider,
+        ILogger<VocabularyService> logger)
     {
         _matcher = matcher;
+        _translations = translations;
         _timeProvider = timeProvider;
-        _stored = new StoredValue<PersonalVocabulary>(new PersonalVocabulary(), repository, unreadable, logger);
+        _stored = new StoredValue<PersonalVocabulary>(translations.Translate(new PersonalVocabulary()), repository, unreadable, logger);
     }
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
         await _stored.LoadAsync(cancellationToken);
+        if (_translations.Translate(_stored.Current) is var translated && translated != _stored.Current)
+            _stored.Replace(translated);
+
         _words = _stored.Current.Words.GroupBy(word => _matcher.GetKey(word.Name)).ToDictionary(words => words.Key, words => words.Last());
         if (_words.Count > 0)
             Changed?.Invoke();
@@ -79,7 +91,7 @@ public sealed class VocabularyService : IVocabularyService
             return;
 
         _words[_matcher.GetKey(name)] = after;
-        _stored.Replace(new PersonalVocabulary { Words = [.. _words.Values] });
+        _stored.Replace(_stored.Current with { Words = [.. _words.Values] });
         Changed?.Invoke();
     }
 }

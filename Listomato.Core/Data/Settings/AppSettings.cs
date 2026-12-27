@@ -7,6 +7,14 @@ public sealed record AppSettings : IStoredDocument
 
     public int SchemaVersion { get; init; } = CurrentSchemaVersion;
 
+    /// <summary>The two-letter code of the language; null for the one of the device.</summary>
+    public string? Language { get; init; }
+
+    public AppTheme Theme { get; init; }
+
+    /// <summary>Whether the screen stays on while the app is open.</summary>
+    public bool KeepsScreenOn { get; init; }
+
     /// <summary>Whether clear typing mistakes are corrected when an entry is added.</summary>
     public bool CorrectsMistakes { get; init; } = true;
 

@@ -4,9 +4,8 @@ namespace Listomato.Views;
 
 public sealed partial class MainWindow : Window
 {
-    public MainWindow(MainView view)
+    public MainWindow()
     {
         InitializeComponent();
-        Content = view;
     }
 }

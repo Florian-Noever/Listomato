@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="400"
+             x:Class="Listomato.Views.SharingView"
+             x:DataType="vm:SharingViewModel">
+
+    <StackPanel Classes="sheet">
+        <TextBlock Classes="title-large" Text="{Binding Texts.ShareList}"/>
+        <Border Classes="qr-code" IsVisible="{Binding Code, Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.Name="{Binding Texts.ShareList}">
+            <Path Data="{Binding Code}"/>
+        </Border>
+        <TextBlock Classes="body-medium muted" Text="{Binding Texts.ShareHint}" TextWrapping="Wrap"/>
+        <WrapPanel Classes="actions">
+            <Button Classes.tonal="{Binding CanSend}" Content="{Binding Texts.CopyLink}" Command="{Binding CopyCommand}"/>
+            <Button Content="{Binding Texts.Send}" Command="{Binding SendCommand}" IsVisible="{Binding CanSend}"/>
+        </WrapPanel>
+    </StackPanel>
+
+</UserControl>

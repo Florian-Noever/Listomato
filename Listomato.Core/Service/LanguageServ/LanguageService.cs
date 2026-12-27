@@ -1,4 +1,5 @@
 using Listomato.Core.Repository.CatalogRepo;
+using Listomato.Core.Service.SettingsServ;
 
 namespace Listomato.Core.Service.LanguageServ;
 
@@ -8,8 +9,9 @@ public sealed class LanguageService : ILanguageService
 
     public string Code { get; }
 
-    public LanguageService(ISystemLanguageProvider system, ICatalogRepository catalog)
+    public LanguageService(ISettingsService settings, ISystemLanguageProvider system, ICatalogRepository catalog)
     {
-        Code = catalog.LanguageCodes.Contains(system.Code) ? system.Code : FallbackCode;
+        var wanted = settings.Current.Language ?? system.Code;
+        Code = catalog.LanguageCodes.Contains(wanted) ? wanted : FallbackCode;
     }
 }

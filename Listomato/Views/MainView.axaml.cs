@@ -2,10 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 
-using Listomato.Controls;
 using Listomato.Service.NotificationServ;
+using Listomato.Service.TopLevelServ;
 using Listomato.ViewModels;
 
 namespace Listomato.Views;
@@ -17,13 +16,15 @@ public sealed partial class MainView : UserControl
     public static readonly StyledProperty<Thickness> KeyboardMarginProperty = AvaloniaProperty.Register<MainView, Thickness>(nameof(KeyboardMargin));
 
     private readonly MainViewModel _viewModel;
+    private readonly ITopLevelProvider _topLevelProvider;
     private TopLevel? _root;
     private IInsetsManager? _systemBars;
     private IInputPane? _keyboard;
 
-    public MainView(MainViewModel viewModel, INotificationService notifications)
+    public MainView(MainViewModel viewModel, INotificationService notifications, ITopLevelProvider topLevelProvider)
     {
         InitializeComponent();
+        _topLevelProvider = topLevelProvider;
         DataContext = _viewModel = viewModel;
         notifications.Setup(Snackbars);
     }
@@ -54,6 +55,8 @@ public sealed partial class MainView : UserControl
         base.OnAttachedToVisualTree(e);
 
         _root = TopLevel.GetTopLevel(this);
+        if (_root is not null)
+            _topLevelProvider.SetTopLevel(_root);
         _systemBars = _root?.InsetsManager;
         _keyboard = _root?.InputPane;
 
@@ -61,7 +64,7 @@ public sealed partial class MainView : UserControl
         _root?.ScalingChanged += OnScalingChanged;
         _systemBars?.SafeAreaChanged += OnSafeAreaChanged;
         _keyboard?.StateChanged += OnKeyboardStateChanged;
-        _viewModel.ItemAdded += OnItemAdded;
+        _viewModel.Entry.Added += OnAdded;
         KeepClearOfSystem();
     }
 
@@ -72,7 +75,7 @@ public sealed partial class MainView : UserControl
         _root?.ScalingChanged -= OnScalingChanged;
         _systemBars?.SafeAreaChanged -= OnSafeAreaChanged;
         _keyboard?.StateChanged -= OnKeyboardStateChanged;
-        _viewModel.ItemAdded -= OnItemAdded;
+        _viewModel.Entry.Added -= OnAdded;
         _root = null;
         _systemBars = null;
         _keyboard = null;
@@ -84,7 +87,7 @@ public sealed partial class MainView : UserControl
 
     private void OnKeyboardStateChanged(object? sender, InputPaneStateEventArgs e) => KeepClearOfSystem();
 
-    private void OnItemAdded(ItemViewModel item) => Dispatcher.UIThread.Post(() => this.GetVisualDescendants().OfType<ItemRow>().FirstOrDefault(row => row.DataContext == item)?.BringIntoView(), DispatcherPriority.Background);
+    private void OnAdded(Guid itemId) => Dispatcher.UIThread.Post(() => Items.ScrollTo(itemId), DispatcherPriority.Background);
 
     private void KeepClearOfSystem()
     {

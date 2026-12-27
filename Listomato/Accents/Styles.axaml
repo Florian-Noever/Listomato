@@ -64,18 +64,17 @@
             </Style>
         </ControlTheme>
 
-        <!-- A button that shows only a symbol. It is kept simple because there are hundreds of them. -->
-        <ControlTheme x:Key="SymbolButton" TargetType="Button">
+        <!-- A button without a shape of its own, for symbols, rows and headings. It is kept simple because there can be hundreds of them. -->
+        <ControlTheme x:Key="PlainButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="CornerRadius" Value="{StaticResource Md3CornerMedium}"/>
-            <Setter Property="Padding" Value="10"/>
-            <Setter Property="Width" Value="52"/>
-            <Setter Property="Height" Value="52"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"/>
                     </Border>
                 </ControlTemplate>
             </Setter>
@@ -83,14 +82,32 @@
             <Style Selector="^:pointerover">
                 <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighestBrush}"/>
             </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="Background" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
+            </Style>
             <Style Selector="^:focus-visible">
                 <Setter Property="Background" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
             </Style>
         </ControlTheme>
     </Styles.Resources>
 
+    <Style Selector="Button.plain, Button.symbol">
+        <Setter Property="Theme" Value="{StaticResource PlainButton}"/>
+    </Style>
+
     <Style Selector="Button.symbol">
-        <Setter Property="Theme" Value="{StaticResource SymbolButton}"/>
+        <Setter Property="Padding" Value="10"/>
+        <Setter Property="Width" Value="52"/>
+        <Setter Property="Height" Value="52"/>
+    </Style>
+
+    <Style Selector="Button.plain.row">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Padding" Value="16,10,60,10"/>
+    </Style>
+
+    <Style Selector="Button.plain.row.chosen">
+        <Setter Property="Background" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
     </Style>
 
     <Style Selector="Button.symbol.chosen">
@@ -100,6 +117,10 @@
     </Style>
 
     <Style Selector="TextBlock.muted">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+    </Style>
+
+    <Style Selector="PathIcon.muted">
         <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
     </Style>
 
@@ -126,6 +147,27 @@
     <Style Selector="StackPanel.sheet">
         <Setter Property="Spacing" Value="20"/>
         <Setter Property="Margin" Value="24,0,24,24"/>
+    </Style>
+
+    <Style Selector="WrapPanel.actions">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="ItemSpacing" Value="8"/>
+        <Setter Property="LineSpacing" Value="8"/>
+    </Style>
+
+    <!-- Black on white in every theme, as many scanners cannot read it the other way round. -->
+    <Style Selector="Border.qr-code">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="CornerRadius" Value="{StaticResource Md3CornerMedium}"/>
+        <Setter Property="Padding" Value="20"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Border.qr-code > Path">
+        <Setter Property="Fill" Value="Black"/>
+        <Setter Property="Stretch" Value="Uniform"/>
+        <Setter Property="Width" Value="220"/>
+        <Setter Property="Height" Value="220"/>
     </Style>
 
     <Style Selector="m3c|BottomSheet /template/ Border#PART_Sheet">

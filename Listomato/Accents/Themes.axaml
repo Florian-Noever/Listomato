@@ -5,4 +5,5 @@
 
     <x:Double x:Key="ContentMaxWidth">640</x:Double>
     <x:Double x:Key="IconPickerHeight">300</x:Double>
+    <x:Double x:Key="SheetListHeight">340</x:Double>
 </ResourceDictionary>

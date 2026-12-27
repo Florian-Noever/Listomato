@@ -4,12 +4,26 @@ using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
 
+using Listomato.Android.Service;
+using Listomato.Service.ScreenServ;
+using Listomato.Service.SendServ;
+
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Listomato.Android;
 
 [Application]
 public sealed class MainApplication(nint javaReference, JniHandleOwnership transfer) : AvaloniaAndroidApplication<App>(javaReference, transfer)
 {
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
-        => base.CustomizeAppBuilder(builder)
+    {
+        App.ConfigurePlatformServices = services =>
+        {
+            services.AddSingleton<ISendService, AndroidSendService>();
+            services.AddSingleton<IScreenService, AndroidScreenService>();
+        };
+
+        return base.CustomizeAppBuilder(builder)
             .WithInterFont();
+    }
 }

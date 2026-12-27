@@ -4,6 +4,7 @@ using Listomato.Core.Repository.DocumentRepo;
 using Listomato.Core.Service.AmountServ;
 using Listomato.Core.Service.AppDataServ;
 using Listomato.Core.Service.MatchingServ;
+using Listomato.Core.Service.TranslationServ;
 
 using Microsoft.Extensions.Logging;
 
@@ -20,14 +21,23 @@ public sealed class ShoppingListService : IShoppingListService
     private readonly StoredValue<ShoppingListFile> _stored;
     private readonly IArticleMatcher _matcher;
     private readonly IAmountService _amounts;
+    private readonly ITranslationService _translations;
     private readonly TimeProvider _timeProvider;
 
-    public ShoppingListService(IDocumentRepository<ShoppingListFile> repository, IArticleMatcher matcher, IAmountService amounts, IUnreadableDataService unreadable, TimeProvider timeProvider, ILogger<ShoppingListService> logger)
+    public ShoppingListService(
+        IDocumentRepository<ShoppingListFile> repository,
+        IArticleMatcher matcher,
+        IAmountService amounts,
+        ITranslationService translations,
+        IUnreadableDataService unreadable,
+        TimeProvider timeProvider,
+        ILogger<ShoppingListService> logger)
     {
         _matcher = matcher;
         _amounts = amounts;
+        _translations = translations;
         _timeProvider = timeProvider;
-        _stored = new StoredValue<ShoppingListFile>(new ShoppingListFile { Lists = [CreateEmptyList(name: null)] }, repository, unreadable, logger);
+        _stored = new StoredValue<ShoppingListFile>(translations.Translate(new ShoppingListFile { Lists = [CreateEmptyList(name: null)] }), repository, unreadable, logger);
     }
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
@@ -36,6 +46,8 @@ public sealed class ShoppingListService : IShoppingListService
         await _stored.LoadAsync(cancellationToken);
         if (_stored.Current.Lists.Count == 0)
             _stored.Replace(before);
+        if (_translations.Translate(_stored.Current) is var translated && translated != _stored.Current)
+            _stored.Replace(translated);
         if (_stored.Current != before)
             Changed?.Invoke();
     }
@@ -66,7 +78,7 @@ public sealed class ShoppingListService : IShoppingListService
         var (index, list) = Lists.Index().First(entry => entry.Item.Id == listId);
         var removed = new RemovedList(index, list, WasOpen: list == Current);
         ShoppingList[] others = [.. Lists.Where(other => other != list)];
-        Replace(new ShoppingListFile { CurrentListId = removed.WasOpen ? others[Math.Min(index, others.Length - 1)].Id : Current.Id, Lists = others });
+        Replace(_stored.Current with { CurrentListId = removed.WasOpen ? others[Math.Min(index, others.Length - 1)].Id : Current.Id, Lists = others });
         return removed;
     }
 
@@ -76,7 +88,7 @@ public sealed class ShoppingListService : IShoppingListService
 
         var lists = Lists.ToList();
         lists.Insert(Math.Min(removed.Index, lists.Count), removed.List);
-        Replace(new ShoppingListFile { CurrentListId = removed.WasOpen ? removed.List.Id : Current.Id, Lists = lists });
+        Replace(_stored.Current with { CurrentListId = removed.WasOpen ? removed.List.Id : Current.Id, Lists = lists });
     }
 
     public AddResult Add(string name, Amount? amount = null)

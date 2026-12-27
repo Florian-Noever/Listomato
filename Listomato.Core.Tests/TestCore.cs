@@ -43,9 +43,11 @@ internal sealed class TestCore
     /// <summary>Stores everything and starts again with it.</summary>
     public async Task<TestCore> RestartAsync()
     {
-        await Task.WhenAll(Get<IShoppingListService>().FlushAsync(), Get<IVocabularyService>().FlushAsync(), Get<ISettingsService>().FlushAsync());
+        await FlushAsync();
         return await StartAsync(_language, Store, Clock);
     }
+
+    public Task FlushAsync() => Task.WhenAll(Get<IShoppingListService>().FlushAsync(), Get<IVocabularyService>().FlushAsync(), Get<ISettingsService>().FlushAsync());
 
     private static ServiceProvider CreateServices(string language, MemoryAppDataStore store, FixedTimeProvider clock)
     {
@@ -55,8 +57,7 @@ internal sealed class TestCore
         services.AddSingleton<IAppDataStore>(store);
         services.AddSingleton<TimeProvider>(clock);
         services.AddSingleton<ISystemLanguageProvider>(new FixedLanguageProvider(language));
-        services.AddSingleton(TestLanguage.Load(language));
-        services.AddSingleton(TestLanguage.CreateIndex(language));
+        services.AddSingleton(provider => TestLanguage.Load(provider.GetRequiredService<ILanguageService>().Code));
         return services.BuildServiceProvider();
     }
 

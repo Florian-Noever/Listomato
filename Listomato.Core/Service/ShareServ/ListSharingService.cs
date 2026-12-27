@@ -32,6 +32,12 @@ public sealed partial class ListSharingService : IListSharingService
         return _address.Url + ListKey + Base64Url.EncodeToString([.. bytes, GetChecksum(bytes)]);
     }
 
+    public bool IsList(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return LinkPattern.IsMatch(text) || ReadLines(text).Skip(1).Any();
+    }
+
     public SharedList? Read(string text)
     {
         ArgumentNullException.ThrowIfNull(text);

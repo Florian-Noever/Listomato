@@ -1,8 +1,13 @@
+using System.Runtime.InteropServices;
+using System.Windows.Input;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
 
 namespace Listomato.Controls;
 
@@ -15,10 +20,17 @@ public sealed class EntryBox : TextBox
     public static readonly DirectProperty<EntryBox, string> TypedTextProperty = AvaloniaProperty.RegisterDirect<EntryBox, string>(
         nameof(TypedText), box => box.TypedText, (box, value) => box.TypedText = value, unsetValue: "", defaultBindingMode: BindingMode.TwoWay);
 
+    public static readonly StyledProperty<ICommand?> PasteCommandProperty = AvaloniaProperty.Register<EntryBox, ICommand?>(nameof(PasteCommand));
+
     private const string PresenterName = "PART_TextPresenter";
 
     private TextPresenter? _presenter;
     private string _typedText = "";
+
+    public EntryBox()
+    {
+        PastingFromClipboard += OnPasting;
+    }
 
     public string TypedText
     {
@@ -28,6 +40,13 @@ public sealed class EntryBox : TextBox
             if (value != _typedText)
                 Text = value;
         }
+    }
+
+    /// <summary>Gets the pasted texts it can execute with, such as whole lists. All others are inserted as usual.</summary>
+    public ICommand? PasteCommand
+    {
+        get => GetValue(PasteCommandProperty);
+        set => SetValue(PasteCommandProperty, value);
     }
 
     protected override Type StyleKeyOverride => typeof(TextBox);
@@ -47,6 +66,34 @@ public sealed class EntryBox : TextBox
         base.OnPropertyChanged(change);
         if (change.Property == TextProperty)
             UpdateTypedText();
+    }
+
+    private async void OnPasting(object? sender, RoutedEventArgs e)
+    {
+        if (PasteCommand is not { } command || (e as PastingFromClipboardEventArgs)?.Clipboard is not { } clipboard)
+            return;
+
+        e.Handled = true;
+        if (await ReadAsync(clipboard) is not { } text)
+            return;
+
+        if (command.CanExecute(text))
+            command.Execute(text);
+        else
+            SelectedText = text.Trim();
+    }
+
+    /// <summary>Another app can keep the clipboard locked, and the user can deny the access to it; then there is nothing to paste.</summary>
+    private static async Task<string?> ReadAsync(IClipboard clipboard)
+    {
+        try
+        {
+            return await clipboard.TryGetTextAsync();
+        }
+        catch (Exception ex) when (ex is TimeoutException or OperationCanceledException or UnauthorizedAccessException or COMException)
+        {
+            return null;
+        }
     }
 
     private void OnPresenterPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)

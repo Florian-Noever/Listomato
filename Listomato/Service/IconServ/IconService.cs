@@ -19,8 +19,11 @@ public sealed class IconService : IIconService
         _repository = repository;
     }
 
-    public IImage? GetImage(string name)
+    public IImage? GetImage(string? name)
     {
+        if (name is null)
+            return null;
+
         if (!_images.TryGetValue(name, out var image))
             _images[name] = image = _repository.Find(name) is { } layers ? CreateImage(layers) : null;
 

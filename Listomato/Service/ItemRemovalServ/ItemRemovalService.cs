@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using Listomato.Core.Data.Lists;
 using Listomato.Core.Service.ShoppingListServ;
 using Listomato.Data;
@@ -32,6 +30,6 @@ public sealed class ItemRemovalService : IItemRemovalService
 
     private string Describe(IReadOnlyList<RemovedItem> removed)
         => removed is [var single]
-            ? string.Format(CultureInfo.CurrentCulture, _texts.ItemRemoved, single.Item.Name)
-            : string.Format(CultureInfo.CurrentCulture, _texts.ItemsRemoved, removed.Count);
+            ? AppTexts.Fill(_texts.ItemRemoved, single.Item.Name)
+            : AppTexts.Fill(_texts.ItemsRemoved, removed.Count);
 }

@@ -13,6 +13,7 @@ using Listomato.Core.Service.MatchingServ;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShareServ;
 using Listomato.Core.Service.ShoppingListServ;
+using Listomato.Core.Service.TranslationServ;
 using Listomato.Core.Service.VocabularyServ;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -50,6 +51,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ISuggestionService, SuggestionService>();
             services.AddSingleton<ICorrectionService, CorrectionService>();
             services.AddSingleton<IAmountService, AmountService>();
+            services.AddSingleton<ITranslationService, TranslationService>();
 
             // stored data
             services.AddSingleton<IUnreadableDataService, UnreadableDataService>();
@@ -58,6 +60,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ILookService, LookService>();
             services.AddSingleton<IShoppingListService, ShoppingListService>();
             services.AddSingleton<IEntryService, EntryService>();
+            services.AddSingleton<IEntrySuggestionService, EntrySuggestionService>();
 
             // sharing
             services.AddSingleton(ShareAddress.Default);

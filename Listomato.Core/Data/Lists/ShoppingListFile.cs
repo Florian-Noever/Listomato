@@ -7,6 +7,9 @@ public sealed record ShoppingListFile : IStoredDocument
 
     public int SchemaVersion { get; init; } = CurrentSchemaVersion;
 
+    /// <summary>The two-letter code of the language the app had when the names were written; null when it is not known.</summary>
+    public string? Language { get; init; }
+
     /// <summary>The list that is open; null stands for the first one.</summary>
     public Guid? CurrentListId { get; init; }
 

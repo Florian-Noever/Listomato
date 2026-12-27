@@ -8,8 +8,11 @@ A shopping list that recognizes what you type: it completes the word, finds the 
 - **Understands amounts**: "2 kg potatoes", "milk 3x" and "a can of corn" are split into the item and its amount, and "500 g flour" adds up with the kilo that is on the list already.
 - **Symbols for everything**: "Kirschtomaten", "reife Tomaten" and "Tomtaen" all get the tomato, from [Noto Emoji](https://github.com/googlefonts/noto-emoji). You can choose another symbol, and the app remembers it.
 - **Sorted like the shop**: fruit & vegetables, bakery, chilled and so on, with what is done at the end.
+- **Several lists**: for the supermarket, the DIY store or the next party.
+- **Shared with a link**: a link or a QR code holds the whole list, so sharing needs no account and no server. Known items show up in the language of whoever opens it. Lines of a message can be pasted or shared with the app as well.
 - **Easy to change**: swipe an item to delete it and undo it if you did not mean to, hold or right-click it to edit it.
-- **German and English**, in the language of the device.
+- **German and English**, in the language of the device or the one you choose, with a light and a dark theme.
+- **Ready for the shop**: the screen can stay on while you walk through the aisles.
 - **Android, web, Windows and Linux** from one code base.
 - **No account, no server**: the list is stored on the device.
 
@@ -60,7 +63,7 @@ dotnet publish Listomato.Android -c Release
 | `Listomato.Core` | Lists, storage, catalogue and word recognition, without any UI |
 | `Listomato` | Views, view models and UI services shared by all platforms |
 | `Listomato.Android`, `Listomato.Browser`, `Listomato.Desktop` | The platform heads |
-| `catalog` | Articles with their department, symbol and popularity |
+| `catalog` | Articles with their department, symbol and popularity, and the numbers they have in share links |
 | `languages` | One folder per language |
 | `tools/icons` | Converts the symbols the catalogue names |
 | `third-party/Snowball` | Word stemmers |
@@ -83,11 +86,15 @@ Add a folder named after its two-letter code to `languages`:
 - `extra-words.json`: rarer kinds, brands and regional words, which are recognized but suggested last
 - `misspellings.json`: common mistakes that are more than a slip of the finger, such as "Majonäse"
 - `other-words.json`: words that look like a mistyped article but are none, such as "chair" next to "chai"
-- `amounts.json`: units, numbers and other words for amounts
+- `amounts.json`: units, numbers and other words for amounts; the ids of the units are the same in every language
 - `texts.json`: the texts of the app
 - `rules.json`: how the language forms words, such as its [Snowball](third-party/Snowball/README.md) stemmer and whether the first or the last word of "Chips Paprika" names the article
 
 Tests check that no article or text is missing.
+
+### Share links
+
+A link holds the list behind `#list=`, which browsers do not send to the server. The usual word of an article goes in as its place in `catalog/share-numbers.json` and everything else as text, both packed into as few bits as possible. **That file and the code in `Listomato.Core/Service/ShareServ` must not change** once the first version is released, because links stay in chats for years. New articles are shared as text instead. A test guards both.
 
 ## Third-party licences
 

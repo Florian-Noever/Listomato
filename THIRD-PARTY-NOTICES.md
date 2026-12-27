@@ -138,6 +138,12 @@ The 2D graphics and text shaping libraries Avalonia draws with. https://github.c
 - Licence: MIT. Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation.
 - Their native libraries contain Skia, HarfBuzz and the libraries those use, each under its own licence (BSD-3-Clause, MIT and others), listed in SkiaSharp's notices: https://github.com/mono/SkiaSharp/blob/main/THIRD-PARTY-NOTICES.txt
 
+## QR Code Generator for .NET
+
+`Net.Codecrete.QrCodeGenerator` draws the QR codes of shared lists. https://github.com/manuelbl/QrCodeGenerator
+
+- Licence: MIT. Copyright (c) Manuel Bleichenbacher; it is based on the QR Code generator library of Project Nayuki.
+
 ## CommunityToolkit.Mvvm
 
 The MVVM helpers of the app's view models. https://github.com/CommunityToolkit/dotnet

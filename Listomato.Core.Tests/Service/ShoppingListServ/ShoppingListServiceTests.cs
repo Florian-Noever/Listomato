@@ -1,11 +1,13 @@
 using System.Text;
 
 using Listomato.Core.Data.Lists;
+using Listomato.Core.Repository.CatalogRepo;
 using Listomato.Core.Repository.DocumentRepo;
 using Listomato.Core.Service.AmountServ;
 using Listomato.Core.Service.AppDataServ;
 using Listomato.Core.Service.MatchingServ;
 using Listomato.Core.Service.ShoppingListServ;
+using Listomato.Core.Service.TranslationServ;
 
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -16,6 +18,7 @@ public sealed class ShoppingListServiceTests
     private static readonly DateTimeOffset _start = new(2026, 12, 27, 18, 30, 0, TimeSpan.Zero);
     private static readonly ArticleMatcher _matcher = new(TestLanguage.CreateIndex(TestLanguage.German));
     private static readonly AmountService _amounts = new(TestLanguage.Load(TestLanguage.German), _matcher);
+    private static readonly TranslationService _translations = new(new EmbeddedCatalogRepository(), TestLanguage.Load(TestLanguage.German));
     private static readonly Amount _twoKilos = new(2, "kg");
 
     private readonly MemoryAppDataStore _store = new();
@@ -344,7 +347,7 @@ public sealed class ShoppingListServiceTests
     private async Task<ShoppingListService> CreateLoadedAsync(params string[] items)
     {
         var unreadable = new UnreadableDataService(_store, _clock, NullLogger<UnreadableDataService>.Instance);
-        var service = new ShoppingListService(new JsonDocumentRepository<ShoppingListFile>(_store, DocumentFormats.ShoppingLists), _matcher, _amounts, unreadable, _clock, NullLogger<ShoppingListService>.Instance);
+        var service = new ShoppingListService(new JsonDocumentRepository<ShoppingListFile>(_store, DocumentFormats.ShoppingLists), _matcher, _amounts, _translations, unreadable, _clock, NullLogger<ShoppingListService>.Instance);
         await service.LoadAsync(TestContext.Current.CancellationToken);
         foreach (var item in items)
             service.Add(item);

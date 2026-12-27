@@ -1,17 +1,22 @@
-using Listomato.Core.Repository.CatalogRepo;
 using Listomato.Core.Service.LanguageServ;
+using Listomato.Core.Service.SettingsServ;
 
 namespace Listomato.Core.Tests.Service.LanguageServ;
 
 public sealed class LanguageServiceTests
 {
     [Theory]
-    [InlineData("de", "de")]
-    [InlineData("en", "en")]
-    [InlineData("fr", "en")]
-    [InlineData("iv", "en")]
-    public void Code_IsTheLanguageOfTheDeviceOrEnglish(string system, string expected)
-        => Assert.Equal(expected, new LanguageService(new FixedLanguageProvider(system), new EmbeddedCatalogRepository()).Code);
+    [InlineData("de", null, "de")]
+    [InlineData("en", null, "en")]
+    [InlineData("fr", null, "en")]
+    [InlineData("de", "en", "en")]
+    [InlineData("fr", "de", "de")]
+    [InlineData("de", "xx", "en")]
+    public async Task Code_IsTheOneOfTheSettingsOrTheDeviceIfTheAppIsTranslatedToIt(string device, string? setting, string expected)
+    {
+        var core = await TestCore.StartAsync(device);
+        core.Get<ISettingsService>().Update(settings => settings with { Language = setting });
 
-    private sealed record FixedLanguageProvider(string Code) : ISystemLanguageProvider;
+        Assert.Equal(expected, (await core.RestartAsync()).Get<ILanguageService>().Code);
+    }
 }

@@ -12,6 +12,7 @@ using Listomato.Core.Service.VocabularyServ;
 using Listomato.Data;
 using Listomato.Service.IconServ;
 using Listomato.Service.ItemRemovalServ;
+using Listomato.Service.SheetServ;
 
 namespace Listomato.ViewModels;
 
@@ -21,9 +22,6 @@ public sealed partial class ItemEditorViewModel : ObservableObject
     public AppTexts Texts { get; }
     public IconPickerViewModel Picker { get; }
     public IReadOnlyList<DepartmentChoice> Departments { get; }
-
-    [ObservableProperty]
-    public partial bool IsOpen { get; set; }
 
     /// <summary>Whether the symbols to choose from are shown instead of the item.</summary>
     [ObservableProperty]
@@ -49,6 +47,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
     private readonly IVocabularyService _vocabulary;
     private readonly IIconService _icons;
     private readonly IItemRemovalService _removal;
+    private readonly ISheetService _sheets;
     private Guid _itemId;
     private ItemLook _look = new(null, Core.Data.Catalog.Department.Other);
     private bool _hasOwnLook;
@@ -60,6 +59,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         IVocabularyService vocabulary,
         IIconService icons,
         IItemRemovalService removal,
+        ISheetService sheets,
         IconPickerViewModel picker,
         AppTexts texts)
     {
@@ -69,6 +69,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         _vocabulary = vocabulary;
         _icons = icons;
         _removal = removal;
+        _sheets = sheets;
         Picker = picker;
         Texts = texts;
         Departments = [.. texts.Departments.OrderBy(department => department.Key).Select(department => new DepartmentChoice(department.Key, department.Value))];
@@ -88,7 +89,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         Name = item.Name;
         AmountText = item.AmountText ?? "";
         ShowLook(_looks.GetLook(Name));
-        IsOpen = true;
+        _sheets.Open(this);
     }
 
     [RelayCommand(CanExecute = nameof(CanSave))]
@@ -98,13 +99,13 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         _lists.Edit(_itemId, name, amount);
         if (_hasOwnLook)
             RememberLook(name);
-        IsOpen = false;
+        _sheets.Close();
     }
 
     [RelayCommand]
     private void Delete()
     {
-        IsOpen = false;
+        _sheets.Close();
         _removal.Remove(_itemId);
     }
 
@@ -143,7 +144,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
     private void ShowLook(ItemLook look)
     {
         _look = look;
-        Icon = look.Icon is null ? null : _icons.GetImage(look.Icon);
+        Icon = _icons.GetImage(look.Icon);
         Department = Departments.First(department => department.Value == look.Department);
     }
 

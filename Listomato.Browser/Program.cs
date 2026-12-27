@@ -9,22 +9,31 @@ using Listomato.Browser.Interop;
 using Listomato.Browser.Service;
 using Listomato.Core.Repository.AppDataRepo;
 using Listomato.Core.Service.LanguageServ;
+using Listomato.Core.Service.ShareServ;
 using Listomato.Service.KeyboardServ;
+using Listomato.Service.ScreenServ;
+using Listomato.Service.SendServ;
 
 using Microsoft.Extensions.DependencyInjection;
 
 internal sealed partial class Program
 {
-    /// <param name="args">The preferred language of the browser, which main.js hands over.</param>
+    /// <param name="args">The preferred language of the browser and the address of the page, which main.js hands over.</param>
     private static async Task Main(string[] args)
     {
-        await JSHost.ImportAsync(KeyboardInterop.ModuleName, KeyboardInterop.ModuleUrl);
-        var language = new BrowserLanguageProvider(args.FirstOrDefault() ?? "");
+        await Task.WhenAll(
+            JSHost.ImportAsync(KeyboardInterop.ModuleName, KeyboardInterop.ModuleUrl),
+            JSHost.ImportAsync(PlatformInterop.ModuleName, PlatformInterop.ModuleUrl));
+        var language = new BrowserLanguageProvider(args[0]);
+        var address = new ShareAddress(args[1]);
         App.ConfigurePlatformServices = services =>
         {
             services.AddSingleton<IAppDataStore, BrowserAppDataStore>();
             services.AddSingleton<ISystemLanguageProvider>(language);
             services.AddSingleton<IKeyboardService, BrowserKeyboardService>();
+            services.AddSingleton<ISendService, BrowserSendService>();
+            services.AddSingleton<IScreenService, BrowserScreenService>();
+            services.AddSingleton(address);
         };
 
         await BuildAvaloniaApp()
@@ -42,6 +51,10 @@ internal sealed partial class Program
     /// <summary>Called by the page when it is hidden, as a closed tab does not wait for saves that are still under way.</summary>
     [JSExport]
     internal static Task FlushStoredStateAsync() => App.FlushStoredStateAsync();
+
+    /// <summary>Called by the page when it was opened with a link to a list.</summary>
+    [JSExport]
+    internal static void Receive(string link) => App.Receive(link);
 
     /// <summary>Called by the page for typed text that Avalonia does not take over by itself.</summary>
     [JSExport]

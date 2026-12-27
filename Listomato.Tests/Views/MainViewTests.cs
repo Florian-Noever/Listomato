@@ -27,12 +27,15 @@ public sealed class MainViewTests : IDisposable
     private readonly ServiceProvider _services = TestServices.Create();
     private readonly MainWindow _window;
     private readonly MainViewModel _main;
+    private readonly ItemEditorViewModel _editor;
     private readonly EntryBox _entry;
 
     public MainViewTests()
     {
+        App.LoadStoredStateAsync(_services).GetAwaiter().GetResult();
         _main = _services.GetRequiredService<MainViewModel>();
-        _window = _services.GetRequiredService<MainWindow>();
+        _editor = _services.GetRequiredService<ItemEditorViewModel>();
+        _window = new MainWindow { Content = _services.GetRequiredService<MainView>() };
         _window.Show();
         HeadlessInput.Render();
         _entry = Find<EntryBox>().Single();
@@ -73,7 +76,7 @@ public sealed class MainViewTests : IDisposable
 
         HeadlessInput.Click(GetRow());
 
-        Assert.Equal("0 offen · 1 erledigt", _main.CountText);
+        Assert.Equal("0 offen · 1 erledigt", _main.Header.CountText);
         Assert.True(GetRow().IsChecked);
     }
 
@@ -111,7 +114,7 @@ public sealed class MainViewTests : IDisposable
         await HeadlessInput.SwipeAsync(GetRow(), _farLeft, isSlow: true);
 
         Assert.Empty(GetNames());
-        Assert.False(_main.Editor.IsOpen);
+        Assert.False(_main.Sheets.IsOpen);
     }
 
     [AvaloniaTheory]
@@ -124,7 +127,7 @@ public sealed class MainViewTests : IDisposable
         await HeadlessInput.SwipeAsync(GetRow(), new Vector(x, y));
 
         Assert.False(GetRow().IsChecked);
-        Assert.False(_main.Editor.IsOpen);
+        Assert.False(_main.Sheets.IsOpen);
     }
 
     [AvaloniaFact]
@@ -134,8 +137,8 @@ public sealed class MainViewTests : IDisposable
 
         await HeadlessInput.HoldAsync(GetRow(), _longPress);
 
-        Assert.True(_main.Editor.IsOpen);
-        Assert.Equal("Milch", _main.Editor.Name);
+        Assert.True(_main.Sheets.IsOpen);
+        Assert.Equal("Milch", _editor.Name);
         Assert.False(GetRow().IsChecked);
     }
 
@@ -149,7 +152,7 @@ public sealed class MainViewTests : IDisposable
         await HeadlessInput.SettleAsync();
 
         Assert.True(GetRow().IsChecked);
-        Assert.False(_main.Editor.IsOpen);
+        Assert.False(_main.Sheets.IsOpen);
     }
 
     [AvaloniaFact]
@@ -158,13 +161,13 @@ public sealed class MainViewTests : IDisposable
         AddItems("Milch");
 
         HeadlessInput.RightClick(GetRow());
-        _main.Editor.Name = "Käse";
-        _main.Editor.SaveCommand.Execute(null);
+        _editor.Name = "Käse";
+        _editor.SaveCommand.Execute(null);
         HeadlessInput.Render();
 
         Assert.Equal(["Käse"], GetNames());
-        Assert.False(_main.Editor.IsOpen);
-        Assert.Equal("Kühlregal", _main.Sections[0].Name);
+        Assert.False(_main.Sheets.IsOpen);
+        Assert.Equal("Kühlregal", _main.List.Sections[0].Name);
     }
 
     [AvaloniaFact]
@@ -186,12 +189,12 @@ public sealed class MainViewTests : IDisposable
         GetRow("Brot").Focus(NavigationMethod.Tab);
 
         HeadlessInput.Press(_window, PhysicalKey.F2);
-        var wasOpen = _main.Editor.IsOpen;
+        var wasOpen = _main.Sheets.IsOpen;
         HeadlessInput.Press(_window, PhysicalKey.Escape);
         HeadlessInput.Press(_window, PhysicalKey.Delete);
 
         Assert.True(wasOpen);
-        Assert.False(_main.Editor.IsOpen);
+        Assert.False(_main.Sheets.IsOpen);
         Assert.Equal(["Milch"], GetNames());
         Assert.True(GetRow("Milch").IsFocused);
     }
@@ -203,14 +206,14 @@ public sealed class MainViewTests : IDisposable
         HeadlessInput.Click(GetRow("Milch"));
         HeadlessInput.Click(GetRow("Käse"));
 
-        HeadlessInput.Click(Find<Button>().Single(button => button.IsEffectivelyVisible && button.Content as string == _main.Texts.ClearDone));
+        HeadlessInput.Click(Find<Button>().Single(button => button.IsEffectivelyVisible && button.Content as string == _main.List.Texts.ClearDone));
         var afterClearing = GetNames();
         var message = Find<Snackbar>().Single().Message;
         ClickSnackbar();
 
         Assert.Equal(["Brot"], afterClearing);
         Assert.Equal("2 Artikel gelöscht", message);
-        Assert.Equal("1 offen · 2 erledigt", _main.CountText);
+        Assert.Equal("1 offen · 2 erledigt", _main.Header.CountText);
     }
 
     [AvaloniaFact]
@@ -255,12 +258,12 @@ public sealed class MainViewTests : IDisposable
     public void Enter_ForMoreOfWhatIsListed_RaisesTheAmountUntilThisIsUndone()
     {
         AddItems("500 g Mehl", "1 kg Mehl");
-        var raised = _main.Sections[0].Items[0].AmountText;
+        var raised = _main.List.Sections[0].Items[0].AmountText;
 
         HeadlessInput.Click(Find<Snackbar>().Single().GetVisualDescendants().OfType<Button>().First());
 
         Assert.Equal("1,5 kg", raised);
-        Assert.Equal("500 g", _main.Sections[0].Items[0].AmountText);
+        Assert.Equal("500 g", _main.List.Sections[0].Items[0].AmountText);
     }
 
     [AvaloniaTheory]
@@ -273,11 +276,11 @@ public sealed class MainViewTests : IDisposable
         AddItems("500 g Mehl");
         HeadlessInput.RightClick(GetRow());
 
-        _main.Editor.Name = name;
-        _main.Editor.AmountText = amount;
-        _main.Editor.SaveCommand.Execute(null);
+        _editor.Name = name;
+        _editor.AmountText = amount;
+        _editor.SaveCommand.Execute(null);
 
-        var item = Assert.Single(_main.Sections[0].Items);
+        var item = Assert.Single(_main.List.Sections[0].Items);
         Assert.Equal(("Mehl", expected), (item.Name, item.AmountText));
     }
 
@@ -287,16 +290,16 @@ public sealed class MainViewTests : IDisposable
         AddItems("Zaubertrank");
         HeadlessInput.RightClick(GetRow());
 
-        _main.Editor.ChooseIconCommand.Execute(null);
+        _editor.ChooseIconCommand.Execute(null);
         HeadlessInput.Render();
         HeadlessInput.Invoke(Find<IconPickerView>().Single().GetVisualDescendants().OfType<Button>().First(button => button.DataContext is IconChoice { Name: "carrot" }));
-        _main.Editor.Department = _main.Editor.Departments.First(department => department.Name == "Getränke");
-        _main.Editor.SaveCommand.Execute(null);
+        _editor.Department = _editor.Departments.First(department => department.Name == "Getränke");
+        _editor.SaveCommand.Execute(null);
         HeadlessInput.Render();
         AddItems("zaubertränke");
 
-        Assert.Equal("Getränke", Assert.Single(_main.Sections).Name);
-        Assert.Same(_services.GetRequiredService<IIconService>().GetImage("carrot"), _main.Sections[0].Items[0].Icon);
+        Assert.Equal("Getränke", Assert.Single(_main.List.Sections).Name);
+        Assert.Same(_services.GetRequiredService<IIconService>().GetImage("carrot"), _main.List.Sections[0].Items[0].Icon);
     }
 
     [AvaloniaFact]
@@ -304,14 +307,14 @@ public sealed class MainViewTests : IDisposable
     {
         AddItems("Zaubertrank");
         HeadlessInput.RightClick(GetRow());
-        _main.Editor.ChooseIconCommand.Execute(null);
-        var all = _main.Editor.Picker.Choices.Count;
+        _editor.ChooseIconCommand.Execute(null);
+        var all = _editor.Picker.Choices.Count;
 
-        _main.Editor.Picker.Search = "hund";
+        _editor.Picker.Search = "hund";
 
         Assert.True(all > 200);
-        Assert.Equal("dog-face", _main.Editor.Picker.Choices[0].Name);
-        Assert.InRange(_main.Editor.Picker.Choices.Count, 1, 18);
+        Assert.Equal("dog-face", _editor.Picker.Choices[0].Name);
+        Assert.InRange(_editor.Picker.Choices.Count, 1, 18);
     }
 
     private void AddItems(params string[] items)

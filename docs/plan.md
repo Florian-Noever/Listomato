@@ -11,12 +11,15 @@
 | Symbols | Noto Emoji, converted to plain drawing data | No SVG library needed, and the same look everywhere |
 | Word recognition | Own code with Snowball stemmers | As accurate as SymSpell on mistyped words, and it also completes words and understands compounds |
 | Word data | Own catalogue only | The word lists of Open Food Facts lack everyday words such as "Klopapier", and only its product database is clearly under an open data licence: the lists are part of its AGPL code |
+| Texts in links | Own code with short codes for frequent letters | About five bits per letter without a compression library, and the same on every platform |
+| QR codes | `Net.Codecrete.QrCodeGenerator` | Small, MIT, no dependencies |
 | Sharing | Only by link in version 1, live sync later | Works without a server |
 
 ### The share link
 
-- The most common articles go in as numbers, everything else as compressed text next to them. 40 articles take about 210 characters that way instead of 450.
+- The most common articles go in as numbers, everything else as compressed text next to them. A typical list of 40 items takes about 140 characters that way instead of 450.
 - An article goes in as a number only when its name is exactly the one of the catalogue, so nothing the user typed is lost.
+- It holds what is still open, not what is done.
 - The table of numbers is frozen with the first release. New articles go in as text, so an older app can read every link.
 - Known articles show up in the language of whoever opens the link.
 
@@ -26,7 +29,7 @@
 2. **List** (done): delete with undo, edit, clear what is done, hint for items that are on the list already.
 3. **Catalogue** (done): 750 articles with 2,700 words, common misspellings such as "Majonäse", own symbol and department for an item.
 4. **Input** (done): amounts such as "2 kg potatoes", automatic correction with undo, what is bought often first.
-5. **Several lists and sharing**: lists, share link with QR code, settings, screen stays on while shopping.
+5. **Several lists and sharing** (done): lists, share link with QR code, settings, screen stays on while shopping.
 6. **Release**: offline web app, installers, updates, signing.
 
 Later: live sync, Android widget, reminders, barcodes, recipes, prices.
