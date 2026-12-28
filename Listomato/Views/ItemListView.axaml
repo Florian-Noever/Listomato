@@ -35,9 +35,9 @@
                                                 <controls:ItemRow IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Description}"
                                                                   EditCommand="{Binding #Root.((vm:ItemListViewModel)DataContext).EditCommand}"
                                                                   DeleteCommand="{Binding #Root.((vm:ItemListViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}">
-                                                    <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="14">
-                                                        <Image Source="{Binding Icon}" Width="32" Height="32" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                                        <m3c:Avatar Text="{Binding Name}" Size="32" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                                        <Image Source="{Binding Icon}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                                        <m3c:Avatar Text="{Binding Name}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
                                                         <TextBlock Grid.Column="1" Classes="body-large name" Text="{Binding Name}"/>
                                                         <TextBlock Grid.Column="2" Classes="body-medium muted amount" Text="{Binding AmountText}"/>
                                                     </Grid>

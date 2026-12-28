@@ -14,9 +14,9 @@
             <ItemsControl ItemsSource="{Binding Items}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ReceivedItem">
-                        <Grid ColumnDefinitions="28,*,Auto" ColumnSpacing="14" Height="40">
-                            <Image Source="{Binding Icon}" Width="28" Height="28" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                            <m3c:Avatar Text="{Binding Name}" Size="28" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
+                        <Grid Classes="received" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Image Source="{Binding Icon}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                            <m3c:Avatar Text="{Binding Name}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
                             <TextBlock Grid.Column="1" Classes="body-large" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Classes="body-medium muted" Text="{Binding AmountText}" VerticalAlignment="Center" Margin="0,0,12,0"/>
                         </Grid>

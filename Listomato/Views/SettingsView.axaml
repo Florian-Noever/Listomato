@@ -14,7 +14,7 @@
     <Panel>
         <StackPanel Classes="sheet" IsVisible="{Binding !IsOnSecondPage}">
             <TextBlock Classes="title-large" Text="{Binding Texts.Settings}"/>
-            <Grid ColumnDefinitions="2*,3*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+            <Grid ColumnDefinitions="*,2*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
                 <TextBlock Classes="body-large" Text="{Binding Texts.Language}" VerticalAlignment="Center"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.Language}">
                     <ComboBox.ItemTemplate>
@@ -27,6 +27,14 @@
                 <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.Theme}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:ThemeChoice">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Grid.Row="2" Classes="body-large" Text="{Binding Texts.Density}" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Densities}" SelectedItem="{Binding Density}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.Density}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DensityChoice">
                             <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>

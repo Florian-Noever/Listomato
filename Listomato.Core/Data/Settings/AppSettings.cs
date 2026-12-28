@@ -12,6 +12,8 @@ public sealed record AppSettings : IStoredDocument
 
     public AppTheme Theme { get; init; }
 
+    public UiDensity Density { get; init; }
+
     /// <summary>Whether the screen stays on while the app is open.</summary>
     public bool KeepsScreenOn { get; init; }
 

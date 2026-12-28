@@ -1,0 +1,129 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Listomato.Controls"
+        xmlns:m3c="using:Material3.Avalonia.Controls"
+        xmlns:views="using:Listomato.Views"
+        x:Class="Listomato.Accents.RoomyStyles">
+
+    <Style Selector="TextBlock.headline-small">
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="LineHeight" Value="34"/>
+    </Style>
+    <Style Selector="TextBlock.title-large">
+        <Setter Property="FontSize" Value="24"/>
+        <Setter Property="LineHeight" Value="32"/>
+    </Style>
+    <Style Selector="TextBlock.body-large">
+        <Setter Property="FontSize" Value="19"/>
+        <Setter Property="LineHeight" Value="28"/>
+    </Style>
+    <Style Selector="TextBlock.body-medium, TextBlock.label-large">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="LineHeight" Value="23"/>
+    </Style>
+    <Style Selector="TextBlock.body-small">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="LineHeight" Value="20"/>
+    </Style>
+
+    <Style Selector="TextBox, ComboBox">
+        <Setter Property="MinHeight" Value="64"/>
+        <Setter Property="FontSize" Value="19"/>
+    </Style>
+    <Style Selector="TextBox.entry">
+        <Setter Property="CornerRadius" Value="32"/>
+        <Setter Property="Padding" Value="24,8,68,8"/>
+    </Style>
+    <Style Selector="ComboBoxItem">
+        <Setter Property="MinHeight" Value="48"/>
+        <Setter Property="FontSize" Value="19"/>
+    </Style>
+
+    <Style Selector="Button:not(.plain):not(.symbol)">
+        <Setter Property="MinHeight" Value="48"/>
+        <Setter Property="FontSize" Value="16"/>
+    </Style>
+    <Style Selector="m3c|IconButton">
+        <Setter Property="Width" Value="48"/>
+        <Setter Property="Height" Value="48"/>
+    </Style>
+    <Style Selector="Button.plain.row">
+        <Setter Property="Padding" Value="16,14,68,14"/>
+    </Style>
+    <Style Selector="Button.symbol.chosen">
+        <Setter Property="Width" Value="64"/>
+        <Setter Property="Height" Value="64"/>
+    </Style>
+    <Style Selector="Button.symbol m3c|Avatar">
+        <Setter Property="Size" Value="44"/>
+    </Style>
+    <Style Selector="views|IconPickerView">
+        <Setter Property="SymbolSize" Value="64"/>
+    </Style>
+
+    <Style Selector="m3c|SuggestionChip">
+        <Setter Property="MinHeight" Value="42"/>
+        <Setter Property="FontSize" Value="16"/>
+    </Style>
+    <Style Selector="m3c|SuggestionChip:with-icon /template/ ContentPresenter#PART_IconPresenter">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+    </Style>
+    <Style Selector="m3c|SuggestionChip m3c|Avatar">
+        <Setter Property="Size" Value="24"/>
+    </Style>
+    <Style Selector="m3c|SuggestionChip PathIcon">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+    </Style>
+
+    <Style Selector="controls|ItemRow">
+        <Setter Property="MinHeight" Value="72"/>
+        <Setter Property="Padding" Value="14,0,8,0"/>
+    </Style>
+    <Style Selector="controls|ItemRow Image">
+        <Setter Property="Width" Value="42"/>
+        <Setter Property="Height" Value="42"/>
+    </Style>
+    <Style Selector="controls|ItemRow m3c|Avatar">
+        <Setter Property="Size" Value="42"/>
+    </Style>
+    <Style Selector="controls|ItemRow TextBlock.amount">
+        <Setter Property="MaxWidth" Value="160"/>
+    </Style>
+    <Style Selector="controls|ItemRow /template/ CheckBox#PART_Box">
+        <Setter Property="RenderTransform" Value="scale(1.3)"/>
+    </Style>
+    <Style Selector="DockPanel.section">
+        <Setter Property="MinHeight" Value="48"/>
+    </Style>
+
+    <Style Selector="Grid.received">
+        <Setter Property="Height" Value="50"/>
+    </Style>
+    <Style Selector="Grid.received Image">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+    </Style>
+    <Style Selector="Grid.received m3c|Avatar">
+        <Setter Property="Size" Value="36"/>
+    </Style>
+
+    <Style Selector="m3c|Snackbar">
+        <Setter Property="MinHeight" Value="56"/>
+        <Setter Property="FontSize" Value="16"/>
+    </Style>
+
+    <Style Selector="StackPanel.sheet">
+        <Setter Property="Spacing" Value="24"/>
+    </Style>
+    <Style Selector="m3c|SwitchSettingItem:has-supporting">
+        <Setter Property="MinHeight" Value="84"/>
+    </Style>
+    <Style Selector="m3c|SwitchSettingItem:has-supporting /template/ StackPanel > TextBlock">
+        <Setter Property="FontSize" Value="19"/>
+    </Style>
+    <Style Selector="m3c|SwitchSettingItem:has-supporting /template/ StackPanel > TextBlock#PART_Supporting">
+        <Setter Property="FontSize" Value="16"/>
+    </Style>
+</Styles>

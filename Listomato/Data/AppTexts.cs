@@ -62,6 +62,9 @@ public sealed record AppTexts
     public required string SystemTheme { get; init; }
     public required string LightTheme { get; init; }
     public required string DarkTheme { get; init; }
+    public required string Density { get; init; }
+    public required string CompactDensity { get; init; }
+    public required string RoomyDensity { get; init; }
     public required string CorrectsMistakes { get; init; }
     public required string CorrectsMistakesHint { get; init; }
     public required string KeepsScreenOn { get; init; }

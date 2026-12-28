@@ -16,7 +16,7 @@
                 <Button Classes="symbol chosen" Command="{Binding ChooseIconCommand}" AutomationProperties.Name="{Binding Texts.ChooseIcon}" ToolTip.Tip="{Binding Texts.ChooseIcon}">
                     <Panel>
                         <Image Source="{Binding Icon}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                        <m3c:Avatar Text="{Binding Name}" Size="36" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
+                        <m3c:Avatar Text="{Binding Name}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
                     </Panel>
                 </Button>
                 <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="{Binding Texts.ItemName}" AutomationProperties.Name="{Binding Texts.ItemName}"

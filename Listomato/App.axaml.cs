@@ -14,6 +14,7 @@ using Listomato.Repository.NoticeRepo;
 using Listomato.Repository.TextRepo;
 using Listomato.Service.BrowserServ;
 using Listomato.Service.ClipboardServ;
+using Listomato.Service.DensityServ;
 using Listomato.Service.IconServ;
 using Listomato.Service.ItemRemovalServ;
 using Listomato.Service.KeyboardServ;
@@ -189,6 +190,7 @@ public sealed partial class App : Application
         services.AddSingleton<INotificationService, NotificationService>();
         services.AddSingleton<ISheetService, SheetService>();
         services.AddSingleton<IThemeService, ThemeService>();
+        services.AddSingleton<IDensityService, DensityService>();
         services.AddSingleton<IScreenService, NoScreenService>();
         services.AddSingleton<ISendService, NoSendService>();
         services.AddSingleton<IQrCodeService, QrCodeService>();

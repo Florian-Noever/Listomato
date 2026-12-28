@@ -19,6 +19,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
     public AppTexts Texts { get; }
     public IReadOnlyList<LanguageChoice> Languages => field ??= CreateLanguages();
     public IReadOnlyList<ThemeChoice> Themes { get; }
+    public IReadOnlyList<DensityChoice> Densities { get; }
     public bool CanKeepScreenOn { get; }
 
     /// <summary>Only released desktop apps update themselves; null for all others.</summary>
@@ -37,6 +38,12 @@ public sealed partial class SettingsViewModel : SheetViewModel
     {
         get => Themes.First(theme => theme.Value == _settings.Current.Theme);
         set => Update(settings => settings with { Theme = value.Value });
+    }
+
+    public DensityChoice Density
+    {
+        get => Densities.First(density => density.Value == _settings.Current.Density);
+        set => Update(settings => settings with { Density = value.Value });
     }
 
     public bool CorrectsMistakes
@@ -80,6 +87,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
         Updates = updates;
         VersionText = AppTexts.Fill(texts.Version, AppVersion.Current);
         Themes = [new(AppTheme.System, texts.SystemTheme), new(AppTheme.Light, texts.LightTheme), new(AppTheme.Dark, texts.DarkTheme)];
+        Densities = [new(UiDensity.Compact, texts.CompactDensity), new(UiDensity.Roomy, texts.RoomyDensity)];
     }
 
     public void Open()

@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 
+using Listomato.Controls;
 using Listomato.Core.Data.Settings;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
@@ -62,6 +63,24 @@ public sealed class AppViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Density_Changed_ResizesTheRowsAndBack()
+    {
+        var settings = App.Services.GetRequiredService<ISettingsService>();
+        App.Services.GetRequiredService<IShoppingListService>().Add("Milch");
+        HeadlessInput.Render();
+        var before = GetRowHeight();
+
+        settings.Update(current => current with { Density = UiDensity.Roomy });
+        HeadlessInput.Render();
+        var roomy = GetRowHeight();
+        settings.Update(current => current with { Density = UiDensity.Compact });
+        HeadlessInput.Render();
+
+        Assert.True(roomy > before, $"A roomy row is {roomy} high, a compact one {before}.");
+        Assert.Equal(before, GetRowHeight());
+    }
+
+    [AvaloniaFact]
     public void Receive_WhileTheAppIsOpen_ShowsTheList()
     {
         App.Receive("Milch\nBrot");
@@ -105,6 +124,8 @@ public sealed class AppViewTests : IDisposable
 
         Assert.False(_window.GetVisualDescendants().OfType<UpdateView>().Single().IsVisible);
     }
+
+    private double GetRowHeight() => _window.GetVisualDescendants().OfType<ItemRow>().Single().Bounds.Height;
 
     private string GetTitle() => _window.GetVisualDescendants().OfType<HeaderView>().Single().GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().First().Text ?? "";
 }

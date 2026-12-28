@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 
 using Listomato.Core.Service.SettingsServ;
+using Listomato.Service.DensityServ;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.ThemeServ;
 using Listomato.ViewModels;
@@ -66,6 +67,7 @@ public sealed partial class AppView : UserControl
             return;
 
         _services.GetRequiredService<IThemeService>().Apply(settings.Theme);
+        _services.GetRequiredService<IDensityService>().Apply(settings.Density);
         _services.GetRequiredService<IScreenService>().KeepOn(settings.KeepsScreenOn);
         if (settings.Language == _language)
             return;

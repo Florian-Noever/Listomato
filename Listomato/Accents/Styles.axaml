@@ -97,8 +97,10 @@
 
     <Style Selector="Button.symbol">
         <Setter Property="Padding" Value="10"/>
-        <Setter Property="Width" Value="52"/>
-        <Setter Property="Height" Value="52"/>
+    </Style>
+
+    <Style Selector="Button.symbol m3c|Avatar">
+        <Setter Property="Size" Value="36"/>
     </Style>
 
     <Style Selector="Button.plain.row">
@@ -174,6 +176,15 @@
         <Setter Property="MaxWidth" Value="{StaticResource ContentMaxWidth}"/>
     </Style>
 
+    <Style Selector="controls|ItemRow Image">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+    </Style>
+
+    <Style Selector="controls|ItemRow m3c|Avatar">
+        <Setter Property="Size" Value="32"/>
+    </Style>
+
     <Style Selector="controls|ItemRow TextBlock.name">
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -192,6 +203,28 @@
     <Style Selector="controls|ItemRow:checked TextBlock.name">
         <Setter Property="TextDecorations" Value="Strikethrough"/>
         <Setter Property="Opacity" Value="0.55"/>
+    </Style>
+
+    <Style Selector="Grid.received">
+        <Setter Property="Height" Value="40"/>
+    </Style>
+
+    <Style Selector="Grid.received Image">
+        <Setter Property="Width" Value="28"/>
+        <Setter Property="Height" Value="28"/>
+    </Style>
+
+    <Style Selector="Grid.received m3c|Avatar">
+        <Setter Property="Size" Value="28"/>
+    </Style>
+
+    <Style Selector="m3c|SuggestionChip m3c|Avatar">
+        <Setter Property="Size" Value="18"/>
+    </Style>
+
+    <Style Selector="m3c|SuggestionChip PathIcon">
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="18"/>
     </Style>
 
     <Style Selector="TextBox.entry">

@@ -27,10 +27,10 @@
                             <m3c:SuggestionChip.Icon>
                                 <Panel>
                                     <Panel IsVisible="{Binding !IsListed}">
-                                        <Image Source="{Binding Icon}" Width="18" Height="18" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                        <m3c:Avatar Text="{Binding Name}" Size="18" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                        <Image Source="{Binding Icon}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                        <m3c:Avatar Text="{Binding Name}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
                                     </Panel>
-                                    <PathIcon Data="{x:Static icons:MaterialSymbols.Check}" Width="18" Height="18" IsVisible="{Binding IsListed}"/>
+                                    <PathIcon Data="{x:Static icons:MaterialSymbols.Check}" IsVisible="{Binding IsListed}"/>
                                 </Panel>
                             </m3c:SuggestionChip.Icon>
                         </m3c:SuggestionChip>

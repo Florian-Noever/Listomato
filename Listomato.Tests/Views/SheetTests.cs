@@ -150,14 +150,15 @@ public sealed class SheetTests : IDisposable
         HeadlessInput.Render();
         var settings = _services.GetRequiredService<SettingsViewModel>();
         var corrects = Find<SwitchSettingItem>().First();
-        var before = (settings.Language.Name, settings.Theme.Name, corrects.IsChecked);
+        var before = (settings.Language.Name, settings.Theme.Name, settings.Density.Name, corrects.IsChecked);
 
         settings.Theme = settings.Themes[^1];
+        settings.Density = settings.Densities[^1];
         corrects.IsChecked = false;
 
-        Assert.Equal(("Wie das Gerät", "Wie das Gerät", true), before);
+        Assert.Equal(("Wie das Gerät", "Wie das Gerät", "Kompakt", true), before);
         Assert.Equal(["Wie das Gerät", "Deutsch", "English"], settings.Languages.Select(language => language.Name));
-        Assert.Equal(("Dunkel", false), (settings.Theme.Name, settings.CorrectsMistakes));
+        Assert.Equal(("Dunkel", "Geräumig", false), (settings.Theme.Name, settings.Density.Name, settings.CorrectsMistakes));
     }
 
     [AvaloniaFact]
