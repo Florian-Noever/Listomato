@@ -28,7 +28,7 @@
 
 1. **Foundation** (done): all platforms, storage, catalogue, word recognition, symbols, list with check marks and suggestions.
 2. **List** (done): delete with undo, edit, clear what is done, hint for items that are on the list already.
-3. **Catalogue** (done): 750 articles with 2,700 words, common misspellings such as "Majonäse", own symbol and department for an item.
+3. **Catalogue** (done): 750 articles with 3,400 words and 1,000 more from Open Food Facts, common misspellings such as "Majonäse", own symbol and department for an item.
 4. **Input** (done): amounts such as "2 kg potatoes", automatic correction with undo, what is bought often first.
 5. **Several lists and sharing** (done): lists, share link with QR code, settings, screen stays on while shopping.
 6. **Release** (prepared, see [Releasing](release.md)): offline web app, installers, updates, signing.
