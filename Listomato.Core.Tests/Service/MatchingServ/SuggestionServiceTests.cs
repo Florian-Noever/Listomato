@@ -30,6 +30,12 @@ public sealed class SuggestionServiceTests
     public void Suggest_StartOfASynonym_OffersTheSynonym() => Assert.Equal("Paradeiser", _german.Suggest("parad", Count)[0].Name);
 
     [Theory]
+    [InlineData("reblo", "Reblochon")]
+    [InlineData("radic", "Radicchio")]
+    [InlineData("radichi", "Radicchio")]
+    public void Suggest_StartOfARareWord_OffersIt(string text, string expected) => Assert.Contains(expected, _german.Suggest(text, Count).Select(suggestion => suggestion.Name));
+
+    [Theory]
     [InlineData("krat", "Kartoffeln")]
     [InlineData("bort", "Brot")]
     public void Suggest_MistypedStart_OffersTheUsualWordFirst(string text, string expected) => Assert.Equal(expected, _german.Suggest(text, Count)[0].Name);

@@ -5,6 +5,7 @@
              xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:icons="using:Material3.Avalonia.Icons"
              xmlns:views="using:Listomato.Views"
+             xmlns:data="using:Listomato.Data"
              xmlns:vm="using:Listomato.ViewModels"
              mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="400"
              x:Class="Listomato.Views.SettingsView"
@@ -49,6 +50,13 @@
                 </m3c:IconButton>
                 <TextBlock Classes="title-large" Text="{Binding Texts.Licences}" VerticalAlignment="Center"/>
             </DockPanel>
+            <StackPanel>
+                <TextBlock Classes="body-medium" Text="{Binding Texts.OpenFoodFactsNotice}" TextWrapping="Wrap"/>
+                <WrapPanel Margin="-12,0">
+                    <Button Classes="text" Content="Open Food Facts" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static data:WebPages.OpenFoodFacts}"/>
+                    <Button Classes="text" Content="Open Database License" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static data:WebPages.OpenDatabaseLicense}"/>
+                </WrapPanel>
+            </StackPanel>
             <ScrollViewer Height="{StaticResource SheetListHeight}">
                 <ContentControl Content="{Binding}">
                     <ContentControl.ContentTemplate>

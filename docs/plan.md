@@ -10,7 +10,7 @@
 | Web | Interpreted, not compiled ahead of time | Half the download: about 6 MB instead of 12 MB |
 | Symbols | Noto Emoji, converted to plain drawing data | No SVG library needed, and the same look everywhere |
 | Word recognition | Own code with Snowball stemmers | As accurate as SymSpell on mistyped words, and it also completes words and understands compounds |
-| Word data | Own catalogue only | The word lists of Open Food Facts lack everyday words such as "Klopapier", and only its product database is clearly under an open data licence: the lists are part of its AGPL code |
+| Word data | Own catalogue for everyday words, Open Food Facts for rarer food | The lists of Open Food Facts lack words such as "Klopapier" but know hundreds of cheeses, fruits and fish. They are under the Open Database License, so the words taken from them stay in a folder of their own |
 | Installers and updates | Desktop only, with the mechanism of Cubiomes-Viewer: Velopack installs what the app has rebuilt from the portable zip of a GitHub release | Google Play and the browser update the other apps, and a release needs no files for the updates |
 | Texts in links | Own code with short codes for frequent letters | About five bits per letter without a compression library, and the same on every platform |
 | QR codes | `Net.Codecrete.QrCodeGenerator` | Small, MIT, no dependencies |

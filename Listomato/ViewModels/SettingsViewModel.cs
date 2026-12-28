@@ -7,6 +7,7 @@ using Listomato.Core.Service.SettingsServ;
 using Listomato.Data;
 using Listomato.Repository.NoticeRepo;
 using Listomato.Repository.TextRepo;
+using Listomato.Service.BrowserServ;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.SheetServ;
 
@@ -54,6 +55,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
     private readonly ICatalogRepository _catalog;
     private readonly ITextRepository _texts;
     private readonly INoticeRepository _notices;
+    private readonly IBrowserService _browser;
     private readonly ISheetService _sheets;
 
     public SettingsViewModel(
@@ -62,6 +64,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
         ITextRepository textRepository,
         INoticeRepository notices,
         IScreenService screen,
+        IBrowserService browser,
         ISheetService sheets,
         AppTexts texts,
         UpdateViewModel? updates = null)
@@ -70,6 +73,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
         _catalog = catalog;
         _texts = textRepository;
         _notices = notices;
+        _browser = browser;
         _sheets = sheets;
         Texts = texts;
         CanKeepScreenOn = screen.IsSupported;
@@ -86,6 +90,9 @@ public sealed partial class SettingsViewModel : SheetViewModel
 
     [RelayCommand]
     private void ShowLicences() => IsOnSecondPage = true;
+
+    [RelayCommand]
+    private Task OpenPageAsync(Uri page) => _browser.OpenAsync(page);
 
     private void Update(Func<AppSettings, AppSettings> change) => _settings.Update(change);
 

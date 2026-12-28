@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\catalog\*.json" LogicalName="catalog/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\third-party\open-food-facts\*.json" Exclude="..\third-party\open-food-facts\articles.json" LogicalName="open-food-facts/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\languages\**\*.json" Exclude="..\languages\**\texts.json" LogicalName="languages/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
   </ItemGroup>
 

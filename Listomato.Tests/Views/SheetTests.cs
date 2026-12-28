@@ -4,6 +4,8 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
 using Listomato.Core.Service.ShoppingListServ;
+using Listomato.Data;
+using Listomato.Service.BrowserServ;
 using Listomato.Service.ClipboardServ;
 using Listomato.ViewModels;
 using Listomato.Views;
@@ -17,6 +19,7 @@ namespace Listomato.Tests.Views;
 public sealed class SheetTests : IDisposable
 {
     private readonly RecordingClipboardService _clipboard = new();
+    private readonly RecordingBrowserService _browser = new();
     private readonly ServiceProvider _services;
     private readonly MainWindow _window;
     private readonly MainViewModel _main;
@@ -24,7 +27,7 @@ public sealed class SheetTests : IDisposable
 
     public SheetTests()
     {
-        _services = TestServices.Create(configure: services => services.AddSingleton<IClipboardService>(_clipboard));
+        _services = TestServices.Create(configure: services => services.AddSingleton<IClipboardService>(_clipboard).AddSingleton<IBrowserService>(_browser));
         App.LoadStoredStateAsync(_services).GetAwaiter().GetResult();
         _main = _services.GetRequiredService<MainViewModel>();
         _lists = _services.GetRequiredService<IShoppingListService>();
@@ -155,6 +158,19 @@ public sealed class SheetTests : IDisposable
         Assert.Equal(("Wie das Gerät", "Wie das Gerät", true), before);
         Assert.Equal(["Wie das Gerät", "Deutsch", "English"], settings.Languages.Select(language => language.Name));
         Assert.Equal(("Dunkel", false), (settings.Theme.Name, settings.CorrectsMistakes));
+    }
+
+    [AvaloniaFact]
+    public void Settings_Licences_LinkToOpenFoodFactsAndItsLicence()
+    {
+        _main.Header.OpenSettingsCommand.Execute(null);
+        HeadlessInput.Render();
+        InvokeButton("Lizenzen");
+
+        InvokeButton("Open Food Facts");
+        InvokeButton("Open Database License");
+
+        Assert.Equal([WebPages.OpenFoodFacts, WebPages.OpenDatabaseLicense], _browser.Pages);
     }
 
     [AvaloniaFact]

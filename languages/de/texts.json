@@ -69,6 +69,7 @@
   "updateDownloadFailed": "Version {0} konnte nicht geladen werden.",
   "version": "Version {0}",
   "licences": "Lizenzen",
+  "openFoodFactsNotice": "Enthält Wörter von Open Food Facts, verfügbar unter der Open Database License.",
   "departments": {
     "Produce": "Obst & Gemüse",
     "Bakery": "Backwaren",

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -17,6 +18,7 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
     private const string MisspellingsFile = "/misspellings.json";
     private const string OtherWordsFile = "/other-words.json";
     private const string AmountsFile = "/amounts.json";
+    private const string OpenFoodFactsFile = "open-food-facts/{0}.json";
 
     private static readonly Assembly _assembly = typeof(EmbeddedCatalogRepository).Assembly;
 
@@ -40,10 +42,17 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
         var misspellings = Read(LanguagesFolder + code + MisspellingsFile, CatalogJsonContext.Default.DictionaryStringString);
         var otherWords = Read(LanguagesFolder + code + OtherWordsFile, CatalogJsonContext.Default.StringArray);
         var amounts = Read(LanguagesFolder + code + AmountsFile, CatalogJsonContext.Default.AmountRules);
-        return new LanguagePack(code, rules, [.. CreateWords(words, WordUse.Preferred, WordUse.Usual), .. CreateWords(extraWords, WordUse.Rare, WordUse.Rare)], misspellings, otherWords, amounts);
+        return new LanguagePack(code, rules, [.. CreateWords(words, WordUse.Preferred, WordUse.Usual), .. CreateWords(extraWords, WordUse.Rare, WordUse.Rare), .. LoadOpenFoodFactsWords(code)], misspellings, otherWords, amounts);
     }
 
     public ShareNumbers LoadShareNumbers() => Read(ShareNumbersFile, CatalogJsonContext.Default.ShareNumbers);
+
+    /// <summary>Loads the words that come from Open Food Facts and are kept apart because of their licence. A new language has none until they are converted.</summary>
+    private IEnumerable<CatalogWord> LoadOpenFoodFactsWords(string code)
+    {
+        var name = string.Format(CultureInfo.InvariantCulture, OpenFoodFactsFile, code);
+        return _assembly.GetManifestResourceInfo(name) is null ? [] : CreateWords(Read(name, CatalogJsonContext.Default.DictionaryStringStringArray), WordUse.Rare, WordUse.Rare);
+    }
 
     private IEnumerable<CatalogWord> CreateWords(Dictionary<string, string[]> words, WordUse first, WordUse others)
         => words.SelectMany(entry => entry.Value.Select((text, index) => new CatalogWord(text, _articles.Value[entry.Key], index == 0 ? first : others)));

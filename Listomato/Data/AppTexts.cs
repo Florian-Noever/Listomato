@@ -84,6 +84,7 @@ public sealed record AppTexts
     public required string UpdateDownloadFailed { get; init; }
     public required string Version { get; init; }
     public required string Licences { get; init; }
+    public required string OpenFoodFactsNotice { get; init; }
     public required IReadOnlyDictionary<Department, string> Departments { get; init; }
 
     public string GetName(ShoppingList list) => list.Name ?? ListName;

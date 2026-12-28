@@ -29,6 +29,13 @@ public sealed class ArticleMatcherTests
     public void Match_WordOutsideTheCatalogue_FindsNothing(string text) => Assert.Null(_german.Match(text));
 
     [Theory]
+    [InlineData("Radichio", "endive")]
+    [InlineData("kleine", null)]
+    [InlineData("würde", null)]
+    [InlineData("frischer", null)]
+    public void Match_RareWord_NeedsALongTextToBeMeant(string text, string? expected) => Assert.Equal(expected, _german.Match(text)?.Word.Article.Id);
+
+    [Theory]
     [InlineData("Tomaten", MatchKind.Spelling)]
     [InlineData("  äpfel ", MatchKind.Spelling)]
     [InlineData("creme fraiche", MatchKind.Spelling)]

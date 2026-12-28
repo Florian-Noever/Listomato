@@ -1,12 +1,19 @@
 # Third-party notices
 
-Listomato includes or links the following third-party software. Each part is used under the licence its section names. Licence texts that a section does not print in full follow at the end.
+Listomato includes or links the following third-party software and data. Each part is used under the licence its section names. Licence texts that a section does not print in full follow at the end.
 
 ## Noto Emoji
 
 The symbols of the articles and of the app are Noto Emoji, converted by `tools/icons` into the drawing data in `Listomato/Assets/Icons`. They come from the package `@iconify-json/noto`. https://github.com/googlefonts/noto-emoji
 
 - Licence: Apache License 2.0. Copyright Google Inc.
+
+## Open Food Facts
+
+The app contains words from the category and ingredient lists of Open Food Facts, chosen, assigned to the articles of Listomato and kept in `third-party/open-food-facts`. https://openfoodfacts.org
+
+- Contains data from Open Food Facts, available under the Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/. Its individual contents are available under the Database Contents License (DbCL) 1.0: https://opendatacommons.org/licenses/dbcl/1-0/.
+- The files in `third-party/open-food-facts` are a database derived from it and are available under the Open Database License as well. The other word lists of Listomato are not part of it.
 
 ## Snowball
 

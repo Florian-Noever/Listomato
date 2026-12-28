@@ -32,6 +32,19 @@ public sealed class EmbeddedCatalogRepositoryTests
     public void LoadLanguage_EveryArticle_HasAValidPopularity(string code)
         => Assert.All(_catalog.LoadLanguage(code).Words, word => Assert.InRange(word.Article.Popularity, 1, 9));
 
+    [Theory]
+    [InlineData("de", "Reblochon", "cheese")]
+    [InlineData("de", "Sanddorn", "berries")]
+    [InlineData("en", "Celeriac", "celeriac")]
+    [InlineData("en", "Gochugaru", "chili-flakes")]
+    public void LoadLanguage_WordsOfOpenFoodFacts_ComeWithTheOwnOnes(string code, string text, string articleId)
+        => Assert.Contains(_catalog.LoadLanguage(code).Words, word => word.Text == text && word.Article.Id == articleId);
+
+    [Theory]
+    [MemberData(nameof(LanguageCodes))]
+    public void LoadLanguage_NoWord_IsThereTwice(string code)
+        => Assert.All(_catalog.LoadLanguage(code).Words.GroupBy(word => word.Text), words => Assert.Single(words));
+
     [Fact]
     public void LoadLanguage_UnknownLanguage_Throws() => Assert.Throws<ArgumentException>(() => _catalog.LoadLanguage("xx"));
 }
