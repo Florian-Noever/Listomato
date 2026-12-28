@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
@@ -201,6 +202,22 @@ public sealed class SheetTests : IDisposable
         Assert.Equal((true, true, true), (first, isOpen, second));
         Assert.False(_main.Sheets.IsOpen);
         Assert.False(GoBack());
+    }
+
+    [AvaloniaFact]
+    public void Sheet_InALowWindow_StaysBelowTheStatusBar()
+    {
+        const double statusBar = 40;
+        Find<MainView>().Single().SetValue(MainView.TopMarginProperty, new Thickness(0, statusBar, 0, 0));
+        _window.Height = _window.MinHeight;
+        _lists.Add("Milch");
+
+        _main.List.EditCommand.Execute(_main.List.Sections[0].Items[0]);
+        _services.GetRequiredService<ItemEditorViewModel>().ChooseIconCommand.Execute(null);
+        HeadlessInput.Render();
+
+        var sheet = Find<Border>().Single(border => border.Name == BottomSheet.PartSheet);
+        Assert.Equal(new Rect(0, statusBar, _window.Width, _window.Height - statusBar), sheet.Bounds);
     }
 
     [AvaloniaFact]

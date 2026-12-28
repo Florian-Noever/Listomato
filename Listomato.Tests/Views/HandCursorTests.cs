@@ -1,7 +1,9 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 
 using Listomato.Controls;
@@ -96,6 +98,19 @@ public sealed class HandCursorTests : IDisposable
         Assert.NotEmpty(options);
         Assert.All(options, option => Assert.Equal(HandCursor, option.Cursor?.ToString()));
         choice.IsDropDownOpen = false;
+    }
+
+    [AvaloniaTheory]
+    [InlineData("CaptionButton")]
+    [InlineData("CloseCaptionButton")]
+    public void CaptionButtons_ShowTheHandCursor(string theme)
+    {
+        var button = new Button { Theme = Assert.IsType<ControlTheme>(Application.Current?.FindResource(theme)) };
+
+        _window.Content = button;
+        HeadlessInput.Render();
+
+        Assert.Equal(HandCursor, button.Cursor?.ToString());
     }
 
     private IEnumerable<T> Find<T>() => _window.GetVisualDescendants().OfType<T>();

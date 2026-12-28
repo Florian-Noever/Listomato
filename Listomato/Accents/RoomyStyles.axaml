@@ -39,7 +39,7 @@
         <Setter Property="FontSize" Value="19"/>
     </Style>
 
-    <Style Selector="Button:not(.plain):not(.symbol)">
+    <Style Selector="Button:not(.plain):not(.symbol):not(.caption)">
         <Setter Property="MinHeight" Value="48"/>
         <Setter Property="FontSize" Value="16"/>
     </Style>

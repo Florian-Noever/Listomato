@@ -16,5 +16,6 @@
     <Application.Styles>
         <m3:MaterialTheme SeedColor="#2f8f5b"/>
         <StyleInclude Source="/Accents/Styles.axaml"/>
+        <StyleInclude Source="/Accents/TitleBar.axaml"/>
     </Application.Styles>
 </Application>

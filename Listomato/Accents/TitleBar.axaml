@@ -1,0 +1,103 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Listomato.Controls"
+        xmlns:m3c="using:Material3.Avalonia.Controls">
+
+    <Styles.Resources>
+        <ControlTheme x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="{TemplateBinding Background}">
+                        <Border Name="PART_StateLayer" Background="{TemplateBinding Foreground}" Opacity="0" IsHitTestVisible="False"/>
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="{StaticResource Md3StateHoverOpacity}"/>
+            </Style>
+            <Style Selector="^:pressed /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="{StaticResource Md3StatePressedOpacity}"/>
+            </Style>
+        </ControlTheme>
+
+        <!-- Red as in every other window, whatever the colours of the app. -->
+        <ControlTheme x:Key="CloseCaptionButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+            <Style Selector="^:pointerover, ^:pressed">
+                <Setter Property="Background" Value="#c42b1c"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
+            <Style Selector="^:pointerover:not(:pressed) /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+        </ControlTheme>
+
+        <!-- What the window draws over the header of the app: the icon at the left end, its buttons at the right end. Material3.Avalonia's own theme for this does not load under Avalonia 12.2. -->
+        <ControlTheme x:Key="{x:Type WindowDrawnDecorations}" TargetType="WindowDrawnDecorations">
+            <Setter Property="DefaultTitleBarHeight" Value="76"/>
+            <Setter Property="Template">
+                <WindowDrawnDecorationsTemplate>
+                    <WindowDrawnDecorationsContent>
+                        <WindowDrawnDecorationsContent.Underlay>
+                            <Panel x:Name="PART_TitleBar" VerticalAlignment="Top" Height="{TemplateBinding TitleBarHeight}" WindowDecorationProperties.ElementRole="TitleBar"/>
+                        </WindowDrawnDecorationsContent.Underlay>
+                        <WindowDrawnDecorationsContent.Overlay>
+                            <Panel VerticalAlignment="Top" Height="{TemplateBinding TitleBarHeight}">
+                                <Image Source="/Assets/icon-x256.png" Width="26" Height="26" Margin="16,0" HorizontalAlignment="Left" RenderOptions.BitmapInterpolationMode="HighQuality" IsHitTestVisible="False"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button x:Name="PART_MinimizeButton" Classes="caption" Theme="{StaticResource CaptionButton}" WindowDecorationProperties.ElementRole="MinimizeButton">
+                                        <Viewbox Width="10">
+                                            <Path Stretch="UniformToFill" Fill="{Binding $parent[Button].Foreground}" Data="M2048 1229v-205h-2048v205h2048z"/>
+                                        </Viewbox>
+                                    </Button>
+                                    <Button x:Name="PART_MaximizeButton" Classes="caption" Theme="{StaticResource CaptionButton}" WindowDecorationProperties.ElementRole="MaximizeButton">
+                                        <Viewbox Width="10" RenderTransform="rotate(-90deg)">
+                                            <Path x:Name="PART_MaximizeGlyph" Stretch="UniformToFill" Fill="{Binding $parent[Button].Foreground}" Data="M2048 2048v-2048h-2048v2048h2048zM1843 1843h-1638v-1638h1638v1638z"/>
+                                        </Viewbox>
+                                    </Button>
+                                    <Button x:Name="PART_CloseButton" Classes="caption" Theme="{StaticResource CloseCaptionButton}" WindowDecorationProperties.ElementRole="CloseButton">
+                                        <Viewbox Width="10">
+                                            <Path Stretch="UniformToFill" Fill="{Binding $parent[Button].Foreground}" Data="M1169 1024l879 -879l-145 -145l-879 879l-879 -879l-145 145l879 879l-879 879l145 145l879 -879l879 879l145 -145z"/>
+                                        </Viewbox>
+                                    </Button>
+                                </StackPanel>
+                            </Panel>
+                        </WindowDrawnDecorationsContent.Overlay>
+                    </WindowDrawnDecorationsContent>
+                </WindowDrawnDecorationsTemplate>
+            </Setter>
+
+            <Style Selector="^:maximized /template/ Path#PART_MaximizeGlyph">
+                <Setter Property="Data" Value="M2048 410h-410v-410h-1638v1638h410v410h1638v-1638zM1434 1434h-1229v-1229h1229v1229zM1843 1843h-1229v-205h1024v-1024h205v1229z"/>
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector=":is(Window).title-bar">
+        <Setter Property="MinWidth" Value="400"/>
+    </Style>
+
+    <Style Selector="Grid.header > :is(Button)">
+        <Setter Property="(WindowDecorationProperties.ElementRole)" Value="User"/>
+    </Style>
+
+    <Style Selector=":is(Window).title-bar Grid.header">
+        <Setter Property="Margin" Value="8,4"/>
+    </Style>
+
+    <Style Selector=":is(Window).title-bar controls|TitleBarDecorator">
+        <Setter Property="ReservedLeft" Value="34"/>
+        <Setter Property="ReservedRight" Value="138"/>
+    </Style>
+
+    <Style Selector=":is(Window).title-bar m3c|BottomSheet /template/ Border#PART_Sheet">
+        <Setter Property="Margin" Value="{Binding $parent[Window].WindowDecorationMargin}"/>
+    </Style>
+</Styles>

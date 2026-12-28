@@ -3,7 +3,8 @@
         xmlns:controls="using:Listomato.Controls"
         xmlns:icons="using:Material3.Avalonia.Icons"
         xmlns:m3c="using:Material3.Avalonia.Controls"
-        xmlns:m3p="using:Material3.Avalonia.Primitives">
+        xmlns:m3p="using:Material3.Avalonia.Primitives"
+        xmlns:views="using:Listomato.Views">
 
     <Styles.Resources>
         <!-- A row of the list: the whole row is one check box, with its box at the end. Swiping it uncovers the trash behind it. -->
@@ -91,12 +92,22 @@
         </ControlTheme>
     </Styles.Resources>
 
+    <Style Selector=":is(Window)">
+        <Setter Property="MinWidth" Value="320"/>
+        <Setter Property="MinHeight" Value="400"/>
+    </Style>
+
     <Style Selector="ComboBox, ComboBoxItem">
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
 
     <Style Selector="Button.plain, Button.symbol">
         <Setter Property="Theme" Value="{StaticResource PlainButton}"/>
+    </Style>
+
+    <Style Selector="Grid.header">
+        <Setter Property="Margin" Value="8,8,8,0"/>
+        <Setter Property="MaxWidth" Value="{StaticResource ContentMaxWidth}"/>
     </Style>
 
     <Style Selector="Button.symbol">
@@ -178,6 +189,7 @@
 
     <Style Selector="m3c|BottomSheet /template/ Border#PART_Sheet">
         <Setter Property="MaxWidth" Value="{StaticResource ContentMaxWidth}"/>
+        <Setter Property="Margin" Value="{Binding $parent[views:MainView].TopMargin}"/>
     </Style>
 
     <Style Selector="controls|ItemRow Image">
