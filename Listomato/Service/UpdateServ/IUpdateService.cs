@@ -1,16 +1,19 @@
+using Listomato.Data;
+
 namespace Listomato.Service.UpdateServ;
 
-/// <summary>Keeps an installed app up to date. The web version and app stores do this by themselves.</summary>
+/// <summary>
+/// Finds out whether a release newer than the running version is out, and downloads its files. Only released desktop apps have this
+/// service: Google Play updates the Android app, and the browser always gets the newest web version.
+/// </summary>
 public interface IUpdateService
 {
-    /// <summary>Whether this copy can update itself.</summary>
-    bool IsSupported { get; }
+    /// <summary>Looks for a release newer than the running version.</summary>
+    /// <returns>The newest release; null when the running version is the newest.</returns>
+    /// <exception cref="UpdateException">The releases cannot be reached or read.</exception>
+    Task<AppRelease?> FindNewerReleaseAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Downloads a newer version, if there is one, and installs it once the app is closed.</summary>
-    /// <returns>The newer version; null when this is the newest.</returns>
-    /// <exception cref="UpdateException">The releases cannot be reached, or the download failed.</exception>
-    Task<string?> PrepareAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>Installs the prepared version right away and starts the app again.</summary>
-    void Restart();
+    /// <summary>Downloads a file of a release and checks that it arrived whole and unchanged.</summary>
+    /// <exception cref="UpdateException">The file cannot be downloaded, or it does not match the size or checksum of the release.</exception>
+    Task DownloadAsync(ReleaseAsset asset, string destinationPath, CancellationToken cancellationToken = default);
 }

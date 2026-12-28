@@ -1,4 +1,4 @@
 namespace Listomato.Service.UpdateServ;
 
-/// <summary>A newer version could not be looked for or loaded, for example without a network.</summary>
+/// <summary>The releases of the app cannot be reached or read, for example while offline.</summary>
 public sealed class UpdateException(string message, Exception innerException) : Exception(message, innerException);

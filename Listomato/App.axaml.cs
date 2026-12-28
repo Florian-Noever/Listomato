@@ -12,6 +12,7 @@ using Listomato.Data;
 using Listomato.Repository.IconRepo;
 using Listomato.Repository.NoticeRepo;
 using Listomato.Repository.TextRepo;
+using Listomato.Service.BrowserServ;
 using Listomato.Service.ClipboardServ;
 using Listomato.Service.IconServ;
 using Listomato.Service.ItemRemovalServ;
@@ -63,7 +64,11 @@ public sealed partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow { Content = new AppView() };
-            desktop.Exit += (_, _) => FlushStoredStateAsync().GetAwaiter().GetResult();
+            desktop.Exit += (_, _) =>
+            {
+                FlushStoredStateAsync().GetAwaiter().GetResult();
+                Services.GetService<IAppUpdater>()?.InstallIfReady();
+            };
         }
         else if (ApplicationLifetime is IActivityApplicationLifetime activity)
         {
@@ -179,6 +184,7 @@ public sealed partial class App : Application
         services.AddSingleton<IIconService, IconService>();
         services.AddSingleton<ITopLevelProvider, TopLevelProvider>();
         services.AddSingleton<IClipboardService, ClipboardService>();
+        services.AddSingleton<IBrowserService, BrowserService>();
         services.AddSingleton<IKeyboardService, PlatformKeyboardService>();
         services.AddSingleton<INotificationService, NotificationService>();
         services.AddSingleton<ISheetService, SheetService>();
@@ -186,7 +192,6 @@ public sealed partial class App : Application
         services.AddSingleton<IScreenService, NoScreenService>();
         services.AddSingleton<ISendService, NoSendService>();
         services.AddSingleton<IQrCodeService, QrCodeService>();
-        services.AddSingleton<IUpdateService, NoUpdateService>();
         services.AddSingleton<IItemRemovalService, ItemRemovalService>();
 
         // views

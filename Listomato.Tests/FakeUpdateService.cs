@@ -1,16 +1,36 @@
+using Listomato.Data;
 using Listomato.Service.UpdateServ;
 
 namespace Listomato.Tests;
 
-/// <summary>An installed copy for which a newer version is out, or which cannot reach the releases.</summary>
-internal sealed class FakeUpdateService(string? newerVersion) : IUpdateService
+/// <summary>Finds a newer release and downloads its files, or fails as an unreachable release list would, and counts the checks.</summary>
+internal sealed class FakeUpdateService : IUpdateService
 {
-    public bool IsRestarted { get; private set; }
+    /// <summary>The release the next check finds, or <see langword="null"/> for none.</summary>
+    public AppRelease? Newer { get; init; }
 
-    public bool IsSupported => true;
+    /// <summary>Why the next check fails, or <see langword="null"/> when it succeeds.</summary>
+    public string? Failure { get; init; }
 
-    public Task<string?> PrepareAsync(CancellationToken cancellationToken = default) 
-        => newerVersion is null ? throw new UpdateException("There is no network.", new HttpRequestException()) : Task.FromResult<string?>(newerVersion);
+    public int Checks { get; private set; }
 
-    public void Restart() => IsRestarted = true;
+    /// <summary>Why the next download fails, or <see langword="null"/> when it succeeds.</summary>
+    public string? DownloadFailure { get; init; }
+
+    public List<ReleaseAsset> Downloads { get; } = [];
+
+    public Task<AppRelease?> FindNewerReleaseAsync(CancellationToken cancellationToken = default)
+    {
+        Checks++;
+        return Failure is null ? Task.FromResult(Newer) : Task.FromException<AppRelease?>(new UpdateException(Failure, new HttpRequestException(Failure)));
+    }
+
+    public async Task DownloadAsync(ReleaseAsset asset, string destinationPath, CancellationToken cancellationToken = default)
+    {
+        Downloads.Add(asset);
+        if (DownloadFailure is { } failure)
+            throw new UpdateException(failure, new HttpRequestException(failure));
+
+        await File.WriteAllBytesAsync(destinationPath, [1, 2, 3], cancellationToken);
+    }
 }

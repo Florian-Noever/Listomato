@@ -186,6 +186,20 @@ public sealed class SheetTests : IDisposable
         Assert.False(GoBack());
     }
 
+    [AvaloniaFact]
+    public void Sheet_InALowWindow_CanBeScrolled()
+    {
+        _window.Height = 420;
+        _lists.Add("Milch");
+        _main.Header.ShareCommand.Execute(null);
+        HeadlessInput.Render();
+        var scroller = Find<SharingView>().Single().FindAncestorOfType<ScrollViewer>();
+
+        Assert.NotNull(scroller);
+        Assert.True(scroller.Extent.Height > scroller.Viewport.Height);
+        Assert.InRange(scroller.Viewport.Height, 1, _window.Height);
+    }
+
     /// <summary>Presses the back button of the system; the result tells whether the app has used it.</summary>
     private bool GoBack()
     {

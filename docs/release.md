@@ -2,8 +2,19 @@
 
 Publishing a release on GitHub with a tag such as `v1.2.0` starts two workflows:
 
-- **Publish Release** builds the installer and a portable copy for Windows, an AppImage for Linux and a signed APK for Android, starts them once, and adds them to the release. Installed copies on Windows and Linux find the new version through `releases.*.json` and load it from the `*-full.nupkg`, so both have to stay in the release.
-- **Deploy to GitHub Pages** publishes the web version. Browsers load it in the background and use it from the next start on.
+- **Publish Release** builds the installer and a portable copy for Windows, an AppImage for Linux and a signed APK for Android, starts them once, and adds them to the release.
+- **Deploy to GitHub Pages** publishes the web version.
+
+## How the apps get the new version
+
+| App | Update |
+| --- | --- |
+| Android | Through Google Play. The app itself never looks for updates |
+| Web | The browser loads it in the background and uses it from the next start on |
+| Windows, installed with the setup | Looks at the newest GitHub release when it starts, downloads its `Listomato-win-x64-Portable.zip`, checks the checksum and installs it when the app is closed |
+| Windows portable, Linux | Looks at the newest GitHub release when it starts, and offers to open its page |
+
+This is the mechanism of Cubiomes-Viewer: the app rebuilds Velopack's update package from the portable zip, so a release needs no other files. That zip has to keep its name and stay in the release. Pre-releases are not offered to anyone.
 
 A trial builds and checks everything without uploading it to a release. The files are attached to the run for three days:
 
@@ -13,7 +24,7 @@ gh workflow run publish.yml
 
 ## Before the first release
 
-1. **Choose a licence** and make the repository public. GitHub Pages and the updates need it, unless the account has a paid plan.
+1. **Choose a licence** and make the repository public. The desktop apps can only see the releases of a public repository, and GitHub Pages needs one, too, unless the account has a paid plan.
 2. **Check the numbers in share links.** They are frozen from this release on, see [the README](../README.md#share-links).
 3. **Create a key for the Android app**, or take the one of another app of yours. Whoever has it can publish updates, and without it nobody can, so keep a copy in a safe place:
 

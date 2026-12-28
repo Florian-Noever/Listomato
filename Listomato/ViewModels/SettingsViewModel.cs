@@ -9,7 +9,6 @@ using Listomato.Repository.NoticeRepo;
 using Listomato.Repository.TextRepo;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.SheetServ;
-using Listomato.Service.UpdateServ;
 
 namespace Listomato.ViewModels;
 
@@ -20,7 +19,10 @@ public sealed partial class SettingsViewModel : SheetViewModel
     public IReadOnlyList<LanguageChoice> Languages => field ??= CreateLanguages();
     public IReadOnlyList<ThemeChoice> Themes { get; }
     public bool CanKeepScreenOn { get; }
-    public bool CanUpdate { get; }
+
+    /// <summary>Only released desktop apps update themselves; null for all others.</summary>
+    public UpdateViewModel? Updates { get; }
+
     public string VersionText { get; }
     public string Licences => field ??= _notices.Load();
 
@@ -48,12 +50,6 @@ public sealed partial class SettingsViewModel : SheetViewModel
         set => Update(settings => settings with { KeepsScreenOn = value });
     }
 
-    public bool UpdatesAutomatically
-    {
-        get => _settings.Current.UpdatesAutomatically;
-        set => Update(settings => settings with { UpdatesAutomatically = value });
-    }
-
     private readonly ISettingsService _settings;
     private readonly ICatalogRepository _catalog;
     private readonly ITextRepository _texts;
@@ -66,9 +62,9 @@ public sealed partial class SettingsViewModel : SheetViewModel
         ITextRepository textRepository,
         INoticeRepository notices,
         IScreenService screen,
-        IUpdateService updates,
         ISheetService sheets,
-        AppTexts texts)
+        AppTexts texts,
+        UpdateViewModel? updates = null)
     {
         _settings = settings;
         _catalog = catalog;
@@ -77,7 +73,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
         _sheets = sheets;
         Texts = texts;
         CanKeepScreenOn = screen.IsSupported;
-        CanUpdate = updates.IsSupported;
+        Updates = updates;
         VersionText = AppTexts.Fill(texts.Version, AppVersion.Current);
         Themes = [new(AppTheme.System, texts.SystemTheme), new(AppTheme.Light, texts.LightTheme), new(AppTheme.Dark, texts.DarkTheme)];
     }

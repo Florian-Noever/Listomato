@@ -27,5 +27,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Listomato\Listomato.csproj" />
+    <ProjectReference Include="..\Listomato.Desktop\Listomato.Desktop.csproj" />
   </ItemGroup>
 </Project>

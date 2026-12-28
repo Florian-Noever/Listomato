@@ -18,8 +18,11 @@ public sealed record AppSettings : IStoredDocument
     /// <summary>Whether clear typing mistakes are corrected when an entry is added.</summary>
     public bool CorrectsMistakes { get; init; } = true;
 
-    /// <summary>Whether installed copies load newer versions by themselves.</summary>
-    public bool UpdatesAutomatically { get; init; } = true;
+    /// <summary>Whether the desktop app looks for a newer release when it starts and tells about it.</summary>
+    public bool ChecksForUpdates { get; init; } = true;
+
+    /// <summary>Whether a copy installed with the Windows setup downloads a newer release by itself and installs it when the app closes.</summary>
+    public bool InstallsUpdates { get; init; } = true;
 
     /// <summary>Whether the user has edited or deleted an item before, so that the list no longer has to explain how.</summary>
     public bool KnowsItemActions { get; init; }

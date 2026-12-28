@@ -20,24 +20,27 @@
             </m3c:SnackbarHost>
         </DockPanel>
 
-        <controls:ModalSheet Content="{Binding Sheets.Content}" BackCommand="{Binding Sheets.Content.GoBackCommand}" IsOpen="{Binding Sheets.IsOpen}" Padding="{Binding #Root.BottomMargin}">
-            <controls:ModalSheet.DataTemplates>
-                <DataTemplate DataType="vm:ItemEditorViewModel">
-                    <views:ItemEditorView/>
-                </DataTemplate>
-                <DataTemplate DataType="vm:ListPickerViewModel">
-                    <views:ListPickerView/>
-                </DataTemplate>
-                <DataTemplate DataType="vm:SharingViewModel">
-                    <views:SharingView/>
-                </DataTemplate>
-                <DataTemplate DataType="vm:ImportViewModel">
-                    <views:ImportView/>
-                </DataTemplate>
-                <DataTemplate DataType="vm:SettingsViewModel">
-                    <views:SettingsView/>
-                </DataTemplate>
-            </controls:ModalSheet.DataTemplates>
+        <controls:ModalSheet IsOpen="{Binding Sheets.IsOpen}" BackCommand="{Binding Sheets.Content.GoBackCommand}" Padding="{Binding #Root.BottomMargin}">
+            <!-- Low windows and phones in landscape cannot show every sheet as a whole. -->
+            <ScrollViewer Content="{Binding Sheets.Content}">
+                <ScrollViewer.DataTemplates>
+                    <DataTemplate DataType="vm:ItemEditorViewModel">
+                        <views:ItemEditorView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="vm:ListPickerViewModel">
+                        <views:ListPickerView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="vm:SharingViewModel">
+                        <views:SharingView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="vm:ImportViewModel">
+                        <views:ImportView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="vm:SettingsViewModel">
+                        <views:SettingsView/>
+                    </DataTemplate>
+                </ScrollViewer.DataTemplates>
+            </ScrollViewer>
         </controls:ModalSheet>
     </Panel>
 

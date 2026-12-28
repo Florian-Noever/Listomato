@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="200"
+             x:Class="Listomato.Views.UpdateView"
+             x:DataType="vm:UpdateViewModel">
+
+    <StackPanel>
+        <StackPanel Margin="-16,-8,-16,0">
+            <m3c:SwitchSettingItem Headline="{Binding Texts.ChecksForUpdates}" SupportingText="{Binding Texts.ChecksForUpdatesHint}" IsChecked="{Binding ChecksAtStart}" AutomationProperties.Name="{Binding Texts.ChecksForUpdates}"/>
+            <m3c:SwitchSettingItem Headline="{Binding Texts.InstallsUpdates}" SupportingText="{Binding Texts.InstallsUpdatesHint}" IsChecked="{Binding InstallsAutomatically}" IsVisible="{Binding CanInstall}" AutomationProperties.Name="{Binding Texts.InstallsUpdates}"/>
+        </StackPanel>
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="text" Content="{Binding Texts.CheckNow}" Command="{Binding CheckCommand}" IsVisible="{Binding IsUnknown}"/>
+            <Button DockPanel.Dock="Right" Classes="tonal" Content="{Binding Texts.OpenRelease}" Command="{Binding OpenReleaseCommand}" IsVisible="{Binding IsOnlyFound}"/>
+            <Button DockPanel.Dock="Right" Classes="tonal" Content="{Binding Texts.Restart}" Command="{Binding RestartCommand}" IsVisible="{Binding IsReady}"/>
+            <TextBlock Classes="body-medium muted" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+    </StackPanel>
+
+</UserControl>

@@ -6,7 +6,9 @@ using Avalonia.VisualTree;
 using Listomato.Core.Data.Settings;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
+using Listomato.Data;
 using Listomato.Service.UpdateServ;
+using Listomato.ViewModels;
 using Listomato.Views;
 
 using Material3.Avalonia.Controls;
@@ -70,37 +72,38 @@ public sealed class AppViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Start_WithANewerVersion_LoadsItAndOffersARestart()
+    public async Task Start_OfAReleasedDesktopApp_LooksForUpdatesOnceAndShowsThemInTheSettings()
     {
-        var updates = new FakeUpdateService("1.2.0");
-
-        await RestartAsync(updates);
-        var snackbar = _window.GetVisualDescendants().OfType<Snackbar>().Single();
-        HeadlessInput.Invoke(snackbar.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Single());
-
-        Assert.Equal("Version 1.2.0 ist bereit", snackbar.Message);
-        Assert.True(updates.IsRestarted);
-    }
-
-    [AvaloniaFact]
-    public async Task Start_WithoutANetwork_SaysNothingAboutUpdates()
-    {
-        await RestartAsync(new FakeUpdateService(null));
-
-        Assert.Equal("Einkaufsliste", GetTitle());
-        Assert.Empty(_window.GetVisualDescendants().OfType<Snackbar>());
-    }
-
-    private static async Task RestartAsync(IUpdateService updates)
-    {
+        var updates = new FakeUpdateService { Newer = new AppRelease { Version = "1.2.0", PageUrl = new Uri("https://github.com/Florian-Noever/Listomato/releases/tag/v1.2.0") } };
         var platform = App.ConfigurePlatformServices;
         App.ConfigurePlatformServices = services =>
         {
             platform?.Invoke(services);
-            services.AddSingleton(updates);
+            services.AddSingleton<IUpdateService>(updates);
+            services.AddSingleton<IAppUpdater>(new FakeAppUpdater());
+            services.AddSingleton<UpdateViewModel>();
         };
+
         await App.RestartAsync();
         HeadlessInput.Render();
+        var message = _window.GetVisualDescendants().OfType<Snackbar>().Single().Message;
+        App.Services.GetRequiredService<ISettingsService>().Update(settings => settings with { Language = TestServices.English });
+        await HeadlessInput.SettleAsync();
+        App.Services.GetRequiredService<HeaderViewModel>().OpenSettingsCommand.Execute(null);
+        HeadlessInput.Render();
+
+        Assert.Equal("Version 1.2.0 ist da", message);
+        Assert.Equal(1, updates.Checks);
+        Assert.True(_window.GetVisualDescendants().OfType<UpdateView>().Single().IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public void Settings_WithoutUpdates_DoNotMentionThem()
+    {
+        App.Services.GetRequiredService<HeaderViewModel>().OpenSettingsCommand.Execute(null);
+        HeadlessInput.Render();
+
+        Assert.False(_window.GetVisualDescendants().OfType<UpdateView>().Single().IsVisible);
     }
 
     private string GetTitle() => _window.GetVisualDescendants().OfType<HeaderView>().Single().GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().First().Text ?? "";

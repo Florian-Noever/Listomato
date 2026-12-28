@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:icons="using:Material3.Avalonia.Icons"
+             xmlns:views="using:Listomato.Views"
              xmlns:vm="using:Listomato.ViewModels"
              mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="400"
              x:Class="Listomato.Views.SettingsView"
@@ -33,8 +34,8 @@
             <StackPanel Margin="-16,-8">
                 <m3c:SwitchSettingItem Headline="{Binding Texts.CorrectsMistakes}" SupportingText="{Binding Texts.CorrectsMistakesHint}" IsChecked="{Binding CorrectsMistakes}" AutomationProperties.Name="{Binding Texts.CorrectsMistakes}"/>
                 <m3c:SwitchSettingItem Headline="{Binding Texts.KeepsScreenOn}" SupportingText="{Binding Texts.KeepsScreenOnHint}" IsChecked="{Binding KeepsScreenOn}" IsVisible="{Binding CanKeepScreenOn}" AutomationProperties.Name="{Binding Texts.KeepsScreenOn}"/>
-                <m3c:SwitchSettingItem Headline="{Binding Texts.UpdatesAutomatically}" SupportingText="{Binding Texts.UpdatesAutomaticallyHint}" IsChecked="{Binding UpdatesAutomatically}" IsVisible="{Binding CanUpdate}" AutomationProperties.Name="{Binding Texts.UpdatesAutomatically}"/>
             </StackPanel>
+            <views:UpdateView DataContext="{Binding Updates}" IsVisible="{Binding $parent[views:SettingsView].((vm:SettingsViewModel)DataContext).Updates, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"/>
             <DockPanel>
                 <Button DockPanel.Dock="Right" Classes="text" Content="{Binding Texts.Licences}" Command="{Binding ShowLicencesCommand}"/>
                 <TextBlock Classes="body-medium muted" Text="{Binding VersionText}" VerticalAlignment="Center"/>
