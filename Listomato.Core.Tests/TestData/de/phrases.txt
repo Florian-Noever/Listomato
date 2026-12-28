@@ -201,3 +201,7 @@ Chips Paprika = chips
 getrocknete Aprikosen = apricot
 zuckerfreier Kaugummi = chewing-gum
 Sojajoghurt mit Zitrone = yogurt
+Pfanni = mashed-potatoes
+Ricola = cough-drops
+M&Ms = chocolate
+Kit Kat = chocolate-bars

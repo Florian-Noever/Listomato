@@ -9,7 +9,7 @@ Publishing a release on GitHub with a tag such as `v1.2.0` starts two workflows:
 
 | App | Update |
 | --- | --- |
-| Android | Through Google Play. The app itself never looks for updates |
+| Android | Through Google Play. The app itself never looks for updates, so an APK from the release page has to be replaced by hand |
 | Web | The browser loads it in the background and uses it from the next start on |
 | Windows, installed with the setup | Looks at the newest GitHub release when it starts, downloads its `Listomato-win-x64-Portable.zip`, checks the checksum and installs it when the app is closed |
 | Windows portable, Linux | Looks at the newest GitHub release when it starts, and offers to open its page |

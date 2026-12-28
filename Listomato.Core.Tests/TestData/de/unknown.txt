@@ -1,16 +1,9 @@
 Almdudler
-Exquisa
 Kühne
-Frosch
 Rezept
 Adapter
-Ferrero
 Müller
-Danone
-Weihenstephan
-Bresso
 Gervais
-Rügenwalder
 Vivera
 Bofrost
 Langnese
@@ -21,10 +14,8 @@ Dextro
 Lieken
 Harry
 Coppenrath
-Bahlsen
 Lorenz
 Storck
-Oral-B
 Vileda
 Vanish
 Dash
