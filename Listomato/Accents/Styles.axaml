@@ -91,6 +91,10 @@
         </ControlTheme>
     </Styles.Resources>
 
+    <Style Selector="ComboBox, ComboBoxItem">
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
     <Style Selector="Button.plain, Button.symbol">
         <Setter Property="Theme" Value="{StaticResource PlainButton}"/>
     </Style>
