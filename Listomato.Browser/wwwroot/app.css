@@ -3,8 +3,8 @@ body {
     inset: 0;
     margin: 0;
     overflow: hidden;
-    background: #f6fbf3;
-    color: #181d19;
+    background: #fdf7ff;
+    color: #1d1b20;
 }
 
 /* HTML styles for the splash screen */
@@ -49,8 +49,8 @@ body {
 
 @media (prefers-color-scheme: dark) {
     body {
-        background: #0f1511;
-        color: #dfe4dd;
+        background: #141218;
+        color: #e6e0e9;
     }
 }
 

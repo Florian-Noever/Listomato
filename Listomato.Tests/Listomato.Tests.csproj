@@ -26,6 +26,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\Listomato.Browser\wwwroot\*.css;..\Listomato.Browser\wwwroot\*.html;..\Listomato.Browser\wwwroot\*.webmanifest" LinkBase="StartScreens" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Listomato.Android\Resources\**\colors.xml" LinkBase="StartScreens" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Listomato\Listomato.csproj" />
     <ProjectReference Include="..\Listomato.Desktop\Listomato.Desktop.csproj" />
   </ItemGroup>
