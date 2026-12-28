@@ -97,6 +97,11 @@
         <Setter Property="MinHeight" Value="400"/>
     </Style>
 
+    <!-- Segoe UI needs a little more height for its descenders than these lines of Material 3 have. -->
+    <Style Selector="TextBlock.headline-small, TextBlock.title-large">
+        <Setter Property="ClipToBounds" Value="False"/>
+    </Style>
+
     <Style Selector="ComboBox, ComboBoxItem">
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
