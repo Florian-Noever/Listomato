@@ -10,6 +10,7 @@ internal sealed class ArticleMatcher : IArticleMatcher
     private const int MinModifierLength = 3;
     private const int MinLongHeadLength = 5;
     private const int PopularFrom = 5;
+    private const string Hyphen = "-";
 
     private readonly WordIndex _index;
     private readonly HashSet<string> _shortHeads;
@@ -25,13 +26,8 @@ internal sealed class ArticleMatcher : IArticleMatcher
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        var folded = TextFolding.Fold(text);
-        var match = MatchFolded(folded);
-        if (match is { Kind: MatchKind.Spelling } || _index.Respell(folded) is not { } respelled)
-            return match;
-
-        var other = MatchFolded(respelled);
-        return other is not null && (match is null || other.Kind < match.Kind) ? other : match;
+        var match = MatchSpellings(TextFolding.Fold(text));
+        return match is not null && (match.Kind < MatchKind.Part || match.Word.Text.Contains(' ')) ? match : MatchWithoutHyphens(text) ?? match;
     }
 
     public string GetKey(string text)
@@ -48,6 +44,20 @@ internal sealed class ArticleMatcher : IArticleMatcher
     {
         var folded = TextFolding.Fold(text);
         return folded.Length == 0 ? text.Trim() : _index.StemAll(_index.Respell(folded) ?? folded);
+    }
+
+    /// <summary>"Himbeer-Joghurt" is a kind of "Joghurt" like "Himbeerjoghurt", even where the first word of a phrase counts.</summary>
+    private ArticleMatch? MatchWithoutHyphens(string text)
+        => text.Contains(Hyphen) && MatchSpellings(TextFolding.Fold(text.Replace(Hyphen, string.Empty))) is { Kind: not MatchKind.Typo } match ? match : null;
+
+    private ArticleMatch? MatchSpellings(string text)
+    {
+        var match = MatchFolded(text);
+        if (match is { Kind: MatchKind.Spelling } || _index.Respell(text) is not { } respelled)
+            return match;
+
+        var other = MatchFolded(respelled);
+        return other is not null && (match is null || other.Kind < match.Kind) ? other : match;
     }
 
     private ArticleMatch? MatchFolded(string text)
@@ -91,15 +101,23 @@ internal sealed class ArticleMatcher : IArticleMatcher
     /// <summary>Finds the word that names the article. A mistake in a single word counts less than one in the whole phrase.</summary>
     private ArticleMatch? MatchHeadOf(string text, string[] words)
     {
-        var ordered = _index.Rules.HeadPosition == HeadPosition.First ? words : words.Reverse();
-        var matches = ordered
-            .Where(word => word.Length >= MinWordLength || _shortHeads.Contains(word))
+        var possible = words
+            .Where((word, position) => position == words.Length - 1 || !IsFirstPartOfCompound(word, words[position + 1]))
+            .Where(word => word.Length >= MinWordLength || _shortHeads.Contains(word));
+        var matches = (_index.Rules.HeadPosition == HeadPosition.First ? possible : possible.Reverse())
             .Select(MatchWord)
             .OfType<ArticleMatch>()
             .Select(match => match.Kind < MatchKind.Part ? match with { Kind = MatchKind.Part } : match)
             .ToArray();
-        return matches.FirstOrDefault(match => match.Kind != MatchKind.Typo) ?? CreateTypo(_index.FindClosest(text)) ?? matches.FirstOrDefault();
+        return matches.FirstOrDefault(match => match.Kind <= MatchKind.Compound)
+            ?? matches.FirstOrDefault(match => match.Kind == MatchKind.UncertainCompound)
+            ?? CreateTypo(_index.FindClosest(text))
+            ?? matches.FirstOrDefault();
     }
+
+    /// <summary>Whether two words are a compound written apart: "Himbeer Eis" is ice cream, as "Himbeer" only occurs in front of others.</summary>
+    private bool IsFirstPartOfCompound(string word, string next)
+        => _index.FindSpelling(word) is null && _index.IsModifier(word) && MatchWord(next) is { Kind: <= MatchKind.Compound };
 
     /// <summary>
     /// A compound counts for sure when its first part is known too. Otherwise one mistake in a popular word is likelier:
@@ -110,8 +128,8 @@ internal sealed class ArticleMatcher : IArticleMatcher
         if ((MatchKnown(word) ?? MatchWithoutSpace(word)) is { } known)
             return known;
 
-        var compound = MatchCompound(word, out var isCertain);
-        if (isCertain || word.Length < MinTypoLength)
+        var compound = MatchCompound(word);
+        if (compound is { Kind: MatchKind.Compound } || word.Length < MinTypoLength)
             return compound;
 
         var typo = _index.FindClosest(word);
@@ -127,27 +145,26 @@ internal sealed class ArticleMatcher : IArticleMatcher
 
     private static ArticleMatch? CreateTypo(CloseWord? close) => close is null ? null : new ArticleMatch(close.Word, MatchKind.Typo);
 
-    /// <summary>Finds the word a compound ends with, the longest one unless only a shorter one leaves a known word in front.</summary>
-    private ArticleMatch? MatchCompound(string word, out bool isCertain)
+    /// <summary>
+    /// Finds the word a compound ends with, the longest one unless only a shorter one leaves a known word in front. Only such a known word
+    /// allows other forms at the end: "Lachsfilets" is fillet, but "frischer" has nothing to do with "Schere".
+    /// </summary>
+    private ArticleMatch? MatchCompound(string word)
     {
         ArticleMatch? longest = null;
         for (var start = MinModifierLength; start < word.Length; start++)
         {
             var head = word[start..];
-            if ((head.Length < MinLongHeadLength && !_shortHeads.Contains(head)) || _index.FindSpelling(head) is not { } known)
+            if (head.Length < MinLongHeadLength && !_shortHeads.Contains(head))
                 continue;
 
-            var match = new ArticleMatch(known, MatchKind.Compound);
-            if (_index.IsModifier(word[..start]))
-            {
-                isCertain = true;
-                return match;
-            }
+            if (_index.IsModifier(word[..start]) && (_index.FindSpelling(head) ?? _index.FindStem(head)) is { } known)
+                return new ArticleMatch(known, MatchKind.Compound);
 
-            longest ??= match;
+            if (longest is null && _index.FindSpelling(head) is { } possible)
+                longest = new ArticleMatch(possible, MatchKind.UncertainCompound);
         }
 
-        isCertain = false;
         return longest;
     }
 }

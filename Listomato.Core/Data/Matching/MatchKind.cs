@@ -12,8 +12,11 @@ public enum MatchKind
     /// <summary>The entry holds a word of the catalogue next to others, as "reife Tomaten" does.</summary>
     Part,
 
-    /// <summary>A word of the entry ends with one of the catalogue, as "Cocktailtomaten" does with "Tomaten".</summary>
+    /// <summary>A word of the entry puts two of the catalogue together and means the last one, as "Tomatensuppen" does.</summary>
     Compound,
+
+    /// <summary>A word of the entry ends with one of the catalogue after something unknown, as "Partytomaten" does with "Tomaten", but also "getrocknete" with "Knete".</summary>
+    UncertainCompound,
 
     /// <summary>The entry is close to a word of the catalogue, as with a typing mistake.</summary>
     Typo,

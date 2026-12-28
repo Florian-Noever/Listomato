@@ -2,7 +2,6 @@ Almdudler
 Exquisa
 Kühne
 Frosch
-Swiffer
 Rezept
 Adapter
 Ferrero
@@ -33,7 +32,6 @@ Febreze
 Teppich
 Lampe
 Kabel
-Akku
 Löffel
 Gabel
 Teller
@@ -61,6 +59,5 @@ Wohnzimmertisch
 Schlauchboot
 Reisepass
 Fernbedienung
-Gutschein
 Kontoauszug
 Führerschein
