@@ -50,7 +50,7 @@
                         </WindowDrawnDecorationsContent.Underlay>
                         <WindowDrawnDecorationsContent.Overlay>
                             <Panel VerticalAlignment="Top" Height="{TemplateBinding TitleBarHeight}">
-                                <Image Source="/Assets/icon-x256.png" Width="26" Height="26" Margin="16,0" HorizontalAlignment="Left" RenderOptions.BitmapInterpolationMode="HighQuality" IsHitTestVisible="False"/>
+                                <Image Source="/Assets/icon-x256.png" Width="26" Height="26" Margin="16,0" HorizontalAlignment="Left" RenderOptions.BitmapInterpolationMode="HighQuality" AutomationProperties.AccessibilityView="Raw" IsHitTestVisible="False"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <Button x:Name="PART_MinimizeButton" Classes="caption" Theme="{StaticResource CaptionButton}" WindowDecorationProperties.ElementRole="MinimizeButton">
                                         <Viewbox Width="10">
