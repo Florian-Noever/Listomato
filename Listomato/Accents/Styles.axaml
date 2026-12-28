@@ -106,6 +106,17 @@
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
 
+    <!-- Material3.Avalonia fades the content of a disabled button along with its container, which leaves nothing of it to read. -->
+    <Style Selector="Button:disabled /template/ Border#PART_Container, m3c|IconButton:disabled /template/ Border#PART_Container">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Opacity" Value="1"/>
+    </Style>
+
+    <Style Selector="Button:not(.text):disabled /template/ Border#PART_StateLayer, m3c|IconButton[Variant=Filled]:disabled /template/ Border#PART_StateLayer">
+        <Setter Property="Background" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+        <Setter Property="Opacity" Value="{StaticResource Md3DisabledContainerOpacity}"/>
+    </Style>
+
     <Style Selector="Button.plain, Button.symbol">
         <Setter Property="Theme" Value="{StaticResource PlainButton}"/>
     </Style>

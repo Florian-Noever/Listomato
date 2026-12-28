@@ -84,6 +84,21 @@ public sealed class SheetTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Save_WithoutAName_IsDisabledButReadable()
+    {
+        const double disabledOpacity = 0.38;
+        OpenLists();
+        InvokeButton("Neue Liste");
+
+        var save = FindButton("Speichern");
+        var label = save.GetVisualDescendants().OfType<TextBlock>().Single();
+        var opacity = label.GetSelfAndVisualAncestors().TakeWhile(visual => visual != save).Aggregate(1.0, (product, visual) => product * visual.Opacity);
+
+        Assert.False(save.IsEffectivelyEnabled);
+        Assert.Equal(disabledOpacity, opacity, 0.01);
+    }
+
+    [AvaloniaFact]
     public void Share_NothingOpen_IsNotPossible()
     {
         var before = _main.Header.ShareCommand.CanExecute(null);
