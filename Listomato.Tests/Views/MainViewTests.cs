@@ -22,6 +22,7 @@ public sealed class MainViewTests : IDisposable
     private static readonly Vector _farRight = new(260, -4);
 
     private static readonly TimeSpan _longPress = TimeSpan.FromMilliseconds(800);
+    private static readonly TimeSpan _longerThanAnyTest = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan _slowTap = TimeSpan.FromMilliseconds(400);
 
     private readonly ServiceProvider _services = TestServices.Create();
@@ -110,6 +111,7 @@ public sealed class MainViewTests : IDisposable
     public async Task Row_SwipedSlowly_IsDeletedAndDoesNotOpenTheEditor()
     {
         AddItems("Milch");
+        GetRow().HoldTime = _longerThanAnyTest;
 
         await HeadlessInput.SwipeAsync(GetRow(), _farLeft, isSlow: true);
 
@@ -123,6 +125,7 @@ public sealed class MainViewTests : IDisposable
     public async Task Row_SwipedNotFarEnoughOrDownwards_StaysAsItIs(double x, double y)
     {
         AddItems("Milch");
+        GetRow().HoldTime = _longerThanAnyTest;
 
         await HeadlessInput.SwipeAsync(GetRow(), new Vector(x, y));
 
@@ -146,7 +149,7 @@ public sealed class MainViewTests : IDisposable
     public async Task Row_TappedSlowly_IsCheckedAndNotEdited()
     {
         AddItems("Milch");
-        GetRow().HoldTime = TimeSpan.FromMinutes(1);
+        GetRow().HoldTime = _longerThanAnyTest;
 
         await HeadlessInput.HoldAsync(GetRow(), _slowTap);
         await HeadlessInput.SettleAsync();
