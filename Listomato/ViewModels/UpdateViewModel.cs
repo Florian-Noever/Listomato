@@ -82,7 +82,7 @@ public sealed partial class UpdateViewModel : ObservableObject
         if (!ChecksAtStart)
             return;
 
-        await CheckAsync();
+        await CheckCommand.ExecuteAsync(null);
         if (IsReady)
             _notifications.Show(AppTexts.Fill(Texts.UpdateReady, _updater.ReadyVersion), Texts.Restart, Restart);
         else if (NewerRelease is { } release)

@@ -12,6 +12,9 @@ internal sealed class FakeUpdateService : IUpdateService
     /// <summary>Why the next check fails, or <see langword="null"/> when it succeeds.</summary>
     public string? Failure { get; init; }
 
+    /// <summary>What the next check waits for.</summary>
+    public Task Connection { get; init; } = Task.CompletedTask;
+
     public int Checks { get; private set; }
 
     /// <summary>Why the next download fails, or <see langword="null"/> when it succeeds.</summary>
@@ -19,10 +22,11 @@ internal sealed class FakeUpdateService : IUpdateService
 
     public List<ReleaseAsset> Downloads { get; } = [];
 
-    public Task<AppRelease?> FindNewerReleaseAsync(CancellationToken cancellationToken = default)
+    public async Task<AppRelease?> FindNewerReleaseAsync(CancellationToken cancellationToken = default)
     {
         Checks++;
-        return Failure is null ? Task.FromResult(Newer) : Task.FromException<AppRelease?>(new UpdateException(Failure, new HttpRequestException(Failure)));
+        await Connection;
+        return Failure is null ? Newer : throw new UpdateException(Failure, new HttpRequestException(Failure));
     }
 
     public async Task DownloadAsync(ReleaseAsset asset, string destinationPath, CancellationToken cancellationToken = default)

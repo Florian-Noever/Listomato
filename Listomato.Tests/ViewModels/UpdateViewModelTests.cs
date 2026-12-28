@@ -66,6 +66,21 @@ public sealed class UpdateViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task CheckAtStart_StillRunning_AllowsNoSecondCheck()
+    {
+        var connection = new TaskCompletionSource();
+        var viewModel = Create(new FakeUpdateService { Connection = connection.Task });
+
+        var check = viewModel.CheckAtStartAsync();
+        var canCheckMeanwhile = viewModel.CheckCommand.CanExecute(null);
+        connection.SetResult();
+        await check;
+
+        Assert.False(canCheckMeanwhile);
+        Assert.True(viewModel.CheckCommand.CanExecute(null));
+    }
+
+    [Fact]
     public async Task CheckAtStart_ReleasesUnreachable_OnlyShowsInTheSettings()
     {
         var viewModel = Create(new FakeUpdateService { Failure = "No such host is known." });
