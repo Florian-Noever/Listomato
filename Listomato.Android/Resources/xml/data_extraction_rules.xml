@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what is named here is copied. The history of purchases is not, as it is to stay on the device. -->
+<data-extraction-rules>
+  <cloud-backup>
+    <include domain="file" path=".config/Listomato/shopping-lists.json" />
+    <include domain="file" path=".config/Listomato/settings.json" />
+    <include domain="file" path=".config/Listomato/vocabulary.json" />
+  </cloud-backup>
+</data-extraction-rules>

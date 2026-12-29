@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <None Include="TestData\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Listomato.Android\Resources\xml\*_rules.xml" LinkBase="BackupRules" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
