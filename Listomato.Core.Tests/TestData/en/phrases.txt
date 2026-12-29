@@ -44,5 +44,5 @@ Shortbread = butter-cookies, cookies
 Egg rolls = spring-rolls
 Fish cakes = fish-fingers
 Candy floss = sweets
-Crab meat = seafood
+Crab meat = crab
 Sun cream = sunscreen
