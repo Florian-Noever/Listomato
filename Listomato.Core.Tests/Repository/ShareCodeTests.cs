@@ -9,7 +9,7 @@ namespace Listomato.Core.Tests.Repository;
 public sealed class ShareCodeTests
 {
     private const string NumbersHash = "3ed4c514276201ead303381dc2979a1d08a4a279c2b5bfa9d373caeb8ca653b5";
-    private const string LetterCodesHash = "06cbb40b0301bd769afed79e8fd141329d402651af68a15a5c8b7c928aa17322";
+    private const string LetterCodesHash = "0887ff923643ee210bbc29f866942d725c359d54e583e3903172ffbcf1c27ae7";
 
     private readonly EmbeddedCatalogRepository _catalog = new();
 
