@@ -57,14 +57,14 @@ internal sealed class WordIndex
 
         _byMisspelling = language.Misspellings.ToDictionary(entry => GetSpelling(entry.Key), entry => GetWord(entry.Value));
         _otherWords = [.. language.OtherWords.Select(GetSpelling)];
-        _shortHeads = [.. Rules.ShortHeads.Select(GetSpelling)];
+        _shortHeads = [.. Rules.ShortHeads.Select(head => GetShortSpelling(TextFolding.Clean(head)))];
         _parts = [.. _words.SelectMany(GetParts), .. _byMisspelling.Select(entry => new WordPart(TextFolding.Fold(entry.Key), entry.Value, Mistakes: 1))];
         MaxWords = _words.Select(word => word.Folded).Concat(_byMisspelling.Keys).Max(static text => text.Count(' ') + 1);
         Array.Sort(_parts, static (left, right) => string.CompareOrdinal(left.Text, right.Text));
     }
 
     /// <summary>Whether the text is a short word that names the article of a compound or a phrase all the same.</summary>
-    public bool IsShortHead(string text) => _shortHeads.Contains(GetSpelling(text));
+    public bool IsShortHead(string text) => _shortHeads.Contains(GetShortSpelling(text));
 
     /// <summary>Whether the text is a word that only looks like a mistyped or another form of a known one.</summary>
     public bool IsOtherWord(string text) => _otherWords.Contains(GetSpelling(text));
@@ -212,6 +212,9 @@ internal sealed class WordIndex
 
     /// <summary>Writes a text as the language compares it, which is with its accents only when they make other words.</summary>
     private string GetSpelling(string text) => Rules.DistinguishesAccents ? TextFolding.Clean(text) : TextFolding.Fold(text);
+
+    /// <summary>Writes a word that is so short that its accents matter in every language with Latin letters: "Symbol" does not end with "Öl".</summary>
+    private string GetShortSpelling(string text) => text.Length > 0 && Script.IsLatin(text[0]) ? text : GetSpelling(text);
 
     /// <summary>Reduces every word of the text to its stem and puts them in a fixed order.</summary>
     private string StemAll(string text)
