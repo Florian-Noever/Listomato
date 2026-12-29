@@ -10,7 +10,7 @@
   "alreadyListed": "„{0}“ steht schon auf der Liste.",
   "amountChanged": "{0}: jetzt {1}",
   "corrected": "„{0}“ zu „{1}“ korrigiert",
-  "itemActionsHint": "Zum Löschen wischen, zum Bearbeiten gedrückt halten oder rechtsklicken.",
+  "itemActionsHint": "Nach links wischen zum Löschen, nach rechts zum Bearbeiten.",
   "clearDone": "Leeren",
   "itemRemoved": "„{0}“ gelöscht",
   "itemsRemoved": "{0} Artikel gelöscht",

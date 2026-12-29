@@ -92,19 +92,30 @@ public sealed class MainViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Row_SwipedToEitherSide_IsDeletedAndCanBePutBack()
+    public async Task Row_SwipedLeft_IsDeletedAndCanBePutBack()
     {
         AddItems("Milch", "Brot");
 
         await HeadlessInput.SwipeAsync(GetRow("Milch"), _farLeft);
-        var afterLeft = GetNames();
+        var afterSwipe = GetNames();
         ClickSnackbar();
-        var afterUndo = GetNames();
-        await HeadlessInput.SwipeAsync(GetRow("Brot"), _farRight);
 
-        Assert.Equal(["Brot"], afterLeft);
-        Assert.Equal(["Brot", "Milch"], afterUndo);
+        Assert.Equal(["Brot"], afterSwipe);
+        Assert.Equal(["Brot", "Milch"], GetNames());
+    }
+
+    [AvaloniaFact]
+    public async Task Row_SwipedRight_OpensTheEditorAndStays()
+    {
+        AddItems("Milch");
+
+        await HeadlessInput.SwipeAsync(GetRow(), _farRight);
+
+        Assert.True(_main.Sheets.IsOpen);
+        Assert.Equal("Milch", _editor.Name);
         Assert.Equal(["Milch"], GetNames());
+        Assert.False(GetRow().IsChecked);
+        Assert.False(Find<Border>().Single(border => border.Name == "PART_Back").IsVisible);
     }
 
     [AvaloniaFact]
@@ -121,6 +132,7 @@ public sealed class MainViewTests : IDisposable
 
     [AvaloniaTheory]
     [InlineData(-60, 0)]
+    [InlineData(60, 0)]
     [InlineData(-200, 180)]
     public async Task Row_SwipedNotFarEnoughOrDownwards_StaysAsItIs(double x, double y)
     {

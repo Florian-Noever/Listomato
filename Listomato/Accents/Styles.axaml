@@ -7,7 +7,7 @@
         xmlns:views="using:Listomato.Views">
 
     <Styles.Resources>
-        <!-- A row of the list: the whole row is one check box, with its box at the end. Swiping it uncovers the trash behind it. -->
+        <!-- A row of the list: the whole row is one check box, with its box at the end. Swiping it uncovers what that does: the trash or the pencil behind it. -->
         <ControlTheme x:Key="{x:Type controls:ItemRow}" TargetType="controls:ItemRow">
             <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
@@ -19,8 +19,8 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Panel>
-                        <Border Name="PART_Back" Background="{DynamicResource Md3ErrorContainerBrush}" CornerRadius="{TemplateBinding CornerRadius}" Padding="20,0" IsVisible="False">
-                            <PathIcon Data="{x:Static icons:MaterialSymbols.Delete}" Foreground="{DynamicResource Md3OnErrorContainerBrush}" VerticalAlignment="Center"/>
+                        <Border Name="PART_Back" CornerRadius="{TemplateBinding CornerRadius}" Padding="20,0" IsVisible="False">
+                            <PathIcon VerticalAlignment="Center"/>
                         </Border>
                         <Border Name="PART_Front" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
                             <Panel>
@@ -47,14 +47,20 @@
             </Style>
             <Style Selector="^:swiping-left /template/ Border#PART_Back">
                 <Setter Property="IsVisible" Value="True"/>
+                <Setter Property="Background" Value="{DynamicResource Md3ErrorContainerBrush}"/>
+            </Style>
+            <Style Selector="^:swiping-left /template/ Border#PART_Back > PathIcon">
+                <Setter Property="Data" Value="{x:Static icons:MaterialSymbols.Delete}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Md3OnErrorContainerBrush}"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
             </Style>
             <Style Selector="^:swiping-right /template/ Border#PART_Back">
                 <Setter Property="IsVisible" Value="True"/>
+                <Setter Property="Background" Value="{DynamicResource Md3PrimaryContainerBrush}"/>
             </Style>
-            <Style Selector="^:swiping-left /template/ Border#PART_Back PathIcon">
-                <Setter Property="HorizontalAlignment" Value="Right"/>
-            </Style>
-            <Style Selector="^:swiping-right /template/ Border#PART_Back PathIcon">
+            <Style Selector="^:swiping-right /template/ Border#PART_Back > PathIcon">
+                <Setter Property="Data" Value="{x:Static icons:MaterialSymbols.Edit}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Md3OnPrimaryContainerBrush}"/>
                 <Setter Property="HorizontalAlignment" Value="Left"/>
             </Style>
             <Style Selector="^:pointerover /template/ Border#PART_StateLayer">

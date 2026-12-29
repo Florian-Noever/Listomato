@@ -13,8 +13,8 @@ using Avalonia.VisualTree;
 namespace Listomato.Controls;
 
 /// <summary>
-/// A row of the list, which is one check box. Swiping it to either side deletes it, and holding it or a right click edits it.
-/// On a keyboard, Delete and F2 do the same.
+/// A row of the list, which is one check box. Swiping it to the left deletes it. Swiping it to the right, holding it or a right click
+/// edits it. On a keyboard, Delete and F2 do the same.
 /// </summary>
 [TemplatePart(FrontPart, typeof(Control))]
 [PseudoClasses(SwipingLeft, SwipingRight)]
@@ -27,7 +27,7 @@ public sealed class ItemRow : CheckBox
     private const string FrontPart = "PART_Front";
     private const string SwipingLeft = ":swiping-left";
     private const string SwipingRight = ":swiping-right";
-    private const double DeleteShare = 0.4;
+    private const double SwipeShare = 0.4;
     private const double FlingSpeed = 900;
 
     private static readonly TimeSpan _slideTime = TimeSpan.FromMilliseconds(150);
@@ -130,15 +130,16 @@ public sealed class ItemRow : CheckBox
     private void OnSwipeEnded(double distance, double speed)
     {
         var isFlung = Math.Abs(speed) > FlingSpeed && Math.Sign(speed) == Math.Sign(distance);
-        if (!isFlung && Math.Abs(distance) < Bounds.Width * DeleteShare)
+        var isFarEnough = isFlung || Math.Abs(distance) >= Bounds.Width * SwipeShare;
+        if (isFarEnough && distance < 0)
         {
-            PutFrontBack();
+            SlideFrontOut();
             return;
         }
 
-        _front?.ClearValue(TransitionsProperty);
-        SetFrontOffset(Math.CopySign(Bounds.Width, distance));
-        DispatcherTimer.RunOnce(Delete, _slideTime);
+        PutFrontBack();
+        if (isFarEnough)
+            Edit();
     }
 
     private void OnSwiped(double distance)
@@ -148,6 +149,13 @@ public sealed class ItemRow : CheckBox
         PseudoClasses.Set(SwipingRight, distance > 0);
         _front?.SetCurrentValue(TransitionsProperty, null);
         SetFrontOffset(distance);
+    }
+
+    private void SlideFrontOut()
+    {
+        _front?.ClearValue(TransitionsProperty);
+        SetFrontOffset(-Bounds.Width);
+        DispatcherTimer.RunOnce(Delete, _slideTime);
     }
 
     private void PutFrontBack()

@@ -10,7 +10,7 @@
   "alreadyListed": "“{0}” is on the list already.",
   "amountChanged": "{0}: now {1}",
   "corrected": "“{0}” corrected to “{1}”",
-  "itemActionsHint": "Swipe to delete, hold or right-click to edit.",
+  "itemActionsHint": "Swipe left to delete, right to edit.",
   "clearDone": "Clear",
   "itemRemoved": "“{0}” deleted",
   "itemsRemoved": "{0} items deleted",
