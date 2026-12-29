@@ -55,8 +55,11 @@ internal sealed class ArticleMatcher : IArticleMatcher
             return match;
 
         var other = MatchText(respelled);
-        return other is not null && (match is null || other.Kind < match.Kind) ? other : match;
+        return other is not null && (match is null || other.Kind < GetRank(match)) ? other : match;
     }
+
+    /// <summary>A mistyped phrase says as much as one with a known word in it.</summary>
+    private static MatchKind GetRank(ArticleMatch match) => match.Kind == MatchKind.Typo && match.Word.Text.Contains(' ') ? MatchKind.Part : match.Kind;
 
     private ArticleMatch? MatchText(string text)
     {
@@ -88,7 +91,7 @@ internal sealed class ArticleMatcher : IArticleMatcher
     /// <summary>Finds several neighbouring words the catalogue knows together, the longest part first.</summary>
     private ArticleMatch? MatchPartOf(string[] words)
     {
-        for (var length = words.Length - 1; length > 1; length--)
+        for (var length = Math.Min(words.Length - 1, _index.MaxWords); length > 1; length--)
             foreach (var start in PutHeadFirst(Enumerable.Range(0, words.Length - length + 1)))
                 if (MatchKnown(string.Join(' ', words, start, length)) is { } part)
                     return part with { Kind = MatchKind.Part };
@@ -99,6 +102,10 @@ internal sealed class ArticleMatcher : IArticleMatcher
     /// <summary>Finds the word that names the article. A mistake in a single word counts less than one in the whole phrase.</summary>
     private ArticleMatch? MatchHeadOf(string text, string[] words)
     {
+        var closest = _index.FindClosest(text);
+        if (closest is not null && IsMistypedPhrase(words, closest))
+            return CreateTypo(closest);
+
         var possible = words
             .Where((word, position) => position == words.Length - 1 || !IsFirstPartOfCompound(word, words[position + 1]))
             .Where(word => Script.Measure(word) >= MinWordLength || _index.IsShortHead(word));
@@ -109,9 +116,18 @@ internal sealed class ArticleMatcher : IArticleMatcher
             .ToArray();
         return matches.FirstOrDefault(match => match.Kind <= MatchKind.Compound)
             ?? matches.FirstOrDefault(match => match.Kind == MatchKind.UncertainCompound)
-            ?? CreateTypo(_index.FindClosest(text))
+            ?? CreateTypo(closest)
             ?? matches.FirstOrDefault();
     }
+
+    /// <summary>Whether a phrase has its only mistake in a word that means nothing by itself, such as "olive oyl", which has nothing to do with olives then.</summary>
+    private bool IsMistypedPhrase(string[] words, CloseWord close)
+    {
+        var meant = TextFolding.Fold(close.Word.Text).Split(' ');
+        return close.Mistakes == 1 && words.Length == meant.Length && words.Zip(meant).All(pair => TextFolding.Simplify(pair.First) == pair.Second || !IsWord(pair.First));
+    }
+
+    private bool IsWord(string text) => MatchKnown(text) is not null || _index.IsModifier(text) || _index.IsOtherWord(text);
 
     private IEnumerable<T> PutHeadFirst<T>(IEnumerable<T> parts) => _index.Rules.HeadPosition == HeadPosition.First ? parts : parts.Reverse();
 

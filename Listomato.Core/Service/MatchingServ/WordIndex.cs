@@ -22,6 +22,9 @@ internal sealed class WordIndex
 
     public LanguageRules Rules { get; }
 
+    /// <summary>How many words the longest phrase has that the index knows.</summary>
+    public int MaxWords { get; }
+
     private readonly AffixStemmer _stemmer;
     private readonly Alphabet _alphabet;
     private readonly IndexedWord[] _words;
@@ -55,11 +58,15 @@ internal sealed class WordIndex
         _otherWords = [.. language.OtherWords.Select(GetSpelling)];
         _shortHeads = [.. Rules.ShortHeads.Select(GetSpelling)];
         _parts = [.. _words.SelectMany(GetParts), .. _byMisspelling.Select(entry => new WordPart(TextFolding.Fold(entry.Key), entry.Value, Mistakes: 1))];
+        MaxWords = _words.Select(word => word.Folded).Concat(_byMisspelling.Keys).Max(static text => text.Count(' ') + 1);
         Array.Sort(_parts, static (left, right) => string.CompareOrdinal(left.Text, right.Text));
     }
 
     /// <summary>Whether the text is a short word that names the article of a compound or a phrase all the same.</summary>
     public bool IsShortHead(string text) => _shortHeads.Contains(GetSpelling(text));
+
+    /// <summary>Whether the text is a word that only looks like a mistyped or another form of a known one.</summary>
+    public bool IsOtherWord(string text) => _otherWords.Contains(GetSpelling(text));
 
     public CatalogWord? FindSpelling(string text) => _bySpelling.Find(text);
 
@@ -193,8 +200,6 @@ internal sealed class WordIndex
     private static bool StartAlike(string text, string word) => text[0] == word[0] || (word.Length > 1 && text.AsSpan(0, 2).SequenceEqual([word[1], word[0]]));
 
     private static bool HaveSameLetters(string text, string word) => text.Order().SequenceEqual(word.Order());
-
-    private bool IsOtherWord(string text) => _otherWords.Contains(GetSpelling(text));
 
     /// <summary>Writes a text as the language compares it, which is with its accents only when they make other words.</summary>
     private string GetSpelling(string text) => Rules.DistinguishesAccents ? TextFolding.Clean(text) : TextFolding.Fold(text);
