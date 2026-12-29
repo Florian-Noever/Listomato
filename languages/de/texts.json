@@ -94,6 +94,7 @@
   "updateCheckFailed": "GitHub ist gerade nicht erreichbar.",
   "updateDownloadFailed": "Version {0} konnte nicht geladen werden.",
   "version": "Version {0}",
+  "privacyPolicy": "Datenschutz",
   "licences": "Lizenzen",
   "openFoodFactsNotice": "Enthält Wörter von Open Food Facts, verfügbar unter der Open Database License.",
   "departments": {

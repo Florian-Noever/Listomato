@@ -94,6 +94,7 @@
   "updateCheckFailed": "GitHubiin ei juuri nyt saada yhteyttä.",
   "updateDownloadFailed": "Version {0} lataaminen ei onnistunut.",
   "version": "Versio {0}",
+  "privacyPolicy": "Tietosuoja",
   "licences": "Lisenssit",
   "openFoodFactsNotice": "Sisältää sanoja Open Food Facts -tietokannasta, joka on saatavilla Open Database License -lisenssillä.",
   "departments": {

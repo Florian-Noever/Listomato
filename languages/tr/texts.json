@@ -94,6 +94,7 @@
   "updateCheckFailed": "GitHub’a şu anda ulaşılamıyor.",
   "updateDownloadFailed": "Sürüm {0} indirilemedi.",
   "version": "Sürüm {0}",
+  "privacyPolicy": "Gizlilik politikası",
   "licences": "Lisanslar",
   "openFoodFactsNotice": "Open Food Facts’ten alınan, Open Database License kapsamında sunulan kelimeler içerir.",
   "departments": {

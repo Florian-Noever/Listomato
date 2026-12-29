@@ -94,6 +94,7 @@
   "updateCheckFailed": "Hiện không thể kết nối với GitHub.",
   "updateDownloadFailed": "Không thể tải phiên bản {0}.",
   "version": "Phiên bản {0}",
+  "privacyPolicy": "Quyền riêng tư",
   "licences": "Giấy phép",
   "openFoodFactsNotice": "Chứa từ ngữ của Open Food Facts, được cung cấp theo Open Database License.",
   "departments": {

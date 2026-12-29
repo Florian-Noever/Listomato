@@ -94,6 +94,7 @@
   "updateCheckFailed": "A GitHub most nem érhető el.",
   "updateDownloadFailed": "Az új verziót ({0}) nem sikerült letölteni.",
   "version": "Verzió: {0}",
+  "privacyPolicy": "Adatvédelem",
   "licences": "Licencek",
   "openFoodFactsNotice": "Az Open Food Facts szavait is tartalmazza, amelyek az Open Database License feltételei szerint érhetők el.",
   "departments": {

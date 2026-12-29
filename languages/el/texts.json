@@ -94,6 +94,7 @@
   "updateCheckFailed": "Το GitHub δεν είναι διαθέσιμο αυτή τη στιγμή.",
   "updateDownloadFailed": "Δεν ήταν δυνατή η λήψη της έκδοσης {0}.",
   "version": "Έκδοση {0}",
+  "privacyPolicy": "Απόρρητο",
   "licences": "Άδειες χρήσης",
   "openFoodFactsNotice": "Περιέχει λέξεις από το Open Food Facts, που διατίθεται με την άδεια Open Database License.",
   "departments": {

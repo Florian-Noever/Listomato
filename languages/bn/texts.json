@@ -94,6 +94,7 @@
   "updateCheckFailed": "এখন GitHub-এর সাথে কানেক্ট করা যাচ্ছে না।",
   "updateDownloadFailed": "ভার্সন {0} ডাউনলোড করা যায়নি।",
   "version": "ভার্সন {0}",
+  "privacyPolicy": "গোপনীয়তা নীতি",
   "licences": "লাইসেন্স",
   "openFoodFactsNotice": "এতে Open Food Facts-এর শব্দ আছে, যা Open Database License-এর অধীনে পাওয়া যায়।",
   "departments": {

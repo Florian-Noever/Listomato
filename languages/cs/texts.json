@@ -94,6 +94,7 @@
   "updateCheckFailed": "GitHub teď není dostupný.",
   "updateDownloadFailed": "Verzi {0} se nepodařilo stáhnout.",
   "version": "Verze {0}",
+  "privacyPolicy": "Ochrana soukromí",
   "licences": "Licence",
   "openFoodFactsNotice": "Obsahuje slova z Open Food Facts dostupná pod licencí Open Database License.",
   "departments": {

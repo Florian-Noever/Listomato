@@ -94,6 +94,7 @@
   "updateCheckFailed": "GitHub kan ikke nås lige nu.",
   "updateDownloadFailed": "Version {0} kunne ikke hentes.",
   "version": "Version {0}",
+  "privacyPolicy": "Privatlivspolitik",
   "licences": "Licenser",
   "openFoodFactsNotice": "Indeholder ord fra Open Food Facts, som er tilgængelige under Open Database License.",
   "departments": {

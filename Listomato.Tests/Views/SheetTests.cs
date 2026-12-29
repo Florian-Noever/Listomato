@@ -179,6 +179,17 @@ public sealed class SheetTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Settings_LinkToThePrivacyPolicy()
+    {
+        _main.Header.OpenSettingsCommand.Execute(null);
+        HeadlessInput.Render();
+
+        InvokeButton("Datenschutz");
+
+        Assert.Equal([WebPages.PrivacyPolicy], _browser.Pages);
+    }
+
+    [AvaloniaFact]
     public void Settings_Licences_LinkToOpenFoodFactsAndItsLicence()
     {
         _main.Header.OpenSettingsCommand.Execute(null);

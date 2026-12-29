@@ -54,12 +54,7 @@ German and English were tried out for longer than the others. If a word is missi
 
 ## Privacy Policy
 
-Listomato does not collect or transmit any personal data.
-
-- **Your lists:** They stay on your device, in the web version in the storage of your browser. If the backup of your phone is turned on, Android adds them to it. A shared link holds its list behind the `#`, a part that browsers do not send to the server.
-- **Year in review:** The app remembers on your device what you checked off and when, so that the review does not start empty when you turn it on later. This history is never sent anywhere, and the backup of Android leaves it out. To clear it, turn on the review in the settings and open "Your shopping year". Only the picture you share leaves the device, to where you send it.
-- **Update check:** The desktop apps ask the public GitHub Releases API (`https://api.github.com/repos/Florian-Noever/Listomato/releases/latest`) once at startup whether there is a newer version. The request sends only a `User-Agent` header with the name and version of the app - no personal data, telemetry, or analytics. You can turn it off in the settings. The Android app and the web version perform no update check.
-- **No accounts or tracking:** The app has no user accounts, ads, or third-party analytics.
+Listomato does not collect or transmit any personal data. Your lists stay on your device, and there are no accounts, ads or analytics. The [privacy policy](PRIVACY.md) has the details.
 
 ## Building
 

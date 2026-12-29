@@ -94,6 +94,7 @@
   "updateCheckFailed": "GitHub nu poate fi accesat acum.",
   "updateDownloadFailed": "Versiunea {0} nu a putut fi descărcată.",
   "version": "Versiunea {0}",
+  "privacyPolicy": "Confidențialitate",
   "licences": "Licențe",
   "openFoodFactsNotice": "Conține cuvinte din Open Food Facts, disponibile sub licența Open Database License.",
   "departments": {

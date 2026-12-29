@@ -94,6 +94,7 @@
   "updateCheckFailed": "지금은 GitHub에 연결할 수 없어요.",
   "updateDownloadFailed": "{0} 버전을 다운로드하지 못했어요.",
   "version": "버전 {0}",
+  "privacyPolicy": "개인정보처리방침",
   "licences": "라이선스",
   "openFoodFactsNotice": "Open Database License로 제공되는 Open Food Facts의 단어가 들어 있어요.",
   "departments": {

@@ -94,6 +94,7 @@
   "updateCheckFailed": "يتعذر الوصول إلى GitHub حاليًا.",
   "updateDownloadFailed": "تعذر تنزيل الإصدار {0}.",
   "version": "الإصدار {0}",
+  "privacyPolicy": "سياسة الخصوصية",
   "licences": "التراخيص",
   "openFoodFactsNotice": "يحتوي على كلمات من Open Food Facts، وهي متاحة بموجب Open Database License.",
   "departments": {
