@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 using Listomato.Core.Data.Settings;
@@ -69,6 +70,19 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Header_InAMirroredLayout_StartsBeforeTheCaptionButtons()
+    {
+        DrawTitleBar();
+
+        ((Control)_window.Content!).FlowDirection = FlowDirection.RightToLeft;
+        _window.Width = _window.MinWidth;
+        HeadlessInput.Render();
+
+        Assert.True(GetBounds(TitleButton).Right <= _window.MinWidth - CaptionButtonsWidth, $"The name of the list ends at {GetBounds(TitleButton).Right}.");
+        Assert.True(GetBounds(SettingsButton).Right < GetBounds(TitleButton).Left, "The settings are not at the other end.");
+    }
+
+    [AvaloniaFact]
     public void Header_InAWideWindow_StandsAboveTheList()
     {
         var before = Widen();
@@ -114,5 +128,7 @@ public sealed class MainWindowTests : IDisposable
         return (GetBounds(TitleButton).Left, GetBounds(SettingsButton).Right);
     }
 
-    private Rect GetBounds(Control control) => new(control.TranslatePoint(default, _window) ?? default, control.Bounds.Size);
+    /// <summary>Where the control is in the window. The first corner of a mirrored one is on the right.</summary>
+    private Rect GetBounds(Control control)
+        => new Rect(control.TranslatePoint(default, _window) ?? default, control.TranslatePoint(new Point(control.Bounds.Width, control.Bounds.Height), _window) ?? default).Normalize();
 }

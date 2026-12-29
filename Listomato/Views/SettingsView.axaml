@@ -19,7 +19,7 @@
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.Language}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:LanguageChoice">
-                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource LanguageNameFontFamily}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>

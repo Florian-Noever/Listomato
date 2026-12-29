@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 
 namespace Listomato.Controls;
 
@@ -46,9 +47,11 @@ public sealed class TitleBarDecorator : Decorator
 
     private Rect GetSlot(Control child, Size size)
     {
+        // The window keeps its buttons where they are when its content is mirrored.
+        var (reservedStart, reservedEnd) = FlowDirection == FlowDirection.RightToLeft ? (ReservedRight, ReservedLeft) : (ReservedLeft, ReservedRight);
         var width = Math.Min(size.Width, child.MaxWidth + child.Margin.Left + child.Margin.Right);
-        var left = Math.Max((size.Width - width) / 2, ReservedLeft);
-        var right = Math.Min((size.Width + width) / 2, size.Width - ReservedRight);
-        return new Rect(left, 0, Math.Max(0, right - left), size.Height);
+        var start = Math.Max((size.Width - width) / 2, reservedStart);
+        var end = Math.Min((size.Width + width) / 2, size.Width - reservedEnd);
+        return new Rect(start, 0, Math.Max(0, end - start), size.Height);
     }
 }

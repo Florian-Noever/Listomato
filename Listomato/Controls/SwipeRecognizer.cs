@@ -12,7 +12,7 @@ internal sealed class SwipeRecognizer : GestureRecognizer
     private const double SpeedSmoothing = 0.5;
     private const ulong RestMilliseconds = 100;
 
-    /// <summary>Raised with the distance from the start of the swipe, which is negative to the left.</summary>
+    /// <summary>Raised with the distance from the start of the swipe, which is negative to the left, or to the right where the layout is mirrored.</summary>
     public event Action<double>? Moved;
 
     /// <summary>Raised when the pointer is lifted, with the distance and the speed in pixels per second.</summary>
@@ -34,7 +34,7 @@ internal sealed class SwipeRecognizer : GestureRecognizer
             return;
 
         _pointer = e.Pointer;
-        _start = e.GetPosition(null);
+        _start = GetPosition(e);
         _lastMove = e.Timestamp;
         _distance = _speed = 0;
     }
@@ -44,11 +44,11 @@ internal sealed class SwipeRecognizer : GestureRecognizer
         if (e.Pointer != _pointer)
             return;
 
-        var movement = e.GetPosition(null) - _start;
+        var movement = GetPosition(e) - _start;
         if (!_isSwiping && !TryStart(movement))
             return;
 
-        Follow(e.GetPosition(null).X - _start.X, e.Timestamp);
+        Follow(GetPosition(e).X - _start.X, e.Timestamp);
         e.Handled = true;
     }
 
@@ -76,6 +76,8 @@ internal sealed class SwipeRecognizer : GestureRecognizer
         if (hasSwiped)
             Canceled?.Invoke();
     }
+
+    private Point GetPosition(PointerEventArgs e) => e.GetPosition(Target as Visual);
 
     private bool TryStart(Vector movement)
     {

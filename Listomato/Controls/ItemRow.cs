@@ -14,7 +14,7 @@ namespace Listomato.Controls;
 
 /// <summary>
 /// A row of the list, which is one check box. Swiping it to the left deletes it. Swiping it to the right, holding it or a right click
-/// edits it. On a keyboard, Delete and F2 do the same.
+/// edits it. In languages that are read from right to left it is the other way round. On a keyboard, Delete and F2 do the same.
 /// </summary>
 [TemplatePart(FrontPart, typeof(Control))]
 [PseudoClasses(SwipingLeft, SwipingRight)]

@@ -103,8 +103,8 @@
         <Setter Property="MinHeight" Value="400"/>
     </Style>
 
-    <!-- Segoe UI needs a little more height for its descenders than these lines of Material 3 have. -->
-    <Style Selector="TextBlock.headline-small, TextBlock.title-large">
+    <!-- Some fonts need a little more height than the lines of Material 3 have, such as Segoe UI for titles and those for Arabic and Thai. -->
+    <Style Selector="TextBlock">
         <Setter Property="ClipToBounds" Value="False"/>
     </Style>
 

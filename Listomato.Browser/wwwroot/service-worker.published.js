@@ -5,7 +5,8 @@ self.importScripts('./service-worker-assets.js');
 const cachePrefix = 'listomato-';
 const cacheName = cachePrefix + self.assetsManifest.version;
 const startPage = 'index.html';
-const isNotNeeded = asset => /\.(map|pdb)$/.test(asset.url) || asset.url.startsWith('service-worker');
+// lm-platform.js keeps those fonts that are in use.
+const isNotNeeded = asset => /\.(map|pdb)$/.test(asset.url) || asset.url.startsWith('service-worker') || asset.url.startsWith('fonts/');
 
 self.addEventListener('install', event => event.waitUntil(save()));
 self.addEventListener('activate', event => event.waitUntil(deleteOldVersions()));

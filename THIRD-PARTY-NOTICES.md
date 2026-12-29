@@ -1,6 +1,6 @@
 # Third-party notices
 
-Listomato includes or links the following third-party software and data. Each part is used under the licence its section names. Licence texts that a section does not print in full follow at the end.
+Listomato itself is available under the MIT License, see `LICENSE.txt`. It includes or links the following third-party software and data. Each part is used under the licence its section names. Licence texts that a section does not print in full follow at the end.
 
 ## Noto Emoji
 
@@ -15,48 +15,29 @@ The app contains words from the category and ingredient lists of Open Food Facts
 - Contains data from Open Food Facts, available under the Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/. Its individual contents are available under the Database Contents License (DbCL) 1.0: https://opendatacommons.org/licenses/dbcl/1-0/.
 - The files in `third-party/open-food-facts` are a database derived from it. They are available under the Open Database License as well, at https://github.com/Florian-Noever/Listomato. The other word lists of Listomato are not part of it.
 
-## Snowball
-
-The word stemmers in `third-party/Snowball`. https://snowballstem.org
-
-```text
-Copyright (c) 2001, Dr Martin Porter
-Copyright (c) 2004,2005, Richard Boulton
-Copyright (c) 2013, Yoshiki Shibukawa
-Copyright (c) 2006-2025, Olly Betts
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-are met:
-
-  1. Redistributions of source code must retain the above copyright notice,
-     this list of conditions and the following disclaimer.
-  2. Redistributions in binary form must reproduce the above copyright notice,
-     this list of conditions and the following disclaimer in the documentation
-     and/or other materials provided with the distribution.
-  3. Neither the name of the Snowball project nor the names of its contributors
-     may be used to endorse or promote products derived from this software
-     without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
-ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
-ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
-
 ## Inter
 
-The Inter typeface, embedded in `Avalonia.Fonts.Inter`, is the font of the app where the system has none of the fonts of the Material theme, as in the web version. https://github.com/rsms/inter
+The Inter typeface is the font of the app where the system has none of the fonts of the Material theme. It is embedded in `Avalonia.Fonts.Inter`, and the web version has the parts of it that are in use in `Listomato.Browser/Assets/Inter`, made by `tools/fonts`. https://github.com/rsms/inter
 
 ```text
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+```
+
+The full text of the SIL Open Font License 1.1 is printed at the end.
+
+## Noto Sans
+
+The fonts in `Listomato.Browser/wwwroot/fonts` and `Listomato.Browser/Assets/LanguageNames` show scripts in the web version that Inter does not have. They are parts of Noto Sans Arabic, Bengali, Devanagari, Hebrew, Thai, JP, KR, SC and TC, made by `tools/fonts`. https://github.com/notofonts
+
+```text
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+Copyright 2025 The Noto Project Authors (https://github.com/notofonts/bengali)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)
+Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
+Copyright 2014-2021 Adobe (http://www.adobe.com/). Noto is a trademark of Google Inc.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 ```

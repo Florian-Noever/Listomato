@@ -3,6 +3,7 @@ using System.Runtime.InteropServices.JavaScript;
 using Avalonia;
 using Avalonia.Browser;
 using Avalonia.Logging;
+using Avalonia.Media.Fonts;
 
 using Listomato;
 using Listomato.Browser.Interop;
@@ -10,6 +11,7 @@ using Listomato.Browser.Service;
 using Listomato.Core.Repository.AppDataRepo;
 using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.ShareServ;
+using Listomato.Service.FontServ;
 using Listomato.Service.KeyboardServ;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.SendServ;
@@ -18,7 +20,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 internal sealed partial class Program
 {
-    /// <param name="args">The preferred language of the browser and the address of the page, which main.js hands over.</param>
+    /// <param name="args">The preferred languages of the user and the address of the page, which main.js hands over.</param>
     private static async Task Main(string[] args)
     {
         await Task.WhenAll(
@@ -26,6 +28,7 @@ internal sealed partial class Program
             JSHost.ImportAsync(PlatformInterop.ModuleName, PlatformInterop.ModuleUrl));
         var language = new BrowserLanguageProvider(args[0]);
         var address = new ShareAddress(args[1]);
+        var fonts = new Lazy<WebFontCollection>(static () => new WebFontCollection());
         App.ConfigurePlatformServices = services =>
         {
             services.AddSingleton<IAppDataStore, BrowserAppDataStore>();
@@ -33,11 +36,17 @@ internal sealed partial class Program
             services.AddSingleton<IKeyboardService, BrowserKeyboardService>();
             services.AddSingleton<ISendService, BrowserSendService>();
             services.AddSingleton<IScreenService, BrowserScreenService>();
+            services.AddSingleton<IFontService, BrowserFontService>();
+            services.AddSingleton(_ => fonts.Value);
             services.AddSingleton(address);
         };
 
         await BuildAvaloniaApp()
-            .WithInterFont()
+            .ConfigureFonts(manager =>
+            {
+                manager.AddFontCollection(fonts.Value);
+                manager.AddFontCollection(new EmbeddedFontCollection(new Uri("fonts:LanguageNames"), new Uri("avares://Listomato.Browser/Assets/LanguageNames")));
+            })
 #if DEBUG
             .WithDeveloperTools()
             .LogToTextWriter(Console.Out, LogEventLevel.Warning)

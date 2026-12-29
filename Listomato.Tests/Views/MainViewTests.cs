@@ -3,6 +3,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 using Listomato.Controls;
@@ -116,6 +117,22 @@ public sealed class MainViewTests : IDisposable
         Assert.Equal(["Milch"], GetNames());
         Assert.False(GetRow().IsChecked);
         Assert.False(Find<Border>().Single(border => border.Name == "PART_Back").IsVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task Row_InAMirroredLayout_IsSwipedTheOtherWayRound()
+    {
+        AddItems("Milch", "Brot");
+        _window.FlowDirection = FlowDirection.RightToLeft;
+        HeadlessInput.Render();
+
+        await HeadlessInput.SwipeAsync(GetRow("Milch"), _farRight);
+        var afterSwipe = GetNames();
+        await HeadlessInput.SwipeAsync(GetRow("Brot"), _farLeft);
+
+        Assert.Equal(["Brot"], afterSwipe);
+        Assert.Equal("Brot", _editor.Name);
+        Assert.Equal(["Brot"], GetNames());
     }
 
     [AvaloniaFact]

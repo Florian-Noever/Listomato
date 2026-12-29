@@ -38,3 +38,19 @@ async function updateLock() {
         lock = await navigator.wakeLock.request('screen').catch(() => null);
     }
 }
+
+// Has to change together with the files in the folder "fonts", as browsers keep them for good.
+const fontCacheName = 'lm-fonts-1';
+
+export async function loadFont(file) {
+    const url = `./fonts/${file}`;
+    const cache = await self.caches?.open(fontCacheName);
+    const kept = await cache?.match(url);
+    const response = kept ?? await fetch(url);
+    if (!response.ok)
+        throw new Error(`The font '${file}' is not available: ${response.status}`);
+
+    if (!kept)
+        await cache?.put(url, response.clone());
+    return { content: new Uint8Array(await response.arrayBuffer()) };
+}

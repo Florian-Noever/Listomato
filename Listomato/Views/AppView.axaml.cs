@@ -1,8 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Media;
 
+using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Service.DensityServ;
+using Listomato.Service.FontServ;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.ThemeServ;
 using Listomato.ViewModels;
@@ -16,6 +20,7 @@ public sealed partial class AppView : UserControl
 {
     private IServiceProvider? _services;
     private ISettingsService? _settings;
+    private IFontService? _fonts;
     private string? _language;
     private bool _hasLookedForUpdate;
 
@@ -39,6 +44,8 @@ public sealed partial class AppView : UserControl
         App.TextReceived -= OpenReceivedText;
         _settings?.Changed -= ApplySettings;
         _settings = null;
+        _fonts?.Changed -= RefreshTexts;
+        _fonts = null;
         _services = null;
         Content = null;
     }
@@ -46,14 +53,20 @@ public sealed partial class AppView : UserControl
     private async void Show()
     {
         await App.LoadStoredStateAsync();
+        var language = App.Services.GetRequiredService<ILanguageService>().Language;
+        await App.Services.GetRequiredService<IFontService>().PrepareAsync(language.Code);
         if (VisualRoot is null)
             return;
 
         _settings?.Changed -= ApplySettings;
+        _fonts?.Changed -= RefreshTexts;
         _services = App.Services;
+        _fonts = _services.GetRequiredService<IFontService>();
+        _fonts.Changed += RefreshTexts;
         _settings = _services.GetRequiredService<ISettingsService>();
         _settings.Changed += ApplySettings;
         _language = _settings.Current.Language;
+        FlowDirection = language.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         ApplySettings();
 
         Content = _services.GetRequiredService<MainView>();
@@ -85,6 +98,9 @@ public sealed partial class AppView : UserControl
         _hasLookedForUpdate = true;
         return updates.CheckAtStartAsync();
     }
+
+    /// <summary>Has all texts laid out anew, which they do when a property they inherit changes, even to something that looks the same.</summary>
+    private void RefreshTexts() => TextElement.SetFontVariations(this, TextElement.GetFontVariations(this) is null ? FontVariationSettings.Empty : null);
 
     private void OpenReceivedText()
     {
