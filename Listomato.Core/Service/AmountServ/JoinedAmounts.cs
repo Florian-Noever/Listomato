@@ -10,6 +10,7 @@ internal sealed class JoinedAmounts
     private readonly string[] _units;
     private readonly string[] _measures;
     private readonly string[] _additions;
+    private readonly string[] _inexact;
     private readonly HashSet<string> _names;
 
     /// <param name="rules">How the language writes amounts.</param>
@@ -23,6 +24,7 @@ internal sealed class JoinedAmounts
         _units = SortByLength(rules.Units.SelectMany(unit => unit.Names).Concat(rules.Counters));
         _measures = SortByLength(rules.Units.Where(unit => Measures.Contains(unit.Id)).SelectMany(unit => unit.Names));
         _additions = SortByLength(rules.Additions.Keys);
+        _inexact = SortByLength(rules.Inexact);
         _names = new HashSet<string>(names, StringComparer.OrdinalIgnoreCase);
     }
 
@@ -39,7 +41,7 @@ internal sealed class JoinedAmounts
             return CutMeasure(token);
 
         return (before is null && FindStart(_numbers, token.Text) is { } first ? CutStart(token, first.Length) : null)
-            ?? (after is null ? CutEnd(token) : null)
+            ?? (after is null ? CutEnd(token) ?? CutInexact(token) : null)
             ?? [token];
     }
 
@@ -71,6 +73,10 @@ internal sealed class JoinedAmounts
         var cut = start - (number?.Length ?? 0);
         return (number is null && addition is null) || EndsWithName(token.Text, token.Text.Length - cut) ? null : CutAt(token, cut, start, end);
     }
+
+    /// <summary>Cuts off the "少々" of "塩少々", which is a little.</summary>
+    private IEnumerable<AmountToken>? CutInexact(AmountToken token)
+        => FindEnd(_inexact, token.Text) is { } phrase && !EndsWithName(token.Text, phrase.Length) ? CutAt(token, token.Text.Length - phrase.Length) : null;
 
     private bool StartsWithName(string text, int minLength) => Enumerable.Range(minLength, text.Length - minLength + 1).Any(length => _names.Contains(text[..length]));
 
