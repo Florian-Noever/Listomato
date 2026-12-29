@@ -8,30 +8,42 @@ internal sealed class JoinedAmounts
 {
     private readonly string[] _numbers;
     private readonly string[] _units;
+    private readonly string[] _measures;
     private readonly string[] _additions;
+    private readonly HashSet<string> _names;
 
-    public JoinedAmounts(AmountRules rules)
+    /// <param name="rules">How the language writes amounts.</param>
+    /// <param name="names">Names that are never cut, as "千张" is no "千" with the unit "张".</param>
+    public JoinedAmounts(AmountRules rules, IEnumerable<string> names)
     {
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(names);
 
         _numbers = SortByLength(rules.Numbers.Keys);
         _units = SortByLength(rules.Units.SelectMany(unit => unit.Names).Concat(rules.Counters));
+        _measures = SortByLength(rules.Units.Where(unit => Measures.Contains(unit.Id)).SelectMany(unit => unit.Names));
         _additions = SortByLength(rules.Additions.Keys);
+        _names = new HashSet<string>(names, StringComparer.OrdinalIgnoreCase);
     }
 
-    public List<AmountToken> Cut(List<AmountToken> tokens) => [.. tokens.SelectMany((token, index) => Cut(token, index > 0 ? tokens[index - 1] : null, index == tokens.Count - 1))];
+    public List<AmountToken> Cut(List<AmountToken> tokens)
+        => [.. tokens.SelectMany((token, index) => Cut(token, index > 0 ? tokens[index - 1] : null, index < tokens.Count - 1 ? tokens[index + 1] : null))];
 
-    private IEnumerable<AmountToken> Cut(AmountToken token, AmountToken? before, bool isLast)
+    private IEnumerable<AmountToken> Cut(AmountToken token, AmountToken? before, AmountToken? after)
     {
-        if (char.IsDigit(token.Text[0]))
+        if (IsNumber(token))
             return [token];
-        if (before is { } number && char.IsDigit(number.Text[0]))
+        if (IsNumber(before))
             return CutStart(token, start: 0) ?? [token];
+        if (IsNumber(after))
+            return CutMeasure(token);
 
         return (before is null && FindStart(_numbers, token.Text) is { } first ? CutStart(token, first.Length) : null)
-            ?? (isLast ? CutEnd(token) : null)
+            ?? (after is null ? CutEnd(token) : null)
             ?? [token];
     }
+
+    private static bool IsNumber(AmountToken? token) => token is { } some && (char.IsDigit(some.Text[0]) || Fractions.IsSign(some.Text[0]));
 
     /// <summary>Cuts off the unit that starts behind a number, and what is added to it, as in "斤半牛肉".</summary>
     private IEnumerable<AmountToken>? CutStart(AmountToken token, int start)
@@ -40,8 +52,11 @@ internal sealed class JoinedAmounts
             return null;
 
         var end = start + unit.Length;
-        return CutAt(token, start, end, end + (FindStart(_additions, token.Text[end..])?.Length ?? 0));
+        return StartsWithName(token.Text, end) ? null : CutAt(token, start, end, end + (FindStart(_additions, token.Text[end..])?.Length ?? 0));
     }
+
+    /// <summary>Cuts off a unit in front of a number, as in "醤油大さじ2".</summary>
+    private IEnumerable<AmountToken> CutMeasure(AmountToken token) => FindEnd(_measures, token.Text) is { } measure ? CutAt(token, token.Text.Length - measure.Length) : [token];
 
     /// <summary>Cuts off an amount at the end. Its number can be missing when something is added, as "a kilo and a half" can be written without the "a".</summary>
     private IEnumerable<AmountToken>? CutEnd(AmountToken token)
@@ -53,8 +68,13 @@ internal sealed class JoinedAmounts
 
         var start = end - unit.Length;
         var number = FindEnd(_numbers, token.Text[..start]);
-        return number is null && addition is null ? null : CutAt(token, start - (number?.Length ?? 0), start, end);
+        var cut = start - (number?.Length ?? 0);
+        return (number is null && addition is null) || EndsWithName(token.Text, token.Text.Length - cut) ? null : CutAt(token, cut, start, end);
     }
+
+    private bool StartsWithName(string text, int minLength) => Enumerable.Range(minLength, text.Length - minLength + 1).Any(length => _names.Contains(text[..length]));
+
+    private bool EndsWithName(string text, int minLength) => Enumerable.Range(minLength, text.Length - minLength + 1).Any(length => _names.Contains(text[^length..]));
 
     private static IEnumerable<AmountToken> CutAt(AmountToken token, params int[] positions)
     {

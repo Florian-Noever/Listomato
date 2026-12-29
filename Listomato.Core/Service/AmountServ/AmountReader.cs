@@ -7,6 +7,9 @@ namespace Listomato.Core.Service.AmountServ;
 /// <summary>Cuts entries into tokens and finds amounts among them.</summary>
 internal sealed class AmountReader
 {
+    /// <summary>A single letter in front of a number can be a size, as in "gloves L 2".</summary>
+    private const int MinLeadingUnitLength = 2;
+
     /// <summary>What is typed for the sign: the Latin and the Cyrillic letter that look like it, and the star.</summary>
     private static readonly string[] _timesSigns = [AmountTokenizer.Times, "x", "х", "*"];
 
@@ -18,19 +21,21 @@ internal sealed class AmountReader
     private readonly PhraseTable<Amount> _contractions;
     private readonly PhraseTable<string> _inexact;
     private readonly HashSet<string> _connectors;
+    private readonly HashSet<string> _counters;
 
     public AmountReader(LanguagePack language)
     {
         ArgumentNullException.ThrowIfNull(language);
 
         var amounts = language.Amounts;
-        _joined = amounts.JoinsAmounts ? new JoinedAmounts(amounts) : null;
+        _joined = amounts.JoinsAmounts ? new JoinedAmounts(amounts, language.Words.Select(word => word.Text)) : null;
         _units = new PhraseTable<string>(GetUnitNames(amounts), language.Rules.DistinguishesAccents);
         _singleUnits = new WordTable<AmountUnit>(language.Rules.DistinguishesAccents);
         _numbers = new PhraseTable<decimal>(amounts.Numbers, language.Rules.DistinguishesAccents);
         _additions = new PhraseTable<decimal>(amounts.Additions, language.Rules.DistinguishesAccents);
         _inexact = new PhraseTable<string>(amounts.Inexact.Select(phrase => KeyValuePair.Create(phrase, phrase)), language.Rules.DistinguishesAccents);
         _connectors = [.. amounts.Connectors.Select(TextFolding.Clean)];
+        _counters = [.. amounts.Counters];
 
         foreach (var unit in amounts.Units)
             _singleUnits.Add(unit.One, unit);
@@ -69,7 +74,8 @@ internal sealed class AmountReader
         end = start;
         return _inexact.TryFind(tokens, ref end, out var inexact)
             ? new Amount(null, inexact)
-            : ReadContraction(tokens, ref end) ?? ReadCount(tokens, ref end) ?? ReadNumberOfUnits(tokens, ref end) ?? ReadUnitAndMore(tokens, ref end);
+            : ReadContraction(tokens, ref end) ?? ReadRange(tokens, ref end) ?? ReadCount(tokens, ref end) ?? ReadNumberOfUnits(tokens, ref end) ?? ReadUnitAndNumber(tokens, ref end)
+                ?? ReadUnitAndMore(tokens, ref end);
     }
 
     private Amount ReadAll(string text)
@@ -83,10 +89,21 @@ internal sealed class AmountReader
     private Amount? ReadContraction(List<AmountToken> tokens, ref int end)
         => _contractions.TryFind(tokens, ref end, out var amount) && amount is not null ? amount with { Value = amount.Value + ReadAddition(tokens, ref end) } : null;
 
+    /// <summary>Reads "2-3 kg", which stays as it was typed.</summary>
+    private Amount? ReadRange(List<AmountToken> tokens, ref int end)
+    {
+        if (end >= tokens.Count || !AmountTokenizer.IsRange(tokens[end].Text))
+            return null;
+
+        var start = end++;
+        ReadUnit(tokens, ref end);
+        return new Amount(null, string.Join(' ', tokens[start..end].Select(token => token.Text)));
+    }
+
     /// <summary>Reads the "x2" of "milk x2". Behind a number it is a size, as in "10 x 15".</summary>
     private Amount? ReadCount(List<AmountToken> tokens, ref int end)
     {
-        if (end + 1 >= tokens.Count || !IsTimes(tokens[end]) || !IsDigits(tokens[end + 1]) || (end > 0 && IsDigits(tokens[end - 1])))
+        if (end + 1 >= tokens.Count || !IsTimes(tokens[end]) || !IsDigits(tokens[end + 1]) || IsBehindNumber(tokens, end))
             return null;
         if (Numbers.Read(tokens[end + 1].Text) is not { } count || !decimal.IsInteger(count))
             return null;
@@ -113,6 +130,19 @@ internal sealed class AmountReader
 
         end = next;
         return new Amount(value + ReadAddition(tokens, ref end), unit);
+    }
+
+    /// <summary>Reads "kg 2" and "gr 500". Behind a container the number tells what it holds, as in "carton 10 eggs".</summary>
+    private Amount? ReadUnitAndNumber(List<AmountToken> tokens, ref int end)
+    {
+        var next = end;
+        if (end >= tokens.Count || tokens[end].Text.Length < MinLeadingUnitLength || IsBehindNumber(tokens, end) || ReadUnit(tokens, ref next) is not { } unit)
+            return null;
+        if (!(Measures.Contains(unit) || _counters.Contains(unit)) || next >= tokens.Count || !IsDigits(tokens[next]) || ReadNumber(tokens, ref next) is not { } value)
+            return null;
+
+        end = next;
+        return new Amount(value, unit);
     }
 
     /// <summary>Reads "kilo and a half", which means one and a half.</summary>
@@ -185,4 +215,6 @@ internal sealed class AmountReader
     private static bool IsTimes(AmountToken token) => _timesSigns.Contains(token.Text, StringComparer.OrdinalIgnoreCase);
 
     private static bool IsDigits(AmountToken token) => char.IsDigit(token.Text[0]);
+
+    private static bool IsBehindNumber(List<AmountToken> tokens, int index) => index > 0 && IsDigits(tokens[index - 1]);
 }

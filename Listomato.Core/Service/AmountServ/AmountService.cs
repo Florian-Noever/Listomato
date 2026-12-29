@@ -44,12 +44,12 @@ internal sealed class AmountService : IAmountService
         if (!tokens.Exists(token => Fractions.Find(token.Text) is not null) && _matcher.Match(text) is { Kind: MatchKind.Spelling })
             return new ParsedEntry(text, null);
 
-        if (SplitNumberedName(text, tokens) is { } named)
-            return named;
-        if (SplitStart(text, tokens) is { } split)
-            return SplitBeforeUnit(text, tokens, split.Name) ?? split;
+        var splitAtEnd = SplitEnd(text, tokens);
+        if (splitAtEnd is not null && _matcher.Match(splitAtEnd.Name) is { Kind: MatchKind.Spelling })
+            return splitAtEnd;
 
-        return SplitContainer(text, tokens, IsKnown) ?? SplitEnd(text, tokens) ?? SplitLastContainer(text, tokens) ?? new ParsedEntry(text, null);
+        var split = SplitStart(text, tokens);
+        return SplitBeforeUnit(text, tokens, split?.Name) ?? split ?? SplitContainer(text, tokens, IsKnown) ?? splitAtEnd ?? SplitLastContainer(text, tokens) ?? new ParsedEntry(text, null);
     }
 
     public ParsedEntry SplitUnfinished(string entry)
@@ -110,10 +110,6 @@ internal sealed class AmountService : IAmountService
 
     private string FormatNumber(decimal value) => value.ToString(NumberFormat, CultureInfo.InvariantCulture).Replace(".", _decimalSeparator, StringComparison.Ordinal);
 
-    /// <summary>Reads "7 Up 1,5 l", whose first number belongs to the name.</summary>
-    private ParsedEntry? SplitNumberedName(string text, List<AmountToken> tokens)
-        => text.Length > 0 && char.IsDigit(text[0]) && SplitEnd(text, tokens) is { } split && _matcher.Match(split.Name) is { Kind: MatchKind.Spelling } ? split : null;
-
     /// <summary>Reads "2 kg Kartoffeln". A number written as a word counts, too, but "eine Gurke" is just a cucumber.</summary>
     private ParsedEntry? SplitStart(string text, List<AmountToken> tokens)
     {
@@ -129,21 +125,24 @@ internal sealed class AmountService : IAmountService
     }
 
     /// <summary>
-    /// Reads "2 can openers", where the name of a unit belongs to what is wanted. In "2 cans of corn" it does not, even if the catalogue
-    /// knows "can of corn", as that is the same as corn.
+    /// Reads "2 can openers" and "6 rolls", where the name of a unit belongs to what is wanted. In "2 cans of corn" it does not, even if the
+    /// catalogue knows "can of corn", as that is the same as corn.
     /// </summary>
-    private ParsedEntry? SplitBeforeUnit(string text, List<AmountToken> tokens, string nameBehindUnit)
+    private ParsedEntry? SplitBeforeUnit(string text, List<AmountToken> tokens, string? nameBehindUnit)
     {
-        if (_reader.ReadNumberOfUnit(tokens, out var start) is not { } count)
+        if (_reader.ReadNumberOfUnit(tokens, out var start) is not { } count || !tokens[start].IsApart)
             return null;
 
         var name = text[tokens[start].Start..];
-        if (_matcher.Match(name) is not { Kind: <= MatchKind.Stem } match || !(_reader.IsConnector(tokens[start + 1]) || StartAlike(match.Word.Text, name)))
+        if (_matcher.Match(name) is not { Kind: <= MatchKind.Stem } match)
+            return null;
+        if (nameBehindUnit is not null && !(_reader.IsConnector(tokens[start + 1]) || StartAlike(match.Word.Text, name)))
             return null;
 
-        var isSameBehindUnit = match.Word.Use != WordUse.Preferred && _matcher.Match(nameBehindUnit) is { Kind: MatchKind.Spelling } other && other.Word.Article.Id == match.Word.Article.Id;
-        return isSameBehindUnit ? null : CreateEntry(name, new Amount(count, null), tokens);
+        return match.Word.Use != WordUse.Preferred && IsSameArticle(nameBehindUnit, match.Word.Article) ? null : CreateEntry(name, new Amount(count, null), tokens);
     }
+
+    private bool IsSameArticle(string? name, CatalogArticle article) => name is not null && _matcher.Match(name) is { Kind: MatchKind.Spelling } match && match.Word.Article.Id == article.Id;
 
     private static ParsedEntry CreateEntry(string name, Amount amount, List<AmountToken> tokens)
         => new(name, amount == new Amount(1, null) && !char.IsDigit(tokens[0].Text[0]) ? null : amount);
@@ -168,12 +167,12 @@ internal sealed class AmountService : IAmountService
     {
         for (var start = 1; start < tokens.Count; start++)
         {
-            if (!tokens[start].IsApart || _reader.Read(tokens, start, out var end) is not { } amount || end != tokens.Count)
+            var name = text[..tokens[start].Start].TrimEnd(_signsBeforeAmount);
+            if (name.Length == 0 || !tokens[start].IsApart || _reader.Read(tokens, start, out var end) is not { } amount || end != tokens.Count)
                 continue;
 
-            var name = text[..tokens[start].Start].TrimEnd(_signsBeforeAmount);
-            var isBareNumber = end - start == 1 && amount.Unit is null;
-            if (!isBareNumber || (IsCount(amount.Value) && _matcher.Match(name) is { Kind: <= MatchKind.Stem }))
+            var isBareNumber = end - start == 1 && (amount.Unit is null || AmountTokenizer.IsRange(amount.Unit));
+            if (!isBareNumber || ((amount.Value is not { } value || IsCount(value)) && _matcher.Match(name) is { Kind: <= MatchKind.Stem }))
                 return new ParsedEntry(name, amount);
         }
 
@@ -187,10 +186,10 @@ internal sealed class AmountService : IAmountService
             return null;
 
         var name = text[..last.Start].TrimEnd(_signsBeforeAmount);
-        return IsKnown(name) ? new ParsedEntry(name, new Amount(1, unit.Id)) : null;
+        return _matcher.Match(name) is { Kind: <= MatchKind.Stem } ? new ParsedEntry(name, new Amount(1, unit.Id)) : null;
     }
 
     private static bool StartAlike(string word, string name) => TextFolding.Fold(word).Split(' ')[0] == TextFolding.Fold(name).Split(' ')[0];
 
-    private static bool IsCount(decimal? value) => value is >= 1 and <= MaxBareCount && decimal.IsInteger(value.Value);
+    private static bool IsCount(decimal value) => (value is >= 1 and <= MaxBareCount && decimal.IsInteger(value)) || Fractions.FindSign(value) is not null;
 }

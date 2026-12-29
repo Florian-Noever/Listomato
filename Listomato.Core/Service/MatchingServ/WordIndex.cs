@@ -110,13 +110,15 @@ internal sealed class WordIndex
     }
 
     /// <summary>
-    /// Lists what else a text that is still being typed can stand for: another way to write it, a reading an input method shows in syllables,
-    /// or a word whose end it still shows in other letters, such as "とm" and "牛nai".
+    /// Lists what else a text that is still being typed can stand for: another way to write it, a word behind an article such as "ال", a reading
+    /// an input method shows in syllables, or a word whose end it still shows in other letters, such as "とm" and "牛nai".
     /// </summary>
     public IEnumerable<string> GetOtherSpellings(string text)
     {
         if (Respell(text) is { } respelled)
             yield return respelled;
+        foreach (var prefix in Rules.Prefixes.Where(prefix => text.Length > prefix.Length && text.StartsWith(prefix, StringComparison.Ordinal)))
+            yield return text[prefix.Length..];
         if (!_hasReadings)
             yield break;
 

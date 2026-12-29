@@ -40,7 +40,14 @@ internal sealed class CorrectionService : ICorrectionService
         if (!IsMistaken(word) || FindMeant(word) is not { } meant)
             return word;
 
-        return char.IsLower(word[0]) && !_index.Rules.CapitalizesNouns ? ToLower(meant.Text[0]) + meant.Text[1..] : meant.Text;
+        return char.IsLower(word[0]) && !_index.Rules.CapitalizesNouns ? StartInLowerCase(meant.Text) : meant.Text;
+    }
+
+    /// <summary>Writes the capital letters at the start small, of which "IJsbergsla" and "WC-papier" have two.</summary>
+    private string StartInLowerCase(string word)
+    {
+        var capitals = word.TakeWhile(char.IsUpper).Count();
+        return string.Concat(word[..capitals].Select(ToLower)) + word[capitals..];
     }
 
     private char ToLower(char letter) => _index.Rules.SmallLetters.TryGetValue(letter, out var small) ? small : char.ToLowerInvariant(letter);
@@ -48,6 +55,11 @@ internal sealed class CorrectionService : ICorrectionService
     private CatalogWord? FindMeant(string text)
     {
         var cleaned = TextFolding.Clean(text);
-        return _index.FindMisspelling(cleaned) ?? (cleaned.Length < MinLength ? null : _index.FindOnlyMeant(cleaned));
+        if (_index.FindMisspelling(cleaned) is { } meant)
+            return meant;
+        if (cleaned.Length < MinLength)
+            return null;
+
+        return _index.FindOnlyMeant(cleaned) ?? (_index.Respell(cleaned) is { } respelled ? _index.FindOnlyMeant(respelled) : null);
     }
 }

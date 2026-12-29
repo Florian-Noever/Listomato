@@ -33,6 +33,9 @@ public sealed record LanguageRules
     /// <summary>Whether spaces separate words, unlike in Chinese.</summary>
     public bool SeparatesWords { get; init; } = true;
 
+    /// <summary>Whether a space separates syllables instead of words, as in Vietnamese, where a syllable of a known word often means something else by itself.</summary>
+    public bool SeparatesSyllables { get; init; }
+
     /// <summary>Whether accents make other words, as in Vietnamese. They can still be left out, but not be wrong.</summary>
     public bool DistinguishesAccents { get; init; }
 

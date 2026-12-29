@@ -6,18 +6,19 @@ namespace Listomato.Core.Service.MatchingServ;
 internal sealed class ArticleMatcher : IArticleMatcher
 {
     private const int MinWordLength = 3;
-    private const int MinModifierLength = 3;
-    private const int MinLongHeadLength = 5;
-    private const int MaxPartLength = 20;
-    private const int PopularFrom = 5;
     private const string Hyphen = "-";
 
+    private static readonly HashSet<Department> _preparedFood =
+        [Department.Bakery, Department.Meat, Department.Chilled, Department.Pantry, Department.Sweets, Department.Drinks, Department.Frozen];
+
     private readonly WordIndex _index;
+    private readonly WordMatcher _words;
     private readonly Dictionary<string, string> _keys = [];
 
     public ArticleMatcher(WordIndex index)
     {
         _index = index;
+        _words = new WordMatcher(index);
     }
 
     public ArticleMatch? Match(string text)
@@ -55,150 +56,112 @@ internal sealed class ArticleMatcher : IArticleMatcher
             return match;
 
         var other = MatchText(respelled);
-        return other is not null && (match is null || other.Kind < GetRank(match)) ? other : match;
+        return other is not null && (match is null || GetRank(other) < GetRank(match)) ? other : match;
     }
 
-    /// <summary>A mistyped phrase says as much as one with a known word in it.</summary>
-    private static MatchKind GetRank(ArticleMatch match) => match.Kind == MatchKind.Typo && match.Word.Text.Contains(' ') ? MatchKind.Part : match.Kind;
+    /// <summary>A mistyped phrase says more than one with a known word in it.</summary>
+    private static MatchKind GetRank(ArticleMatch match) => match.Kind == MatchKind.Typo && match.Word.Text.Contains(' ') ? MatchKind.Stem : match.Kind;
 
     private ArticleMatch? MatchText(string text)
     {
         if (text.Length == 0)
             return null;
 
-        return text.Contains(' ') ? MatchPhrase(text) : MatchWord(text);
-    }
-
-    private ArticleMatch? MatchKnown(string text)
-    {
-        if (_index.FindSpelling(text) is { } spelled)
-            return new ArticleMatch(spelled, MatchKind.Spelling);
-        if (_index.FindMisspelling(text) is { } meant)
-            return new ArticleMatch(meant, MatchKind.Typo);
-
-        return _index.FindStem(text) is { } related ? new ArticleMatch(related, MatchKind.Stem) : null;
+        return text.Contains(' ') ? MatchPhrase(text) : _words.Match(text);
     }
 
     private ArticleMatch? MatchPhrase(string text)
     {
-        if (MatchKnown(text) is { } known)
+        if (_words.MatchKnown(text) is { } known)
             return known;
+        if (_index.IsOtherWord(text))
+            return null;
 
         var words = text.Split(' ');
-        return MatchPartOf(words) ?? MatchKnown(string.Concat(words)) ?? MatchHeadOf(text, words);
+        return _words.MatchKnown(string.Concat(words)) ?? MatchHeadOf(text, words);
     }
 
-    /// <summary>Finds several neighbouring words the catalogue knows together, the longest part first.</summary>
-    private ArticleMatch? MatchPartOf(string[] words)
+    /// <summary>
+    /// Finds the words that name the article, unless a whole phrase was mistyped: "olive oyl" has nothing to do with olives. Its mistakes
+    /// have to be in words that mean nothing by themselves, as "red bears" are no "Red beans".
+    /// </summary>
+    private ArticleMatch? MatchHeadOf(string text, string[] words)
     {
-        for (var length = Math.Min(words.Length - 1, _index.MaxWords); length > 1; length--)
-            foreach (var start in PutHeadFirst(Enumerable.Range(0, words.Length - length + 1)))
-                if (MatchKnown(string.Join(' ', words, start, length)) is { } part)
-                    return part with { Kind = MatchKind.Part };
+        var typo = _index.FindClosest(text);
+        var mistyped = typo is null ? [] : FindMistypedWords(words, typo.Word);
+        if (!_index.Rules.SeparatesSyllables && mistyped.Any(IsWord))
+            typo = null;
+        if (typo is { Mistakes: 1 } && mistyped.Length > 0)
+            return WordMatcher.CreateTypo(typo);
 
+        var parts = MatchParts(words);
+        return FindHead(parts)
+            ?? parts.Find(part => part is { Kind: MatchKind.UncertainCompound })
+            ?? WordMatcher.CreateTypo(typo)
+            ?? parts.Find(part => part is not null);
+    }
+
+    /// <summary>Lists the words that differ from those of the phrase that is meant; none when a space is missing or too much.</summary>
+    private static string[] FindMistypedWords(string[] words, CatalogWord phrase)
+    {
+        var meant = TextFolding.Fold(phrase.Text).Split(' ');
+        return words.Length == meant.Length ? [.. words.Where((word, position) => TextFolding.Simplify(word) != meant[position])] : [];
+    }
+
+    private bool IsWord(string text) => _index.FindSpelling(text) is not null || _index.FindStem(text) is not null || _index.IsOtherWord(text);
+
+    /// <summary>
+    /// Takes a phrase apart from the end on that names the article. The parts are groups of words the catalogue knows together, and single
+    /// words, which can be unknown.
+    /// </summary>
+    private List<ArticleMatch?> MatchParts(string[] words)
+    {
+        List<ArticleMatch?> parts = [];
+        for (var passed = 0; passed < words.Length;)
+        {
+            var position = _index.Rules.HeadPosition == HeadPosition.First ? passed : words.Length - 1 - passed;
+            var part = MatchPhraseAt(words, position, out var length) ?? MatchWordAt(words, position);
+            parts.Add(part is { Kind: < MatchKind.Part } ? part with { Kind = MatchKind.Part } : part);
+            passed += length;
+        }
+
+        return parts;
+    }
+
+    /// <summary>Finds the longest group of neighbouring words the catalogue knows together. It has to start at the position, or to end there where the last word counts.</summary>
+    private ArticleMatch? MatchPhraseAt(string[] words, int position, out int length)
+    {
+        var isStart = _index.Rules.HeadPosition == HeadPosition.First;
+        for (length = Math.Min(isStart ? words.Length - position : position + 1, _index.MaxWords); length > 1; length--)
+            if (_words.MatchKnown(string.Join(' ', words, isStart ? position : position - length + 1, length)) is { } known)
+                return known with { Kind = MatchKind.Part };
+
+        length = 1;
         return null;
     }
 
-    /// <summary>Finds the word that names the article. A mistake in a single word counts less than one in the whole phrase.</summary>
-    private ArticleMatch? MatchHeadOf(string text, string[] words)
+    private ArticleMatch? MatchWordAt(string[] words, int position)
     {
-        var mistyped = FindMistypedPhrase(text, words);
-        if (mistyped is { Mistakes: 1 } && CountWords(mistyped.Word.Text) == words.Length)
-            return CreateTypo(mistyped);
-
-        var possible = words
-            .Where((word, position) => position == words.Length - 1 || !IsFirstPartOfCompound(word, words[position + 1]))
-            .Where(word => Script.Measure(word) >= MinWordLength || _index.IsShortHead(word));
-        var matches = PutHeadFirst(possible)
-            .Select(MatchWord)
-            .OfType<ArticleMatch>()
-            .Select(match => match.Kind < MatchKind.Part ? match with { Kind = MatchKind.Part } : match)
-            .ToArray();
-        return matches.FirstOrDefault(match => match.Kind <= MatchKind.Compound)
-            ?? matches.FirstOrDefault(match => match.Kind == MatchKind.UncertainCompound)
-            ?? CreateTypo(mistyped)
-            ?? matches.FirstOrDefault();
+        var word = words[position];
+        var isLongEnough = Script.Measure(word) >= MinWordLength || _index.IsShortHead(word);
+        return isLongEnough && (position == words.Length - 1 || !IsFirstPartOfCompound(word, words[position + 1])) ? _words.Match(word) : null;
     }
-
-    /// <summary>Finds the phrase that is meant by one such as "olive oyl". Its mistake has to be in a word that means nothing by itself: "red bears" are no "Red beans".</summary>
-    private CloseWord? FindMistypedPhrase(string text, string[] words)
-    {
-        if (_index.FindClosest(text) is not { } closest)
-            return null;
-
-        var meant = TextFolding.Fold(closest.Word.Text).Split(' ');
-        return words.Length == meant.Length && words.Zip(meant).Any(pair => TextFolding.Simplify(pair.First) != pair.Second && IsWord(pair.First)) ? null : closest;
-    }
-
-    private static int CountWords(string text) => text.Count(' ') + 1;
-
-    private bool IsWord(string text) => MatchKnown(text) is not null || _index.IsModifier(text) || _index.IsOtherWord(text);
-
-    private IEnumerable<T> PutHeadFirst<T>(IEnumerable<T> parts) => _index.Rules.HeadPosition == HeadPosition.First ? parts : parts.Reverse();
 
     /// <summary>Whether two words are a compound written apart: "Himbeer Eis" is ice cream, as "Himbeer" only occurs in front of others.</summary>
     private bool IsFirstPartOfCompound(string word, string next)
-        => _index.Rules.CompoundHead == HeadPosition.Last && _index.FindSpelling(word) is null && _index.IsModifier(word) && MatchWord(next) is { Kind: <= MatchKind.Compound };
+        => _index.Rules.CompoundHead == HeadPosition.Last && _index.FindSpelling(word) is null && _index.IsModifier(word) && _words.Match(next) is { Kind: <= MatchKind.Compound };
 
     /// <summary>
-    /// A compound counts for sure when its first part is known too. Otherwise one mistake in a popular word is likelier:
-    /// "Knoblach" is a mistyped "Knoblauch" and no kind of "Lachs".
+    /// Finds the first part that is known for sure. In languages that put words together, fruit and vegetables next to other food are its
+    /// flavour: "framboos jam" is jam, and "yogurt strawberry" is yogurt.
     /// </summary>
-    private ArticleMatch? MatchWord(string word)
+    private ArticleMatch? FindHead(List<ArticleMatch?> parts)
     {
-        if ((MatchKnown(word) ?? MatchWithoutSpace(word)) is { } known)
-            return known;
-
-        var compound = MatchCompound(word);
-        if (compound is { Kind: MatchKind.Compound })
-            return compound;
-
-        var typo = _index.FindClosest(word);
-        return compound is not null && typo is not { Mistakes: 1, Word.Article.Popularity: >= PopularFrom } ? compound : CreateTypo(typo);
+        ArticleMatch[] sure = [.. parts.SkipWhile(part => !IsSure(part)).TakeWhile(IsSure).OfType<ArticleMatch>()];
+        var putsWordsTogether = _index.Rules.CompoundHead is not null || _index.Rules.HeadPosition == HeadPosition.Last;
+        var product = putsWordsTogether ? Array.Find(sure, part => part.Word.Article.Department != Department.Produce) : null;
+        return product is not null && _preparedFood.Contains(product.Word.Article.Department) ? product : sure.FirstOrDefault();
     }
 
-    /// <summary>Finds words the catalogue has in two, such as "soymilk".</summary>
-    private ArticleMatch? MatchWithoutSpace(string word)
-        => Enumerable.Range(1, word.Length - 1).Select(space => _index.FindSpelling(word.Insert(space, " "))).FirstOrDefault(found => found is not null) is { } split ? new ArticleMatch(split, MatchKind.Stem) : null;
-
-    private static ArticleMatch? CreateTypo(CloseWord? close) => close is null ? null : new ArticleMatch(close.Word, MatchKind.Typo);
-
-    /// <summary>
-    /// Finds the word that names the article in a compound, the longest one unless only a shorter one leaves a known word over. Only such a known
-    /// word allows other forms of the first one: "Lachsfilets" is fillet, but "frischer" has nothing to do with "Schere".
-    /// </summary>
-    private ArticleMatch? MatchCompound(string word)
-    {
-        if (_index.Rules.CompoundHead is not { } headPosition)
-            return null;
-
-        ArticleMatch? longest = null;
-        for (var length = Math.Min(word.Length - 1, MaxPartLength); length > 0; length--)
-        {
-            var (head, modifier) = headPosition == HeadPosition.First ? (word[..length], word[length..]) : (word[^length..], word[..^length]);
-            if (Script.Measure(modifier) < MinModifierLength || !CanBeHead(head))
-                continue;
-
-            if (_index.IsModifier(modifier) && (_index.FindSpelling(head) ?? _index.FindStem(head)) is { } known)
-                return new ArticleMatch(known, MatchKind.Compound);
-
-            if (longest is null && _index.FindSpelling(head) is { } possible)
-                longest = new ArticleMatch(possible, MatchKind.UncertainCompound);
-        }
-
-        return longest ?? (_index.Rules.SeparatesWords ? null : MatchWithin(word));
-    }
-
-    /// <summary>Finds the longest known word anywhere in a text that has no spaces, such as "牛奶" in "牛奶低脂".</summary>
-    private ArticleMatch? MatchWithin(string text)
-    {
-        for (var length = Math.Min(text.Length - 1, MaxPartLength); length > 0; length--)
-            foreach (var start in PutHeadFirst(Enumerable.Range(0, text.Length - length + 1)))
-                if (text.Substring(start, length) is var part && CanBeHead(part) && _index.FindSpelling(part) is { } known)
-                    return new ArticleMatch(known, MatchKind.UncertainCompound);
-
-        return null;
-    }
-
-    private bool CanBeHead(string word) => Script.Measure(word) >= MinLongHeadLength || _index.IsShortHead(word);
+    private static bool IsSure(ArticleMatch? match) => match is { Kind: <= MatchKind.Compound };
 }
