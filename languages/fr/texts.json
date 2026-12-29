@@ -17,6 +17,8 @@
   "editItem": "Modifier l’article",
   "itemName": "Nom",
   "itemAmount": "Quantité",
+  "itemUnit": "Unité",
+  "noUnit": "Sans unité",
   "save": "Enregistrer",
   "delete": "Supprimer",
   "itemDepartment": "Rayon",

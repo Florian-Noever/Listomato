@@ -38,7 +38,10 @@ internal static class AmountTokenizer
     }
 
     /// <summary>Whether the token stands for something between two numbers, such as "2-3".</summary>
-    public static bool IsRange(string token) => token.Split([.. Dashes]) is [var from, var to] && Numbers.Read(from) is not null && Numbers.Read(to) is not null;
+    public static bool IsRange(string token) => FindRangeEnd(token) is not null;
+
+    /// <summary>The larger number of a token such as "2-3".</summary>
+    public static decimal? FindRangeEnd(string token) => token.Split([.. Dashes]) is [var from, var to] && Numbers.Read(from) is not null ? Numbers.Read(to) : null;
 
     private static bool IsGap(char character) => char.IsWhiteSpace(character) || Brackets.Contains(character);
 

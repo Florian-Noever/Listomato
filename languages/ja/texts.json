@@ -17,6 +17,8 @@
   "editItem": "商品を編集",
   "itemName": "名前",
   "itemAmount": "数量",
+  "itemUnit": "単位",
+  "noUnit": "単位なし",
   "save": "保存",
   "delete": "削除",
   "itemDepartment": "売り場",

@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 using Avalonia.Media;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -23,12 +25,19 @@ public sealed partial class ItemEditorViewModel : SheetViewModel
     public IconPickerViewModel Picker { get; }
     public IReadOnlyList<DepartmentChoice> Departments { get; }
 
+    /// <summary>None, the units people use, and behind them those that only this item has.</summary>
+    public ObservableCollection<UnitChoice> Units { get; }
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial string Name { get; set; } = "";
 
     [ObservableProperty]
     public partial string AmountText { get; set; } = "";
+
+    /// <summary>The unit of the amount. It follows one that is typed, and choosing another one takes its place.</summary>
+    [ObservableProperty]
+    public partial UnitChoice? Unit { get; set; }
 
     /// <summary>The symbol the item will have; null when there is none.</summary>
     [ObservableProperty]
@@ -44,7 +53,10 @@ public sealed partial class ItemEditorViewModel : SheetViewModel
     private readonly IIconService _icons;
     private readonly IItemRemovalService _removal;
     private readonly ISheetService _sheets;
+    private readonly UnitChoice _noUnit;
     private Guid _itemId;
+    private string? _formerUnit;
+    private string? _typedUnit;
     private ItemLook _look = new(null, Core.Data.Catalog.Department.Other);
     private bool _hasOwnLook;
 
@@ -68,12 +80,17 @@ public sealed partial class ItemEditorViewModel : SheetViewModel
         _sheets = sheets;
         Picker = picker;
         Texts = texts;
+        _noUnit = new UnitChoice(null, texts.NoUnit);
+        Units = [_noUnit, .. amounts.Units.Select(unit => new UnitChoice(unit, amounts.GetUnitName(unit, "")))];
         Departments = [.. texts.Departments.OrderBy(department => department.Key).Select(department => new DepartmentChoice(department.Key, department.Value))];
 
         Picker.Picked += OnIconPicked;
     }
 
     private bool CanSave => !string.IsNullOrWhiteSpace(Name);
+
+    /// <summary>What is typed for the amount, with the unit that is typed behind it.</summary>
+    private AmountParts Typed => Separate(_amounts.Parse(AmountText));
 
     public void Open(ItemViewModel item)
     {
@@ -83,7 +100,7 @@ public sealed partial class ItemEditorViewModel : SheetViewModel
         _hasOwnLook = false;
         IsOnSecondPage = false;
         Name = item.Name;
-        AmountText = item.AmountText ?? "";
+        ShowAmount(item.Item.Amount);
         ShowLook(_looks.GetLook(Name));
         _sheets.Open(this);
     }
@@ -110,6 +127,29 @@ public sealed partial class ItemEditorViewModel : SheetViewModel
     {
         Picker.Start();
         IsOnSecondPage = true;
+    }
+
+    partial void OnAmountTextChanged(string value)
+    {
+        var (text, unit) = Typed;
+        foreach (var choice in Units)
+            if (choice.Id is { } id)
+                choice.Name = _amounts.GetUnitName(id, text);
+
+        if (unit == _typedUnit)
+            return;
+
+        _typedUnit = unit;
+        Unit = GetChoice(unit);
+    }
+
+    partial void OnUnitChanged(UnitChoice? value)
+    {
+        if (_typedUnit is null || value is null || value == GetChoice(_typedUnit))
+            return;
+
+        _typedUnit = null;
+        AmountText = Typed.Text;
     }
 
     partial void OnNameChanged(string value)
@@ -141,8 +181,41 @@ public sealed partial class ItemEditorViewModel : SheetViewModel
         Department = Departments.First(department => department.Value == look.Department);
     }
 
+    private void ShowAmount(Amount? amount)
+    {
+        while (Units.Count > _amounts.Units.Count + 1)
+            Units.RemoveAt(Units.Count - 1);
+
+        (var text, _formerUnit) = Separate(amount);
+        _typedUnit = null;
+        AmountText = text;
+        Unit = GetChoice(_formerUnit);
+    }
+
+    /// <summary>Finds the choice for a unit, or adds one. Two units that are called the same share one.</summary>
+    private UnitChoice GetChoice(string? unit)
+    {
+        if (unit is null)
+            return _noUnit;
+
+        var name = _amounts.GetUnitName(unit, Typed.Text);
+        var choice = Units.FirstOrDefault(choice => choice.Id == unit) ?? Units.FirstOrDefault(choice => choice.Name == name);
+        if (choice is null)
+            Units.Add(choice = new UnitChoice(unit, name));
+        return choice;
+    }
+
+    private AmountParts Separate(Amount? amount) => amount is null ? new AmountParts("", null) : _amounts.Separate(amount);
+
     /// <summary>An amount in front of the name counts as well, as long as the field for it is empty.</summary>
-    private ParsedEntry Read() => _amounts.Parse(AmountText) is { } amount ? new ParsedEntry(Name, amount) : _amounts.Split(Name);
+    private ParsedEntry Read()
+    {
+        var entry = _amounts.Parse(AmountText) is { } amount ? new ParsedEntry(Name, amount) : _amounts.Split(Name);
+        return GetWantedUnit() is { } unit ? entry with { Amount = _amounts.Combine(new AmountParts(Separate(entry.Amount).Text, unit)) } : entry;
+    }
+
+    /// <summary>The unit an item had goes with another number, but not with a description such as "a few", and not when the number was deleted.</summary>
+    private string? GetWantedUnit() => Unit?.Id is { } unit && (unit != _formerUnit || _amounts.EndsWithNumber(Typed.Text)) ? unit : null;
 
     private void RememberLook(string name)
     {

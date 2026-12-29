@@ -17,6 +17,8 @@
   "editItem": "Sửa món",
   "itemName": "Tên",
   "itemAmount": "Số lượng",
+  "itemUnit": "Đơn vị",
+  "noUnit": "Không có",
   "save": "Lưu",
   "delete": "Xóa",
   "itemDepartment": "Quầy hàng",

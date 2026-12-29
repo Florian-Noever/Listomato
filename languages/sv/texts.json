@@ -17,6 +17,8 @@
   "editItem": "Redigera vara",
   "itemName": "Namn",
   "itemAmount": "Mängd",
+  "itemUnit": "Enhet",
+  "noUnit": "Ingen enhet",
   "save": "Spara",
   "delete": "Ta bort",
   "itemDepartment": "Avdelning",

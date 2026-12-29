@@ -30,6 +30,8 @@ public sealed record AppTexts
     public required string EditItem { get; init; }
     public required string ItemName { get; init; }
     public required string ItemAmount { get; init; }
+    public required string ItemUnit { get; init; }
+    public required string NoUnit { get; init; }
     public required string ItemDepartment { get; init; }
     public required string ChooseIcon { get; init; }
     public required string SearchIcon { get; init; }

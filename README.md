@@ -117,7 +117,7 @@ Add it to `languages/languages.json` and create a folder with its code:
 - `readings.json`: how words are typed or pronounced in other letters, such as "ぎゅうにゅう" for "牛乳" (optional)
 - `misspellings.json`: common mistakes that are more than a slip of the finger, such as "Majonäse"
 - `other-words.json`: words that look like a mistyped or another form of an article but are none, such as "chair" next to "chai"
-- `amounts.json`: units, numbers and other words for amounts; the ids of the units are the same in every language
+- `amounts.json`: units, numbers and other words for amounts; the ids of the units are the same in every language, and `isForeign` keeps those nobody uses there out of the choice
 - `rules.json`: how the language forms words, such as its endings and which word of "Chips Paprika" names the article
 - `texts.json`: the texts of the app
 

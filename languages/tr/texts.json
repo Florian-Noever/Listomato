@@ -17,6 +17,8 @@
   "editItem": "Ürünü düzenle",
   "itemName": "Ad",
   "itemAmount": "Miktar",
+  "itemUnit": "Birim",
+  "noUnit": "Birim yok",
   "save": "Kaydet",
   "delete": "Sil",
   "itemDepartment": "Reyon",

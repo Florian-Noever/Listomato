@@ -16,6 +16,21 @@ public interface IAmountService
 
     string Format(Amount amount);
 
+    /// <summary>The ids of the units people use where the language is spoken, the usual ones first.</summary>
+    IReadOnlyList<string> Units { get; }
+
+    /// <summary>Whether a unit can follow a text, as it can "2 × 500" but not "a few".</summary>
+    bool EndsWithNumber(string text);
+
+    /// <summary>What a unit is called behind a text, such as "Dosen" behind "2". Without a text it is a single one.</summary>
+    string GetUnitName(string unit, string text);
+
+    /// <summary>Takes the unit off an amount.</summary>
+    AmountParts Separate(Amount amount);
+
+    /// <summary>Puts an amount together from both parts. A unit within the text comes first, and one without a text stands for a single one.</summary>
+    Amount? Combine(AmountParts parts);
+
     /// <summary>Adds two amounts, such as 500 g and 1 kg to 1.5 kg. Units that do not go together are listed one after the other.</summary>
     Amount Add(Amount first, Amount second);
 }

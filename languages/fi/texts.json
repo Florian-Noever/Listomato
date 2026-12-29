@@ -17,6 +17,8 @@
   "editItem": "Muokkaa tuotetta",
   "itemName": "Nimi",
   "itemAmount": "Määrä",
+  "itemUnit": "Yksikkö",
+  "noUnit": "Ei yksikköä",
   "save": "Tallenna",
   "delete": "Poista",
   "itemDepartment": "Osasto",

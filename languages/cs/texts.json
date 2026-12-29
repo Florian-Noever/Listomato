@@ -17,6 +17,8 @@
   "editItem": "Upravit položku",
   "itemName": "Název",
   "itemAmount": "Množství",
+  "itemUnit": "Jednotka",
+  "noUnit": "Bez jednotky",
   "save": "Uložit",
   "delete": "Smazat",
   "itemDepartment": "Oddělení",

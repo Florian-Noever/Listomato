@@ -24,6 +24,9 @@ public sealed record AmountUnit
     /// <summary>Whether the unit stands in front of its number, as in "大さじ2".</summary>
     public bool PrecedesNumber { get; init; }
 
+    /// <summary>Whether nobody measures with it where the language is spoken, such as gallons in German. It is only there for what others have written.</summary>
+    public bool IsForeign { get; init; }
+
     /// <summary>Everything the unit can be called, its usual names first.</summary>
     public IEnumerable<string> Names => new[] { One, Few, Many, Other }.OfType<string>().Concat(Also);
 

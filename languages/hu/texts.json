@@ -17,6 +17,8 @@
   "editItem": "Tétel szerkesztése",
   "itemName": "Név",
   "itemAmount": "Mennyiség",
+  "itemUnit": "Egység",
+  "noUnit": "Nincs egység",
   "save": "Mentés",
   "delete": "Törlés",
   "itemDepartment": "Részleg",

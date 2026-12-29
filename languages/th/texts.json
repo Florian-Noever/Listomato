@@ -17,6 +17,8 @@
   "editItem": "แก้ไขสินค้า",
   "itemName": "ชื่อ",
   "itemAmount": "จำนวน",
+  "itemUnit": "หน่วย",
+  "noUnit": "ไม่มีหน่วย",
   "save": "บันทึก",
   "delete": "ลบ",
   "itemDepartment": "หมวดหมู่",

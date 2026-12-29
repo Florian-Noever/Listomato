@@ -17,6 +17,8 @@
   "editItem": "항목 수정",
   "itemName": "이름",
   "itemAmount": "수량",
+  "itemUnit": "단위",
+  "noUnit": "단위 없음",
   "save": "저장",
   "delete": "삭제",
   "itemDepartment": "매장 코너",

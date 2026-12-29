@@ -17,6 +17,8 @@
   "editItem": "編輯商品",
   "itemName": "名稱",
   "itemAmount": "數量",
+  "itemUnit": "單位",
+  "noUnit": "無單位",
   "save": "儲存",
   "delete": "刪除",
   "itemDepartment": "分類",

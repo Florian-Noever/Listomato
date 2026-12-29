@@ -17,6 +17,8 @@
   "editItem": "আইটেম এডিট করুন",
   "itemName": "নাম",
   "itemAmount": "পরিমাণ",
+  "itemUnit": "একক",
+  "noUnit": "একক ছাড়া",
   "save": "সেভ করুন",
   "delete": "মুছুন",
   "itemDepartment": "বিভাগ",

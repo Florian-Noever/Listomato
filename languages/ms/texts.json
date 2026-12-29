@@ -17,6 +17,8 @@
   "editItem": "Edit item",
   "itemName": "Nama",
   "itemAmount": "Kuantiti",
+  "itemUnit": "Unit",
+  "noUnit": "Tanpa unit",
   "save": "Simpan",
   "delete": "Padam",
   "itemDepartment": "Kategori",

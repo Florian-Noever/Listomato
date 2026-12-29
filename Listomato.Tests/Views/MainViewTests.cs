@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -335,6 +336,24 @@ public sealed class MainViewTests : IDisposable
 
         var item = Assert.Single(_main.List.Sections[0].Items);
         Assert.Equal(("Mehl", expected), (item.Name, item.AmountText));
+    }
+
+    [AvaloniaFact]
+    public async Task Editor_UnitChosenFromTheBox_IsShownInTheRow()
+    {
+        AddItems("3 Mais");
+        HeadlessInput.RightClick(GetRow());
+        await HeadlessInput.SettleAsync();
+        var box = Find<ComboBox>().Single(box => AutomationProperties.GetName(box) == "Einheit" && box.IsEffectivelyVisible);
+        var before = (box.SelectionBoxItem as UnitChoice)?.Name;
+
+        HeadlessInput.Click(box);
+        HeadlessInput.Type(_window, "do");
+        HeadlessInput.Press(_window, PhysicalKey.Enter);
+        _editor.SaveCommand.Execute(null);
+
+        Assert.Equal("Ohne Einheit", before);
+        Assert.Equal("3 Dosen", _main.List.Sections[0].Items[0].AmountText);
     }
 
     [AvaloniaFact]

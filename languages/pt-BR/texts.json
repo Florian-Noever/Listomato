@@ -17,6 +17,8 @@
   "editItem": "Editar item",
   "itemName": "Nome",
   "itemAmount": "Quantidade",
+  "itemUnit": "Unidade",
+  "noUnit": "Sem unidade",
   "save": "Salvar",
   "delete": "Excluir",
   "itemDepartment": "Seção",

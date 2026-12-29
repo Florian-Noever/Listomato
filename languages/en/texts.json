@@ -17,6 +17,8 @@
   "editItem": "Edit item",
   "itemName": "Name",
   "itemAmount": "Amount",
+  "itemUnit": "Unit",
+  "noUnit": "No unit",
   "save": "Save",
   "delete": "Delete",
   "itemDepartment": "Department",

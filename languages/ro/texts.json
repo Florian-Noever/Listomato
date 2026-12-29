@@ -17,6 +17,8 @@
   "editItem": "Editează produsul",
   "itemName": "Nume",
   "itemAmount": "Cantitate",
+  "itemUnit": "Unitate",
+  "noUnit": "Fără unitate",
   "save": "Salvează",
   "delete": "Șterge",
   "itemDepartment": "Raion",

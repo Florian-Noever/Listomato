@@ -17,6 +17,8 @@
   "editItem": "עריכת פריט",
   "itemName": "שם",
   "itemAmount": "כמות",
+  "itemUnit": "יחידת מידה",
+  "noUnit": "ללא",
   "save": "שמירה",
   "delete": "מחיקה",
   "itemDepartment": "מחלקה",

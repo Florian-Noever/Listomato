@@ -17,6 +17,8 @@
   "editItem": "Edytuj produkt",
   "itemName": "Nazwa",
   "itemAmount": "Ilość",
+  "itemUnit": "Jednostka",
+  "noUnit": "Bez jednostki",
   "save": "Zapisz",
   "delete": "Usuń",
   "itemDepartment": "Dział",

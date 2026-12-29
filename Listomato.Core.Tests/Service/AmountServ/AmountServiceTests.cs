@@ -165,7 +165,7 @@ public sealed class AmountServiceTests
     [InlineData("ein paar", "ein paar", "ein paar")]
     public void Add_TwoAmounts_SumsThemWhenTheirUnitsGoTogether(string first, string second, string expected)
     {
-        var sum = _german.Add(Parse(first), Parse(second));
+        var sum = _german.Add(Read(_german, first), Read(_german, second));
 
         Assert.Equal(expected, _german.Format(sum));
     }
@@ -173,7 +173,73 @@ public sealed class AmountServiceTests
     private static AmountService Create(string language)
         => new(TestLanguage.Load(language), new ArticleMatcher(TestLanguage.GetIndex(language)));
 
-    private static Amount Parse(string text) => _german.Parse(text) ?? throw new ArgumentException($"'{text}' is no amount.", nameof(text));
+    [Theory]
+    [InlineData("2 Dosen", "2", "can")]
+    [InlineData("1,5 kg", "1,5", "kg")]
+    [InlineData("½ kg", "0,5", "kg")]
+    [InlineData("3x", "3", null)]
+    [InlineData("2 x 500 g", "2 × 500", "g")]
+    [InlineData("2-3 kg", "2-3", "kg")]
+    [InlineData("2-3", "2-3", null)]
+    [InlineData("ein paar", "ein paar", null)]
+    [InlineData("genug für zwei Kuchen", "genug für zwei Kuchen", null)]
+    public void Separate_Amount_TakesTheUnitOff(string amount, string text, string? unit)
+        => Assert.Equal(new AmountParts(text, unit), _german.Separate(Read(_german, amount)));
+
+    [Theory]
+    [InlineData("2", "can", "2 Dosen")]
+    [InlineData("0,5", "kg", "0,5 kg")]
+    [InlineData("2 x 500", "g", "2 × 500 g")]
+    [InlineData("2-3", "can", "2-3 Dosen")]
+    [InlineData("ein paar", "can", "ein paar Dosen")]
+    [InlineData("", "can", "1 Dose")]
+    [InlineData("3", null, "3×")]
+    [InlineData("ein paar", null, "ein paar")]
+    [InlineData("500 g", "can", "500 g")]
+    [InlineData("", null, null)]
+    public void Combine_TextAndUnit_MakesOneAmountOfThem(string text, string? unit, string? expected)
+        => Assert.Equal(expected, _german.Combine(new AmountParts(text, unit)) is { } amount ? _german.Format(amount) : null);
+
+    [Theory]
+    [InlineData("de", "", "Dose")]
+    [InlineData("de", "1", "Dose")]
+    [InlineData("de", "2", "Dosen")]
+    [InlineData("de", "1-2", "Dosen")]
+    [InlineData("de", "ein paar", "Dosen")]
+    [InlineData("pl", "2", "puszki")]
+    [InlineData("pl", "2 × 5", "puszek")]
+    [InlineData("pl", "4-5", "puszek")]
+    [InlineData("pl", "kilka", "puszek")]
+    public void GetUnitName_BehindAText_TakesTheFormOfItsNumber(string language, string text, string expected)
+        => Assert.Equal(expected, Create(language).GetUnitName("can", text));
+
+    [Fact]
+    public void Units_LeaveOutWhatIsForeign()
+    {
+        Assert.Contains("pfund", _german.Units);
+        Assert.DoesNotContain("gallon", _german.Units);
+        Assert.Contains("gallon", _english.Units);
+    }
+
+    [Theory]
+    [MemberData(nameof(TestLanguage.Codes), MemberType = typeof(TestLanguage))]
+    public void Units_OfAnyLanguage_CanBeChosenAndTakenOffAgain(string language)
+    {
+        var amounts = Create(language);
+        var names = amounts.Units.Select(unit => amounts.GetUnitName(unit, "")).ToList();
+
+        Assert.Empty(new[] { "g", "kg", "ml", "l", "piece", "bottle" }.Except(amounts.Units));
+        Assert.Equal(names.Distinct(), names);
+        Assert.All(amounts.Units, unit =>
+        {
+            var (parts, amount) = (new AmountParts("2", unit), new Amount(2, unit));
+
+            Assert.Equal(amount, amounts.Combine(parts));
+            Assert.Equal(parts, amounts.Separate(Read(amounts, amounts.Format(amount))));
+        });
+    }
+
+    private static Amount Read(AmountService amounts, string text) => amounts.Parse(text) ?? throw new ArgumentException($"'{text}' is no amount.", nameof(text));
 
     private static void AssertSplit(AmountService amounts, string entry, string name, string? amount) => AssertParsed(amounts, amounts.Split(entry), name, amount);
 

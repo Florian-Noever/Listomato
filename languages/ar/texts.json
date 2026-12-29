@@ -17,6 +17,8 @@
   "editItem": "تعديل العنصر",
   "itemName": "الاسم",
   "itemAmount": "الكمية",
+  "itemUnit": "الوحدة",
+  "noUnit": "بدون وحدة",
   "save": "حفظ",
   "delete": "حذف",
   "itemDepartment": "القسم",

@@ -17,6 +17,8 @@
   "editItem": "आइटम में बदलाव करें",
   "itemName": "नाम",
   "itemAmount": "मात्रा",
+  "itemUnit": "यूनिट",
+  "noUnit": "बिना यूनिट",
   "save": "सेव करें",
   "delete": "मिटाएं",
   "itemDepartment": "कैटगरी",

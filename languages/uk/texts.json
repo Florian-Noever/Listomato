@@ -17,6 +17,8 @@
   "editItem": "Редагувати товар",
   "itemName": "Назва",
   "itemAmount": "Кількість",
+  "itemUnit": "Одиниця",
+  "noUnit": "Без одиниці",
   "save": "Зберегти",
   "delete": "Видалити",
   "itemDepartment": "Відділ",

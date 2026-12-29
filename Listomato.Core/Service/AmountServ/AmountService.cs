@@ -19,6 +19,8 @@ internal sealed class AmountService : IAmountService
     private static readonly char[] _signsBeforeAmount = [.. " (（,،、，:：·・-–—="];
     private static readonly Dictionary<string, string> _largeUnits = new() { ["g"] = "kg", ["ml"] = "l" };
 
+    public IReadOnlyList<string> Units { get; }
+
     private readonly IArticleMatcher _matcher;
     private readonly AmountReader _reader;
     private readonly Dictionary<string, AmountUnit> _units;
@@ -34,6 +36,7 @@ internal sealed class AmountService : IAmountService
         _decimalSeparator = language.Amounts.DecimalSeparator;
         _pluralRule = language.Amounts.PluralRule;
         _unitSeparator = language.Amounts.SeparatesUnits ? " " : "";
+        Units = [.. language.Amounts.Units.Where(unit => !unit.IsForeign && _reader.FindUnit(unit.One) == unit.Id).Select(unit => unit.Id)];
     }
 
     public ParsedEntry Split(string entry)
@@ -86,6 +89,49 @@ internal sealed class AmountService : IAmountService
         };
     }
 
+    public bool EndsWithNumber(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return _reader.FindLastNumber(text) is not null;
+    }
+
+    public string GetUnitName(string unit, string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(unit);
+        ArgumentNullException.ThrowIfNull(text);
+
+        var form = string.IsNullOrWhiteSpace(text) ? PluralForm.One : _reader.FindLastNumber(text) is { } number ? Plurals.GetForm(_pluralRule, number) : PluralForm.Many;
+        return _units.GetValueOrDefault(unit)?.GetName(form) ?? unit;
+    }
+
+    public AmountParts Separate(Amount amount)
+    {
+        ArgumentNullException.ThrowIfNull(amount);
+
+        return amount switch
+        {
+            { Value: { } value, Size: { } size } when Separate(size) is var parts => parts with { Text = $"{FormatNumber(value)} {AmountTokenizer.Times} {parts.Text}" },
+            { Value: { } value } => new AmountParts(FormatNumber(value), amount.Unit),
+            _ => _reader.SeparateRange(amount.Unit ?? ""),
+        };
+    }
+
+    public Amount? Combine(AmountParts parts)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+
+        var amount = Parse(parts.Text);
+        if (parts.Unit is not { } unit || (amount is not null && Separate(amount).Unit is not null))
+            return amount;
+
+        return amount switch
+        {
+            null => new Amount(1, unit),
+            { Value: not null, Size: null } => amount with { Unit = unit },
+            _ => Parse(Join(parts.Text.Trim(), GetUnitName(unit, parts.Text), unit)),
+        };
+    }
+
     public Amount Add(Amount first, Amount second)
     {
         ArgumentNullException.ThrowIfNull(first);
@@ -108,11 +154,10 @@ internal sealed class AmountService : IAmountService
     private bool IsKnown(string name) => _matcher.Match(name) is { Kind: < MatchKind.Typo };
 
     private string FormatUnits(decimal value, string unit)
-    {
-        var known = _units.GetValueOrDefault(unit);
-        var (number, name) = (FormatNumber(value), known?.GetName(Plurals.GetForm(_pluralRule, value)) ?? unit);
-        return known is { PrecedesNumber: true } ? name + _unitSeparator + number : number + _unitSeparator + name;
-    }
+        => Join(FormatNumber(value), _units.GetValueOrDefault(unit)?.GetName(Plurals.GetForm(_pluralRule, value)) ?? unit, unit);
+
+    private string Join(string number, string name, string unit)
+        => _units.GetValueOrDefault(unit) is { PrecedesNumber: true } ? name + _unitSeparator + number : number + _unitSeparator + name;
 
     private string FormatNumber(decimal value) => value.ToString(NumberFormat, CultureInfo.InvariantCulture).Replace(".", _decimalSeparator, StringComparison.Ordinal);
 

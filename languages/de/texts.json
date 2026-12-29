@@ -17,6 +17,8 @@
   "editItem": "Artikel bearbeiten",
   "itemName": "Name",
   "itemAmount": "Menge",
+  "itemUnit": "Einheit",
+  "noUnit": "Ohne Einheit",
   "save": "Speichern",
   "delete": "Löschen",
   "itemDepartment": "Abteilung",

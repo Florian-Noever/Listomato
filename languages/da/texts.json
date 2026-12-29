@@ -17,6 +17,8 @@
   "editItem": "Rediger vare",
   "itemName": "Navn",
   "itemAmount": "Mængde",
+  "itemUnit": "Enhed",
+  "noUnit": "Ingen enhed",
   "save": "Gem",
   "delete": "Slet",
   "itemDepartment": "Afdeling",

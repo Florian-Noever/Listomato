@@ -58,6 +58,13 @@ internal sealed class AmountReader
     /// <summary>Finds a unit that is written out in its singular, such as "Dose".</summary>
     public AmountUnit? FindSingleUnit(AmountToken token) => _singleUnits.TryFind(token.Text, out var unit) ? unit : null;
 
+    /// <summary>Finds the id of a unit by any of its names. Where two units are called the same, it is the first one.</summary>
+    public string? FindUnit(string name)
+    {
+        var (tokens, end) = (ReadTokens(name), 0);
+        return ReadUnit(tokens, ref end) is { } unit && end == tokens.Count ? unit : null;
+    }
+
     /// <summary>Reads a number in front of the name of a unit; <paramref name="end"/> is the token of that name.</summary>
     public decimal? ReadNumberOfUnit(List<AmountToken> tokens, out int end)
     {
@@ -78,6 +85,28 @@ internal sealed class AmountReader
             ? new Amount(null, inexact)
             : ReadContraction(tokens, ref end) ?? ReadRange(tokens, ref end) ?? ReadCount(tokens, ref end) ?? ReadNumberOfUnits(tokens, ref end) ?? ReadUnitAndNumber(tokens, ref end)
                 ?? ReadUnitAndMore(tokens, ref end);
+    }
+
+    /// <summary>Finds the number a text ends with: 500 in "2 × 500" and 3 in "2-3".</summary>
+    public decimal? FindLastNumber(string text)
+    {
+        if (ReadTokens(Fractions.WriteSigns(text)) is not { Count: > 0 } tokens)
+            return null;
+
+        var end = 0;
+        if (ReadNumber(tokens, ref end) is { } number && end == tokens.Count)
+            return number;
+
+        return AmountTokenizer.FindRangeEnd(tokens[^1].Text) ?? Fractions.Find(tokens[^1].Text) ?? Numbers.Read(tokens[^1].Text);
+    }
+
+    /// <summary>Takes the unit off a range such as "2-3 kg". Any other description has none.</summary>
+    public AmountParts SeparateRange(string text)
+    {
+        var (tokens, end) = (ReadTokens(text), 1);
+        return tokens.Count > 1 && AmountTokenizer.IsRange(tokens[0].Text) && ReadUnit(tokens, ref end) is { } unit && end == tokens.Count
+            ? new AmountParts(tokens[0].Text, unit)
+            : new AmountParts(text, null);
     }
 
     /// <summary>Whether a number tells what the article behind it is like, as in "60 watt bulb" and "half price ham"; <paramref name="end"/> is the token behind the number.</summary>

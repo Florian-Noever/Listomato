@@ -17,6 +17,8 @@
   "editItem": "Изменить товар",
   "itemName": "Название",
   "itemAmount": "Количество",
+  "itemUnit": "Единица",
+  "noUnit": "Без единицы",
   "save": "Сохранить",
   "delete": "Удалить",
   "itemDepartment": "Отдел",

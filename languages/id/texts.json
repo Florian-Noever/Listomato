@@ -17,6 +17,8 @@
   "editItem": "Edit barang",
   "itemName": "Nama",
   "itemAmount": "Jumlah",
+  "itemUnit": "Satuan",
+  "noUnit": "Tanpa satuan",
   "save": "Simpan",
   "delete": "Hapus",
   "itemDepartment": "Kategori",

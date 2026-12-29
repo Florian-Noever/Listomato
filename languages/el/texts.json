@@ -17,6 +17,8 @@
   "editItem": "Επεξεργασία προϊόντος",
   "itemName": "Όνομα",
   "itemAmount": "Ποσότητα",
+  "itemUnit": "Μονάδα",
+  "noUnit": "Καμία",
   "save": "Αποθήκευση",
   "delete": "Διαγραφή",
   "itemDepartment": "Τμήμα",

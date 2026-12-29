@@ -17,6 +17,8 @@
   "editItem": "编辑商品",
   "itemName": "名称",
   "itemAmount": "数量",
+  "itemUnit": "单位",
+  "noUnit": "无单位",
   "save": "保存",
   "delete": "删除",
   "itemDepartment": "分类",
