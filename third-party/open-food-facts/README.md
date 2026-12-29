@@ -15,7 +15,7 @@ Contains data from Open Food Facts, available under the [Open Database License](
 
 ## Update
 
-`tools/open-food-facts` writes the word files from the current lists of Open Food Facts. Run it after a change of `articles.json`, of `left-out.json` or of the words in `languages`, and after a new language was added:
+`tools/open-food-facts` writes the word files from the current lists of Open Food Facts. Run it after a change of `articles.json`, of `left-out.json` or of the words in `languages`. It only writes files that exist, as the names have to be checked for each language: to use them for another one, add a file for it that holds `{}` first.
 
 ```bash
 curl --create-dirs --output-dir artifacts/open-food-facts --remote-name-all "https://static.openfoodfacts.org/data/taxonomies/{categories,ingredients}.full.json"

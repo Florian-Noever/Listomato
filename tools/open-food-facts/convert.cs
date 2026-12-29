@@ -32,14 +32,16 @@ var entries = selection.EnumerateObject()
     .SelectMany(taxonomy => ReadEntries(taxonomy, ReadJson(Path.Combine(downloads, taxonomy.Name + ".full.json"))))
     .ToArray();
 
-foreach (var code in new EmbeddedCatalogRepository().Languages.Select(language => language.Code))
+foreach (var code in new EmbeddedCatalogRepository().Languages.Select(language => language.Code).Where(code => File.Exists(GetWordFile(code))))
 {
     var words = new WordImport(code, ReadOwnWords(code), ReadNames(leftOut, code)).Collect(entries);
-    WriteWords(Path.Combine(OutputFolder, code + ".json"), words);
+    WriteWords(GetWordFile(code), words);
     Console.WriteLine($"{code}: {words.Sum(article => article.Value.Count)} words for {words.Count} articles");
 }
 
 return 0;
+
+static string GetWordFile(string code) => Path.Combine(OutputFolder, code + ".json");
 
 HashSet<string> ReadOwnWords(string code)
     => [.. ownWordFiles.SelectMany(file => ReadJson(Path.Combine(LanguagesFolder, code, file)).EnumerateObject()).SelectMany(article => article.Value.Texts)];
