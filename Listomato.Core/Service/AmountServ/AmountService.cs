@@ -81,7 +81,7 @@ internal sealed class AmountService : IAmountService
         {
             { Value: null } => amount.Unit ?? "",
             { Value: { } value, Size: { } size } => $"{FormatNumber(value)} {AmountTokenizer.Times} {Format(size)}",
-            { Value: { } value, Unit: { } unit } => FormatNumber(value) + _unitSeparator + GetUnitName(unit, value),
+            { Value: { } value, Unit: { } unit } => FormatUnits(value, unit),
             { Value: { } value } => Fractions.FindSign(value) ?? FormatNumber(value) + AmountTokenizer.Times,
         };
     }
@@ -107,7 +107,12 @@ internal sealed class AmountService : IAmountService
 
     private bool IsKnown(string name) => _matcher.Match(name) is { Kind: < MatchKind.Typo };
 
-    private string GetUnitName(string unit, decimal value) => _units.TryGetValue(unit, out var known) ? known.GetName(Plurals.GetForm(_pluralRule, value)) : unit;
+    private string FormatUnits(decimal value, string unit)
+    {
+        var known = _units.GetValueOrDefault(unit);
+        var (number, name) = (FormatNumber(value), known?.GetName(Plurals.GetForm(_pluralRule, value)) ?? unit);
+        return known is { PrecedesNumber: true } ? name + _unitSeparator + number : number + _unitSeparator + name;
+    }
 
     private string FormatNumber(decimal value) => value.ToString(NumberFormat, CultureInfo.InvariantCulture).Replace(".", _decimalSeparator, StringComparison.Ordinal);
 

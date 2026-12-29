@@ -21,6 +21,9 @@ public sealed record AmountUnit
     /// <summary>Other ways to write it, such as "pck".</summary>
     public IReadOnlyList<string> Also { get; init; } = [];
 
+    /// <summary>Whether the unit stands in front of its number, as in "大さじ2".</summary>
+    public bool PrecedesNumber { get; init; }
+
     /// <summary>Everything the unit can be called, its usual names first.</summary>
     public IEnumerable<string> Names => new[] { One, Few, Many, Other }.OfType<string>().Concat(Also);
 

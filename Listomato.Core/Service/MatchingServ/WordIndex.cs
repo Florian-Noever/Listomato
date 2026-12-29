@@ -184,7 +184,7 @@ internal sealed class WordIndex
             .Select(word => (Word: word, Limit: Math.Min(maxMistakes, GetMistakeLimit(folded, word.Word))))
             .Where(candidate => candidate.Limit > 0 && Math.Abs(candidate.Word.Letters.Length - letters.Length) <= candidate.Limit && IsLikelyMeant(folded, candidate.Word.Folded))
             .Select(candidate => (candidate.Word, candidate.Limit, Mistakes: counter.CountTo(candidate.Word.Letters, candidate.Limit)))
-            .Where(found => found.Mistakes > 0 && found.Mistakes <= found.Limit)
+            .Where(found => found.Mistakes > 0 && found.Mistakes <= found.Limit && HaveSameHan(folded, found.Word.Folded))
             .OrderByDescending(found => GetScore(found.Word, found.Mistakes, letters[0]))
             .Select(found => new CloseWord(found.Word.Word, found.Word.Folded, found.Word.IsReading, found.Mistakes));
     }
@@ -207,6 +207,9 @@ internal sealed class WordIndex
             || (StartAlike(text, word) && (text.Length >= MinLettersForWrongLetter || text.Length != word.Length || HaveSameLetters(text, word)));
 
     private static bool StartAlike(string text, string word) => text[0] == word[0] || (word.Length > 1 && text.AsSpan(0, 2).SequenceEqual([word[1], word[0]]));
+
+    /// <summary>Whether two texts have the same Chinese characters. Input methods offer them as a whole, so none is ever mistyped: "ジップロック大" is a large "ジップロック".</summary>
+    private static bool HaveSameHan(string text, string word) => text.Where(Script.IsHan).SequenceEqual(word.Where(Script.IsHan));
 
     private static bool HaveSameLetters(string text, string word) => text.Order().SequenceEqual(word.Order());
 
