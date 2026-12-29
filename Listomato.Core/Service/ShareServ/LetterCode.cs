@@ -67,13 +67,15 @@ internal sealed class LetterCode
         for (var i = 0; i < text.Length; i++)
         {
             var lower = char.ToLowerInvariant(text[i]);
-            if (!_codes.ContainsKey(lower) || lower is End or SwitchCase or Other)
+            var upper = char.ToUpperInvariant(lower);
+            var isEitherCase = text[i] == lower || text[i] == upper;
+            if (!isEitherCase || !_codes.ContainsKey(lower) || lower is End or SwitchCase or Other)
             {
                 yield return Other;
                 continue;
             }
 
-            if (text[i] != (i == 0 ? char.ToUpperInvariant(lower) : lower))
+            if (text[i] != (i == 0 ? upper : lower))
                 yield return SwitchCase;
             yield return lower;
         }

@@ -26,6 +26,21 @@ public sealed class ListSharingServiceTests
         Assert.Equal(core.Get<IShoppingListService>().Current.Items.SkipLast(1).Select(item => new ParsedEntry(item.Name, item.Amount)), shared.Entries);
     }
 
+    [Theory]
+    [InlineData("WEIẞWURST und Weißbrot")]
+    [InlineData("İçli köfte, ıspanak, ISPANAK")]
+    [InlineData("Φρέσκος ΒΑΣΙΛΙΚΌΣ")]
+    [InlineData("2700 \u212A, 100 \u2126")]
+    [InlineData("ǅungla 𝒳 \0\u0001\u0002")]
+    public async Task Read_LinkWithUnusualLetters_KeepsThem(string name)
+    {
+        var core = await TestCore.StartAsync();
+        core.Get<IShoppingListService>().CreateList(name);
+        Add(core, "Milch");
+
+        Assert.Equal(name, Share(core, core).Name);
+    }
+
     [Fact]
     public async Task Read_LinkFromAnotherLanguage_TranslatesArticlesAndUnits()
     {
