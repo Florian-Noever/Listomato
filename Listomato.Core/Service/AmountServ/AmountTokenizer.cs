@@ -46,7 +46,7 @@ internal static class AmountTokenizer
     private static bool BelongTogether(string text, int index)
     {
         var (before, current) = (text[index - 1], text[index]);
-        if (Fractions.IsSign(before) || (Fractions.IsSign(current) && char.IsDigit(before)))
+        if (Fractions.IsSign(before) || Fractions.IsSign(current))
             return false;
         if (char.IsDigit(before) && Numbers.IsSeparator(current))
             return index + 1 < text.Length && char.IsDigit(text[index + 1]);

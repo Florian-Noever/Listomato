@@ -103,7 +103,7 @@ internal sealed class AmountReader
     /// <summary>Reads the "x2" of "milk x2". Behind a number it is a size, as in "10 x 15".</summary>
     private Amount? ReadCount(List<AmountToken> tokens, ref int end)
     {
-        if (end + 1 >= tokens.Count || !IsTimes(tokens[end]) || !IsDigits(tokens[end + 1]) || IsBehindNumber(tokens, end))
+        if (end + 1 >= tokens.Count || !IsTimes(tokens[end]) || !IsNumeral(tokens[end + 1]) || IsBehindNumber(tokens, end))
             return null;
         if (Numbers.Read(tokens[end + 1].Text) is not { } count || !decimal.IsInteger(count))
             return null;
@@ -138,7 +138,7 @@ internal sealed class AmountReader
         var next = end;
         if (end >= tokens.Count || tokens[end].Text.Length < MinLeadingUnitLength || IsBehindNumber(tokens, end) || ReadUnit(tokens, ref next) is not { } unit)
             return null;
-        if (!(Measures.Contains(unit) || _counters.Contains(unit)) || next >= tokens.Count || !IsDigits(tokens[next]) || ReadNumber(tokens, ref next) is not { } value)
+        if (!(Measures.Contains(unit) || _counters.Contains(unit)) || next >= tokens.Count || !IsNumeral(tokens[next]) || ReadNumber(tokens, ref next) is not { } value)
             return null;
 
         end = next;
@@ -174,7 +174,7 @@ internal sealed class AmountReader
         if (ReadPlainNumber(tokens, ref end) is not { } value)
             return null;
 
-        var isArticle = value == 1 && !IsDigits(tokens[start]);
+        var isArticle = value == 1 && !IsNumeral(tokens[start]);
         var next = end;
         if (isArticle && ReadPlainNumber(tokens, ref next) is < 1 and var part)
         {
@@ -214,7 +214,7 @@ internal sealed class AmountReader
 
     private static bool IsTimes(AmountToken token) => _timesSigns.Contains(token.Text, StringComparer.OrdinalIgnoreCase);
 
-    private static bool IsDigits(AmountToken token) => char.IsDigit(token.Text[0]);
+    private static bool IsNumeral(AmountToken token) => char.IsDigit(token.Text[0]) || Fractions.IsSign(token.Text[0]);
 
-    private static bool IsBehindNumber(List<AmountToken> tokens, int index) => index > 0 && IsDigits(tokens[index - 1]);
+    private static bool IsBehindNumber(List<AmountToken> tokens, int index) => index > 0 && IsNumeral(tokens[index - 1]);
 }
