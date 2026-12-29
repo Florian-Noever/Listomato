@@ -11,7 +11,7 @@ internal sealed class AmountReader
     private static readonly string[] _timesSigns = [AmountTokenizer.Times, "x", "х", "*"];
 
     private readonly JoinedAmounts? _joined;
-    private readonly WordTable<string> _units;
+    private readonly PhraseTable<string> _units;
     private readonly WordTable<AmountUnit> _singleUnits;
     private readonly PhraseTable<decimal> _numbers;
     private readonly PhraseTable<decimal> _additions;
@@ -25,7 +25,7 @@ internal sealed class AmountReader
 
         var amounts = language.Amounts;
         _joined = amounts.JoinsAmounts ? new JoinedAmounts(amounts) : null;
-        _units = new WordTable<string>(language.Rules.DistinguishesAccents);
+        _units = new PhraseTable<string>(GetUnitNames(amounts), language.Rules.DistinguishesAccents);
         _singleUnits = new WordTable<AmountUnit>(language.Rules.DistinguishesAccents);
         _numbers = new PhraseTable<decimal>(amounts.Numbers, language.Rules.DistinguishesAccents);
         _additions = new PhraseTable<decimal>(amounts.Additions, language.Rules.DistinguishesAccents);
@@ -33,14 +33,7 @@ internal sealed class AmountReader
         _connectors = [.. amounts.Connectors.Select(TextFolding.Clean)];
 
         foreach (var unit in amounts.Units)
-        {
             _singleUnits.Add(unit.One, unit);
-            foreach (var name in unit.Names)
-                _units.Add(name, unit.Id);
-        }
-
-        foreach (var counter in amounts.Counters)
-            _units.Add(counter, counter);
         _contractions = new PhraseTable<Amount>(amounts.Contractions.Select(entry => KeyValuePair.Create(entry.Key, ReadAll(entry.Value))), language.Rules.DistinguishesAccents);
     }
 
@@ -57,6 +50,18 @@ internal sealed class AmountReader
 
     /// <summary>Finds a unit that is written out in its singular, such as "Dose".</summary>
     public AmountUnit? FindSingleUnit(AmountToken token) => _singleUnits.TryFind(token.Text, out var unit) ? unit : null;
+
+    /// <summary>Reads a number in front of the name of a unit; <paramref name="end"/> is the token of that name.</summary>
+    public decimal? ReadNumberOfUnit(List<AmountToken> tokens, out int end)
+    {
+        end = 0;
+        var next = 0;
+        if (ReadNumber(tokens, ref next) is not { } value)
+            return null;
+
+        end = next;
+        return ReadUnit(tokens, ref next) is null ? null : value;
+    }
 
     /// <summary>Reads the amount that starts at a token; <paramref name="end"/> is the token behind it.</summary>
     public Amount? Read(List<AmountToken> tokens, int start, out int end)
@@ -157,14 +162,7 @@ internal sealed class AmountReader
     }
 
     /// <summary>Reads the name of a unit and returns its id, which is the word itself for a counter.</summary>
-    private string? ReadUnit(List<AmountToken> tokens, ref int end)
-    {
-        if (end >= tokens.Count || !_units.TryFind(tokens[end].Text, out var unit))
-            return null;
-
-        end++;
-        return unit;
-    }
+    private string? ReadUnit(List<AmountToken> tokens, ref int end) => _units.TryFind(tokens, ref end, out var unit) ? unit : null;
 
     private decimal ReadAddition(List<AmountToken> tokens, ref int end) => _additions.TryFind(tokens, ref end, out var addition) ? addition : 0;
 
@@ -180,6 +178,9 @@ internal sealed class AmountReader
         end++;
         return number;
     }
+
+    private static IEnumerable<KeyValuePair<string, string>> GetUnitNames(AmountRules amounts)
+        => amounts.Units.SelectMany(unit => unit.Names.Select(name => KeyValuePair.Create(name, unit.Id))).Concat(amounts.Counters.Select(counter => KeyValuePair.Create(counter, counter)));
 
     private static bool IsTimes(AmountToken token) => _timesSigns.Contains(token.Text, StringComparer.OrdinalIgnoreCase);
 

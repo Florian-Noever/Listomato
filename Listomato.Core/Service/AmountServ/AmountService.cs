@@ -44,7 +44,10 @@ internal sealed class AmountService : IAmountService
         if (!tokens.Exists(token => Fractions.Find(token.Text) is not null) && _matcher.Match(text) is { Kind: MatchKind.Spelling })
             return new ParsedEntry(text, null);
 
-        return SplitStart(text, tokens) ?? SplitContainer(text, tokens, IsKnown) ?? SplitEnd(text, tokens) ?? SplitLastContainer(text, tokens) ?? new ParsedEntry(text, null);
+        if (SplitStart(text, tokens) is { } split)
+            return SplitBeforeUnit(text, tokens, split.Name) ?? split;
+
+        return SplitContainer(text, tokens, IsKnown) ?? SplitEnd(text, tokens) ?? SplitLastContainer(text, tokens) ?? new ParsedEntry(text, null);
     }
 
     public ParsedEntry SplitUnfinished(string entry)
@@ -116,9 +119,28 @@ internal sealed class AmountService : IAmountService
         if (end == tokens.Count || !tokens[end].IsApart || !char.IsLetter(tokens[end].Text[0]))
             return null;
 
-        var isArticle = amount == new Amount(1, null) && !char.IsDigit(text[0]);
-        return new ParsedEntry(text[tokens[end].Start..], isArticle ? null : amount);
+        return CreateEntry(text[tokens[end].Start..], amount, tokens);
     }
+
+    /// <summary>
+    /// Reads "2 can openers", where the name of a unit belongs to what is wanted. In "2 cans of corn" it does not, even if the catalogue
+    /// knows "can of corn", as that is the same as corn.
+    /// </summary>
+    private ParsedEntry? SplitBeforeUnit(string text, List<AmountToken> tokens, string nameBehindUnit)
+    {
+        if (_reader.ReadNumberOfUnit(tokens, out var start) is not { } count)
+            return null;
+
+        var name = text[tokens[start].Start..];
+        if (_matcher.Match(name) is not { Kind: <= MatchKind.Stem } match || !(_reader.IsConnector(tokens[start + 1]) || StartAlike(match.Word.Text, name)))
+            return null;
+
+        var isSameBehindUnit = match.Word.Use != WordUse.Preferred && _matcher.Match(nameBehindUnit) is { Kind: MatchKind.Spelling } other && other.Word.Article.Id == match.Word.Article.Id;
+        return isSameBehindUnit ? null : CreateEntry(name, new Amount(count, null), tokens);
+    }
+
+    private static ParsedEntry CreateEntry(string name, Amount amount, List<AmountToken> tokens)
+        => new(name, amount == new Amount(1, null) && !char.IsDigit(tokens[0].Text[0]) ? null : amount);
 
     /// <summary>Reads "Dose Mais", which means one, when something wanted follows. Languages with a word like "of" need it: a "can opener" is no can.</summary>
     private ParsedEntry? SplitContainer(string text, List<AmountToken> tokens, Func<string, bool> isWanted)
@@ -161,6 +183,8 @@ internal sealed class AmountService : IAmountService
         var name = text[..last.Start].TrimEnd(_signsBeforeAmount);
         return IsKnown(name) ? new ParsedEntry(name, new Amount(1, unit.Id)) : null;
     }
+
+    private static bool StartAlike(string word, string name) => TextFolding.Fold(word).Split(' ')[0] == TextFolding.Fold(name).Split(' ')[0];
 
     private static bool IsCount(decimal? value) => value is >= 1 and <= MaxBareCount && decimal.IsInteger(value.Value);
 }
