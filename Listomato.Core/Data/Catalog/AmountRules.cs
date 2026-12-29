@@ -30,6 +30,12 @@ public sealed record AmountRules
     /// <summary>What is added to the number or to the unit in front of it, such as "and a half" in "a pound and a half".</summary>
     public IReadOnlyDictionary<string, decimal> Additions { get; init; } = new Dictionary<string, decimal>();
 
+    /// <summary>
+    /// Words that make the number in front of them tell what an article is like, not how much of it is wanted, such as "watt" in "60 watt bulb".
+    /// Some do so with one number only, such as "half price".
+    /// </summary>
+    public IReadOnlyList<string> Properties { get; init; } = [];
+
     /// <summary>Words between an amount and what it is of, such as "of" in "a can of tomatoes"; none when the language has no such word.</summary>
     public required IReadOnlyList<string> Connectors { get; init; }
 

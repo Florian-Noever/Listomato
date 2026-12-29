@@ -20,6 +20,7 @@ internal sealed class AmountReader
     private readonly PhraseTable<decimal> _additions;
     private readonly PhraseTable<Amount> _contractions;
     private readonly PhraseTable<string> _inexact;
+    private readonly PhraseTable<string> _properties;
     private readonly HashSet<string> _connectors;
     private readonly HashSet<string> _counters;
 
@@ -33,7 +34,8 @@ internal sealed class AmountReader
         _singleUnits = new WordTable<AmountUnit>(language.Rules.DistinguishesAccents);
         _numbers = new PhraseTable<decimal>(amounts.Numbers, language.Rules.DistinguishesAccents);
         _additions = new PhraseTable<decimal>(amounts.Additions, language.Rules.DistinguishesAccents);
-        _inexact = new PhraseTable<string>(amounts.Inexact.Select(phrase => KeyValuePair.Create(phrase, phrase)), language.Rules.DistinguishesAccents);
+        _inexact = CreateTable(amounts.Inexact, language.Rules);
+        _properties = CreateTable(amounts.Properties, language.Rules);
         _connectors = [.. amounts.Connectors.Select(TextFolding.Clean)];
         _counters = [.. amounts.Counters];
 
@@ -77,6 +79,10 @@ internal sealed class AmountReader
             : ReadContraction(tokens, ref end) ?? ReadRange(tokens, ref end) ?? ReadCount(tokens, ref end) ?? ReadNumberOfUnits(tokens, ref end) ?? ReadUnitAndNumber(tokens, ref end)
                 ?? ReadUnitAndMore(tokens, ref end);
     }
+
+    /// <summary>Whether a number tells what the article behind it is like, as in "60 watt bulb" and "half price ham"; <paramref name="end"/> is the token behind the number.</summary>
+    public bool IsProperty(List<AmountToken> tokens, int start, int end)
+        => !IsTimes(tokens[end - 1]) && ((_properties.TryFind(tokens, ref end, out _) && end < tokens.Count) || (_properties.TryFind(tokens, ref start, out _) && start < tokens.Count));
 
     private Amount ReadAll(string text)
     {
@@ -208,6 +214,9 @@ internal sealed class AmountReader
         end++;
         return number;
     }
+
+    private static PhraseTable<string> CreateTable(IEnumerable<string> phrases, LanguageRules rules)
+        => new(phrases.Select(phrase => KeyValuePair.Create(phrase, phrase)), rules.DistinguishesAccents);
 
     private static IEnumerable<KeyValuePair<string, string>> GetUnitNames(AmountRules amounts)
         => amounts.Units.SelectMany(unit => unit.Names.Select(name => KeyValuePair.Create(name, unit.Id))).Concat(amounts.Counters.Select(counter => KeyValuePair.Create(counter, counter)));

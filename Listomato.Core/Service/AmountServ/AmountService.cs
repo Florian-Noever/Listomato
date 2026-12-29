@@ -119,16 +119,27 @@ internal sealed class AmountService : IAmountService
     /// <summary>Reads "2 kg Kartoffeln". A number written as a word counts, too, but "eine Gurke" is just a cucumber.</summary>
     private ParsedEntry? SplitStart(string text, List<AmountToken> tokens)
     {
-        if (_reader.Read(tokens, 0, out var end) is not { } amount)
+        if (ReadAmount(tokens, 0, out var end) is not { } amount)
             return null;
 
         while (end < tokens.Count && _reader.IsConnector(tokens[end]))
             end++;
-        if (end == tokens.Count || !tokens[end].IsApart || !char.IsLetter(tokens[end].Text[0]))
-            return null;
 
-        return CreateEntry(text[tokens[end].Start..], amount, tokens);
+        return end < tokens.Count && tokens[end].IsApart && StartsName(text, tokens, end) ? CreateEntry(text[tokens[end].Start..], amount, tokens) : null;
     }
+
+    /// <summary>Reads an amount, unless its number belongs to a name, as in "9V battery", "3.5 % milk" and "60 watt bulb".</summary>
+    private Amount? ReadAmount(List<AmountToken> tokens, int start, out int end)
+    {
+        var amount = _reader.Read(tokens, start, out end);
+        var isBareNumber = amount is { Value: not null, Unit: null, Size: null };
+        return isBareNumber && end < tokens.Count && (!tokens[end].IsApart || !char.IsLetterOrDigit(tokens[end].Text[0]) || _reader.IsProperty(tokens, start, end)) ? null : amount;
+    }
+
+    /// <summary>Whether a name can start at the token. Behind an amount, one with a number is rarely more than another amount.</summary>
+    private bool StartsName(string text, List<AmountToken> tokens, int start)
+        => char.IsLetter(tokens[start].Text[0])
+            || (char.IsDigit(tokens[start].Text[0]) && (ReadAmount(tokens, start, out _) is null || _matcher.Match(text[tokens[start].Start..]) is { Kind: MatchKind.Spelling }));
 
     /// <summary>Reads "2 can openers" and "6 rolls", where the name of a unit belongs to what is wanted.</summary>
     private ParsedEntry? SplitBeforeUnit(string text, List<AmountToken> tokens, string? nameBehindUnit)

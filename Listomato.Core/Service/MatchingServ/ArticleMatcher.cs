@@ -111,20 +111,24 @@ internal sealed class ArticleMatcher : IArticleMatcher
 
     /// <summary>
     /// Takes a phrase apart from the end on that names the article. The parts are groups of words the catalogue knows together, and single
-    /// words, which can be unknown.
+    /// words, which can be unknown. What a preposition starts comes last: "bread with seeds" is bread.
     /// </summary>
     private List<ArticleMatch?> MatchParts(string[] words)
     {
         List<ArticleMatch?> parts = [];
+        List<ArticleMatch?> description = [];
         for (var passed = 0; passed < words.Length;)
         {
             var position = _index.Rules.HeadPosition == HeadPosition.First ? passed : words.Length - 1 - passed;
             var part = MatchPhraseAt(words, position, out var length) ?? MatchWordAt(words, position);
-            parts.Add(part is { Kind: < MatchKind.Part } ? part with { Kind = MatchKind.Part } : part);
             passed += length;
+            if (length == 1 && position > 0 && _index.Rules.Prepositions.Contains(words[position]))
+                (parts, description) = ([], [null, .. parts, .. description]);
+            else
+                parts.Add(part is { Kind: < MatchKind.Part } ? part with { Kind = MatchKind.Part } : part);
         }
 
-        return parts;
+        return [.. parts, .. description];
     }
 
     /// <summary>Finds the longest group of neighbouring words the catalogue knows together. It has to start at the position, or to end there where the last word counts.</summary>

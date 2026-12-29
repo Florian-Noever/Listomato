@@ -6,6 +6,9 @@ public sealed record LanguageRules
     /// <summary>Which of several words names the article.</summary>
     public required HeadPosition HeadPosition { get; init; }
 
+    /// <summary>Where the last word names the article: words behind which it is only described, such as the "with" of "bread with seeds".</summary>
+    public IReadOnlyList<string> Prepositions { get; init; } = [];
+
     /// <summary>Which part names the article where words are written together: the last one of "Tomatensaft"; null when the language keeps them apart.</summary>
     public HeadPosition? CompoundHead { get; init; }
 
