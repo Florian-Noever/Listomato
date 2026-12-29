@@ -19,6 +19,7 @@ internal sealed class WordIndex
     private const int RareWordPopularity = 2;
     private const int MistakePenalty = 9;
     private const int SameFirstLetterBonus = 4;
+    private const char KeySeparator = '#';
 
     public LanguageRules Rules { get; }
 
@@ -77,11 +78,17 @@ internal sealed class WordIndex
     /// <summary>Finds a word by its stem; in a phrase the order of its words does not matter.</summary>
     public CatalogWord? FindStem(string text) => IsOtherWord(text) ? null : _byStem.GetValueOrDefault(StemAll(GetSpelling(text)));
 
-    /// <summary>Brings together what counts as the same entry: another form, another order of the words, or another way to write it.</summary>
+    /// <summary>
+    /// Brings together what counts as the same entry: another form, another order of the words, or another way to write it. Words of
+    /// different articles never do, even if they have the same stem, such as "Pesche" and "Pesce".
+    /// </summary>
     public string GetKey(string text)
     {
-        var spelled = FindSpelling(text) is { } word && (_hasReadings || Rules.DistinguishesAccents) ? TextFolding.Clean(word.Text) : text;
-        return StemAll(GetSpelling(Respell(spelled) ?? spelled));
+        var word = FindSpelling(text);
+        var spelled = word is not null && (_hasReadings || Rules.DistinguishesAccents) ? TextFolding.Clean(word.Text) : text;
+        var stem = StemAll(GetSpelling(Respell(spelled) ?? spelled));
+        var owner = _byStem.GetValueOrDefault(stem);
+        return word is null || owner is null || owner.Article.Id == word.Article.Id ? stem : stem + KeySeparator + word.Article.Id;
     }
 
     /// <summary>Whether the text is a word that others can follow in a compound, such as "tomaten" and "erdbeer".</summary>

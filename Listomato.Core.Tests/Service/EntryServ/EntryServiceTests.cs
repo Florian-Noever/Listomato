@@ -44,6 +44,20 @@ public sealed class EntryServiceTests
         Assert.Equal(["Tomtaen: "], Describe(core));
     }
 
+    [Theory]
+    [InlineData("it", "Pesche", "Pesce")]
+    [InlineData("nl", "Pepers", "Peper")]
+    [InlineData("cs", "Máslo", "Mašle")]
+    public async Task Add_AnotherArticleWithTheSameStem_IsAnItemOfItsOwn(string language, string listed, string name)
+    {
+        var core = await TestCore.StartAsync(language);
+        core.Get<IEntryService>().Add(listed);
+
+        core.Get<IEntryService>().Add(name);
+
+        Assert.Equal([$"{listed}: ", $"{name}: "], Describe(core));
+    }
+
     [Fact]
     public async Task SetChecked_CountsAsAPurchaseOnlyWhenTickedOff()
     {
