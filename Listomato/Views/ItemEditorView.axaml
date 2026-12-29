@@ -26,7 +26,7 @@
                     </TextBox.KeyBindings>
                 </TextBox>
             </Grid>
-            <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+            <Grid ColumnDefinitions="5*,7*" ColumnSpacing="12">
                 <TextBox Text="{Binding AmountText}" PlaceholderText="{Binding Texts.ItemAmount}" AutomationProperties.Name="{Binding Texts.ItemAmount}" TextInputOptions.ReturnKeyType="Done">
                     <TextBox.KeyBindings>
                         <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}"/>

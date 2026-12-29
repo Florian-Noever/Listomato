@@ -116,6 +116,11 @@
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
 
+    <!-- The arrow has a column of its own, which is wider than it needs. -->
+    <Style Selector="ComboBox">
+        <Setter Property="Padding" Value="16,0,-12,0"/>
+    </Style>
+
     <!-- Material3.Avalonia fades the content of a disabled button along with its container, which leaves nothing of it to read. -->
     <Style Selector="Button:disabled /template/ Border#PART_Container, m3c|IconButton:disabled /template/ Border#PART_Container">
         <Setter Property="Background" Value="Transparent"/>
