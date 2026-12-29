@@ -168,6 +168,11 @@
         <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
     </Style>
 
+    <!-- Where people read from right to left, only icons that point somewhere are mirrored. -->
+    <Style Selector="PathIcon:not(.directional), CheckBox">
+        <Setter Property="FlowDirection" Value="LeftToRight"/>
+    </Style>
+
     <Style Selector="PathIcon.muted">
         <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
     </Style>

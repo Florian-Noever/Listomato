@@ -136,6 +136,16 @@ public sealed class MainViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Row_InAMirroredLayout_KeepsItsCheckAsItIs()
+    {
+        AddItems("Milch");
+        _window.FlowDirection = FlowDirection.RightToLeft;
+        HeadlessInput.Render();
+
+        Assert.Equal((FlowDirection.RightToLeft, FlowDirection.LeftToRight), (GetRow().FlowDirection, Find<CheckBox>().Single(box => box.Name == "PART_Box").FlowDirection));
+    }
+
+    [AvaloniaFact]
     public async Task Row_SwipedSlowly_IsDeletedAndDoesNotOpenTheEditor()
     {
         AddItems("Milch");

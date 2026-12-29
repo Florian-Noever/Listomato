@@ -54,7 +54,7 @@
         <StackPanel Classes="sheet" IsVisible="{Binding IsOnSecondPage}">
             <DockPanel HorizontalSpacing="4">
                 <m3c:IconButton DockPanel.Dock="Left" Margin="-12,0,0,0" Command="{Binding GoBackCommand}" AutomationProperties.Name="{Binding Texts.Back}">
-                    <PathIcon Data="{x:Static icons:MaterialSymbols.ArrowBack}"/>
+                    <PathIcon Classes="directional" Data="{x:Static icons:MaterialSymbols.ArrowBack}"/>
                 </m3c:IconButton>
                 <TextBlock Classes="title-large" Text="{Binding Texts.Licences}" VerticalAlignment="Center"/>
             </DockPanel>

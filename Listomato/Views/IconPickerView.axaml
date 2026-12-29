@@ -14,7 +14,7 @@
     <StackPanel Classes="sheet" Spacing="12">
         <DockPanel HorizontalSpacing="4">
             <m3c:IconButton DockPanel.Dock="Left" Margin="-12,0,0,0" Command="{Binding #Root.BackCommand}" AutomationProperties.Name="{Binding Texts.Back}">
-                <PathIcon Data="{x:Static icons:MaterialSymbols.ArrowBack}"/>
+                <PathIcon Classes="directional" Data="{x:Static icons:MaterialSymbols.ArrowBack}"/>
             </m3c:IconButton>
             <Button DockPanel.Dock="Right" Classes="text" Content="{Binding Texts.AutomaticIcon}" Command="{Binding PickCommand}" CommandParameter="{x:Null}"/>
             <TextBlock Classes="title-large" Text="{Binding Texts.ChooseIcon}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
