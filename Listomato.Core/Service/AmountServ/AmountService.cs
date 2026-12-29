@@ -14,6 +14,7 @@ internal sealed class AmountService : IAmountService
     private const int MaxBareCount = 99;
     private const int MinContainerLength = 3;
     private const int SmallUnitsPerLargeUnit = 1000;
+    private const int ClearPopularityLead = 4;
 
     private static readonly char[] _signsBeforeAmount = [.. " (（,،、，:：-–—="];
     private static readonly Dictionary<string, string> _largeUnits = new() { ["g"] = "kg", ["ml"] = "l" };
@@ -125,8 +126,7 @@ internal sealed class AmountService : IAmountService
     }
 
     /// <summary>
-    /// Reads "2 can openers" and "6 rolls", where the name of a unit belongs to what is wanted. In "2 cans of corn" it does not, even if the
-    /// catalogue knows "can of corn", as that is the same as corn.
+    /// Reads "2 can openers" and "6 rolls", where the name of a unit belongs to what is wanted.
     /// </summary>
     private ParsedEntry? SplitBeforeUnit(string text, List<AmountToken> tokens, string? nameBehindUnit)
     {
@@ -139,10 +139,21 @@ internal sealed class AmountService : IAmountService
         if (nameBehindUnit is not null && !(_reader.IsConnector(tokens[start + 1]) || StartAlike(match.Word.Text, name)))
             return null;
 
-        return match.Word.Use != WordUse.Preferred && IsSameArticle(nameBehindUnit, match.Word.Article) ? null : CreateEntry(name, new Amount(count, null), tokens);
+        return nameBehindUnit is not null && IsMeantRather(nameBehindUnit, match.Word) ? null : CreateEntry(name, new Amount(count, null), tokens);
     }
 
-    private bool IsSameArticle(string? name, CatalogArticle article) => name is not null && _matcher.Match(name) is { Kind: MatchKind.Spelling } match && match.Word.Article.Id == article.Id;
+    /// <summary>
+    /// Whether what stands behind a unit is wanted and not both together: "2 cans of corn" are corn, even if the catalogue knows "can of corn",
+    /// and "3 botol susu" are bottles of milk, although "Botol susu" is a baby bottle.
+    /// </summary>
+    private bool IsMeantRather(string name, CatalogWord together)
+    {
+        if (_matcher.Match(name) is not { Kind: MatchKind.Spelling } match)
+            return false;
+
+        var article = match.Word.Article;
+        return article.Id == together.Article.Id ? together.Use != WordUse.Preferred : article.Popularity - together.Article.Popularity >= ClearPopularityLead;
+    }
 
     private static ParsedEntry CreateEntry(string name, Amount amount, List<AmountToken> tokens)
         => new(name, amount == new Amount(1, null) && !char.IsDigit(tokens[0].Text[0]) ? null : amount);
