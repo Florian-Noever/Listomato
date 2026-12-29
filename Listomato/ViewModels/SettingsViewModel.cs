@@ -87,7 +87,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
         Updates = updates;
         VersionText = AppTexts.Fill(texts.Version, AppVersion.Current);
         Themes = [new(AppTheme.System, texts.SystemTheme), new(AppTheme.Light, texts.LightTheme), new(AppTheme.Dark, texts.DarkTheme)];
-        Densities = [new(UiDensity.Compact, texts.CompactDensity), new(UiDensity.Roomy, texts.RoomyDensity)];
+        Densities = [new(UiDensity.Roomy, texts.RoomyDensity), new(UiDensity.Compact, texts.CompactDensity)];
     }
 
     public void Open()

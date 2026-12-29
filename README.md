@@ -11,7 +11,7 @@ A shopping list that recognizes what you type: it completes the word, finds the 
 - **Several lists**: for the supermarket, the DIY store or the next party.
 - **Shared with a link**: a link or a QR code holds everything that is still to buy, so sharing needs no account and no server. Known items show up in the language of whoever opens it. Lines of a message can be pasted or shared with the app as well.
 - **Easy to change**: swipe an item to the left to delete it, with undo, and to the right to edit it. Holding or right-clicking it edits it, too.
-- **German and English**, in the language of the device or the one you choose, with a light and a dark theme, compact or roomy.
+- **German and English**, in the language of the device or the one you choose, with a light and a dark theme, roomy or compact.
 - **Ready for the shop**: the screen can stay on while you walk through the aisles.
 - **Android, web, Windows and Linux** from one code base.
 - **No account, no server**: the list is stored on the device, and the web version works without a network once it was opened.

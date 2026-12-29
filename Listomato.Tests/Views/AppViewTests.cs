@@ -8,6 +8,7 @@ using Listomato.Core.Data.Settings;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
 using Listomato.Data;
+using Listomato.Service.DensityServ;
 using Listomato.Service.UpdateServ;
 using Listomato.ViewModels;
 using Listomato.Views;
@@ -37,6 +38,7 @@ public sealed class AppViewTests : IDisposable
         _window.Close();
         App.ConfigurePlatformServices = null;
         Application.Current?.RequestedThemeVariant = ThemeVariant.Default;
+        new DensityService().Apply(UiDensity.Compact);
     }
 
     [AvaloniaFact]
@@ -63,21 +65,21 @@ public sealed class AppViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Density_Changed_ResizesTheRowsAndBack()
+    public void Density_IsRoomyUntilCompactIsChosen()
     {
         var settings = App.Services.GetRequiredService<ISettingsService>();
         App.Services.GetRequiredService<IShoppingListService>().Add("Milch");
         HeadlessInput.Render();
-        var before = GetRowHeight();
-
-        settings.Update(current => current with { Density = UiDensity.Roomy });
-        HeadlessInput.Render();
         var roomy = GetRowHeight();
+
         settings.Update(current => current with { Density = UiDensity.Compact });
         HeadlessInput.Render();
+        var compact = GetRowHeight();
+        settings.Update(current => current with { Density = UiDensity.Roomy });
+        HeadlessInput.Render();
 
-        Assert.True(roomy > before, $"A roomy row is {roomy} high, a compact one {before}.");
-        Assert.Equal(before, GetRowHeight());
+        Assert.True(roomy > compact, $"A roomy row is {roomy} high, a compact one {compact}.");
+        Assert.Equal(roomy, GetRowHeight());
     }
 
     [AvaloniaFact]

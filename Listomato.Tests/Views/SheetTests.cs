@@ -172,9 +172,9 @@ public sealed class SheetTests : IDisposable
         settings.Density = settings.Densities[^1];
         corrects.IsChecked = false;
 
-        Assert.Equal(("Wie das Gerät", "Wie das Gerät", "Kompakt", true), before);
-        Assert.Equal(["Wie das Gerät", "Deutsch", "English"], settings.Languages.Select(language => language.Name));
-        Assert.Equal(("Dunkel", "Geräumig", false), (settings.Theme.Name, settings.Density.Name, settings.CorrectsMistakes));
+        Assert.Equal(("Wie Gerät", "Wie Gerät", "Geräumig", true), before);
+        Assert.Equal(["Wie Gerät", "Deutsch", "English"], settings.Languages.Select(language => language.Name));
+        Assert.Equal(("Dunkel", "Kompakt", false), (settings.Theme.Name, settings.Density.Name, settings.CorrectsMistakes));
     }
 
     [AvaloniaFact]
