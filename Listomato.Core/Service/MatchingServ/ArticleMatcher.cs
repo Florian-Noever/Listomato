@@ -88,7 +88,7 @@ internal sealed class ArticleMatcher : IArticleMatcher
     private ArticleMatch? MatchHeadOf(string text, string[] words)
     {
         var typo = _index.FindClosest(text);
-        var mistyped = typo is null ? [] : FindMistypedWords(words, typo.Word);
+        var mistyped = typo is null ? [] : FindMistypedWords(words, typo);
         if (mistyped.Any(MeansSomething))
             typo = null;
         if (typo is { Mistakes: 1 } && mistyped.Length > 0)
@@ -102,9 +102,9 @@ internal sealed class ArticleMatcher : IArticleMatcher
     }
 
     /// <summary>Lists the words that differ from those of the phrase that is meant; none when a space is missing or too much.</summary>
-    private static string[] FindMistypedWords(string[] words, CatalogWord phrase)
+    private static string[] FindMistypedWords(string[] words, CloseWord phrase)
     {
-        var meant = TextFolding.Fold(phrase.Text).Split(' ');
+        var meant = phrase.Folded.Split(' ');
         return words.Length == meant.Length ? [.. words.Where((word, position) => TextFolding.Simplify(word) != meant[position])] : [];
     }
 

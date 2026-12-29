@@ -160,7 +160,7 @@ internal sealed class WordIndex
     }
 
     /// <summary>Finds the word that differs least from the text, and of several the most popular one.</summary>
-    public CloseWord? FindClosest(string text) => FindClose(text, MaxMistakes).FirstOrDefault().Close;
+    public CloseWord? FindClosest(string text) => FindClose(text, MaxMistakes).FirstOrDefault();
 
     /// <summary>
     /// Finds the usual word that differs from the text by a single typing mistake, unless this is true for words of several articles.
@@ -169,10 +169,10 @@ internal sealed class WordIndex
     public CatalogWord? FindOnlyMeant(string text)
     {
         var close = FindClose(text, maxMistakes: 1).ToArray();
-        return close.DistinctBy(found => found.Close.Word.Article.Id).Count() == 1 && close[0] is { IsReading: false, Close.Word: { Use: not WordUse.Rare } word } ? word : null;
+        return close.DistinctBy(found => found.Word.Article.Id).Count() == 1 && close[0] is { IsReading: false, Word: { Use: not WordUse.Rare } word } ? word : null;
     }
 
-    private IEnumerable<(CloseWord Close, bool IsReading)> FindClose(string text, int maxMistakes)
+    private IEnumerable<CloseWord> FindClose(string text, int maxMistakes)
     {
         var folded = TextFolding.Simplify(text);
         if (folded.Length is < MinLettersForMistake or > TypoCounter.MaxLength || IsOtherWord(text))
@@ -186,7 +186,7 @@ internal sealed class WordIndex
             .Select(candidate => (candidate.Word, candidate.Limit, Mistakes: counter.CountTo(candidate.Word.Letters, candidate.Limit)))
             .Where(found => found.Mistakes > 0 && found.Mistakes <= found.Limit)
             .OrderByDescending(found => GetScore(found.Word, found.Mistakes, letters[0]))
-            .Select(found => (new CloseWord(found.Word.Word, found.Mistakes), found.Word.IsReading));
+            .Select(found => new CloseWord(found.Word.Word, found.Word.Folded, found.Word.IsReading, found.Mistakes));
     }
 
     /// <summary>How many typing mistakes a text can have and still mean the word. For a rare word it has to be long: "kleine" is no "Kleie".</summary>

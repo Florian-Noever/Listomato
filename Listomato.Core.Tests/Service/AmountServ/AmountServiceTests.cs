@@ -47,7 +47,7 @@ public sealed class AmountServiceTests
     [InlineData("Milch x 2", "Milch", "2×")]
     [InlineData("x2 Milch", "Milch", "2×")]
     [InlineData("Milch - 2 l", "Milch", "2 l")]
-    [InlineData("Mais Dose", "Mais", "1 Dose")]
+    [InlineData("Nudeln Packung", "Nudeln", "1 Packung")]
     [InlineData("7up 1,5 l", "7up", "1,5 l")]
     [InlineData("1/2kg Hackfleisch", "Hackfleisch", "0,5 kg")]
     [InlineData("½kg Hackfleisch", "Hackfleisch", "0,5 kg")]

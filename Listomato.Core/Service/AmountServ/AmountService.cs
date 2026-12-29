@@ -190,7 +190,7 @@ internal sealed class AmountService : IAmountService
         return null;
     }
 
-    /// <summary>Reads "Mais Dose", which means one like "Dose Mais".</summary>
+    /// <summary>Reads "Nudeln Packung", which means one like "Packung Nudeln".</summary>
     private ParsedEntry? SplitLastContainer(string text, List<AmountToken> tokens)
     {
         if (tokens.Count < 2 || _reader.NeedsConnector || tokens[^1] is not { IsApart: true, Text.Length: >= MinContainerLength } last || _reader.FindSingleUnit(last) is not { } unit)
