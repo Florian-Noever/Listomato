@@ -49,7 +49,7 @@ internal sealed class ArticleMatcher : IArticleMatcher
     private ArticleMatch? MatchSpellings(string text)
     {
         var match = MatchText(text);
-        if (match is { Kind: MatchKind.Spelling } || _index.Respell(text) is not { } respelled)
+        if (match is { Kind: MatchKind.Spelling } || _index.IsOtherWord(text) || _index.Respell(text) is not { } respelled)
             return match;
 
         var other = MatchText(respelled);

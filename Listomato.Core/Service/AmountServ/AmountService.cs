@@ -178,7 +178,7 @@ internal sealed class AmountService : IAmountService
         return isWanted(name) ? new ParsedEntry(name, new Amount(1, unit.Id)) : null;
     }
 
-    /// <summary>Reads "Kartoffeln 2 kg" and "Milch 3x". A number alone counts only behind something known, as "Vitamin B 12" is a name.</summary>
+    /// <summary>Reads "Kartoffeln 2 kg" and "Milch 3x". A number alone counts only behind something known, and not behind a letter as in "Vitamin B 12".</summary>
     private ParsedEntry? SplitEnd(string text, List<AmountToken> tokens)
     {
         for (var start = 1; start < tokens.Count; start++)
@@ -188,7 +188,7 @@ internal sealed class AmountService : IAmountService
                 continue;
 
             var isBareNumber = end - start == 1 && (amount.Unit is null || AmountTokenizer.IsRange(amount.Unit));
-            if (!isBareNumber || ((amount.Value is not { } value || IsCount(value)) && _matcher.Match(name) is { Kind: <= MatchKind.Stem }))
+            if (!isBareNumber || ((amount.Value is not { } value || IsCount(value)) && !IsLatinLetter(tokens[start - 1]) && _matcher.Match(name) is { Kind: <= MatchKind.Stem }))
                 return new ParsedEntry(name, amount);
         }
 
@@ -204,6 +204,8 @@ internal sealed class AmountService : IAmountService
         var name = text[..last.Start].TrimEnd(_signsBeforeAmount);
         return _matcher.Match(name) is { Kind: <= MatchKind.Stem } ? new ParsedEntry(name, new Amount(1, unit.Id)) : null;
     }
+
+    private static bool IsLatinLetter(AmountToken token) => token.Text is [var letter] && Script.IsLatin(letter);
 
     private static bool StartAlike(string word, string name) => TextFolding.Fold(word).Split(' ')[0] == TextFolding.Fold(name).Split(' ')[0];
 

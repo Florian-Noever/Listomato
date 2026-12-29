@@ -168,8 +168,8 @@ internal sealed class WordIndex
     /// </summary>
     public CatalogWord? FindOnlyMeant(string text)
     {
-        var close = FindClose(text, maxMistakes: 1).ToArray();
-        return close.DistinctBy(found => found.Word.Article.Id).Count() == 1 && close[0] is { IsReading: false, Word: { Use: not WordUse.Rare } word } ? word : null;
+        CloseWord[] close = [.. FindClose(text, maxMistakes: 1).Where(found => found.Word.Use != WordUse.Rare)];
+        return close.DistinctBy(found => found.Word.Article.Id).Count() == 1 && !close[0].IsReading ? close[0].Word : null;
     }
 
     private IEnumerable<CloseWord> FindClose(string text, int maxMistakes)
