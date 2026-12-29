@@ -57,13 +57,13 @@ internal static class HeadlessInput
     }
 
     /// <summary>Moves a finger from the middle of a control by the given distance, lifts it, and waits until the control has settled.</summary>
-    public static async Task SwipeAsync(Control control, Vector distance, bool isSlow = false)
+    public static async Task SwipeAsync(Control control, Vector distance, bool isSlow = false, int steps = SwipeSteps)
     {
         var (root, start) = Locate(control);
         var finger = root.TouchBegin(start);
-        for (var step = 1; step <= SwipeSteps; step++)
+        for (var step = 1; step <= steps; step++)
         {
-            root.TouchMove(finger, start + distance * step / SwipeSteps);
+            root.TouchMove(finger, start + distance * step / steps);
             await Task.Delay(isSlow ? _slowSwipeStepTime : _swipeStepTime);
             Render();
         }

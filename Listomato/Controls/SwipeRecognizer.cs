@@ -85,7 +85,7 @@ internal sealed class SwipeRecognizer : GestureRecognizer
             return false;
 
         _isSwiping = true;
-        _start += new Vector(movement.X, 0);
+        _start += new Vector(Math.CopySign(StartDistance, movement.X), 0);
         Capture(_pointer);
         return true;
     }

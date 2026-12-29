@@ -130,6 +130,17 @@ public sealed class MainViewTests : IDisposable
         Assert.False(_main.Sheets.IsOpen);
     }
 
+    [AvaloniaFact]
+    public async Task Row_SwipedOnASlowDevice_CountsTheWholeWay()
+    {
+        AddItems("Milch");
+        GetRow().HoldTime = _longerThanAnyTest;
+
+        await HeadlessInput.SwipeAsync(GetRow(), _farLeft, isSlow: true, steps: 2);
+
+        Assert.Empty(GetNames());
+    }
+
     [AvaloniaTheory]
     [InlineData(-60, 0)]
     [InlineData(60, 0)]
