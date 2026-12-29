@@ -108,6 +108,10 @@
         <Setter Property="ClipToBounds" Value="False"/>
     </Style>
 
+    <Style Selector="m3c|SwitchSettingItem /template/ StackPanel > TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
     <Style Selector="ComboBox, ComboBoxItem">
         <Setter Property="Cursor" Value="Hand"/>
     </Style>

@@ -14,7 +14,7 @@
     <Panel>
         <StackPanel Classes="sheet" IsVisible="{Binding !IsOnSecondPage}">
             <TextBlock Classes="title-large" Text="{Binding Texts.Settings}"/>
-            <Grid ColumnDefinitions="*,2*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="20" RowSpacing="12">
                 <TextBlock Classes="body-large" Text="{Binding Texts.Language}" VerticalAlignment="Center"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Texts.Language}">
                     <ComboBox.ItemTemplate>
