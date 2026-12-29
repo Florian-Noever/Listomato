@@ -54,8 +54,12 @@ internal sealed class JoinedAmounts
             return null;
 
         var end = start + unit.Length;
-        return StartsWithName(token.Text, end) ? null : CutAt(token, start, end, end + (FindStart(_additions, token.Text[end..])?.Length ?? 0));
+        var isInName = StartsWithName(token.Text, minLength: start == 0 ? end + 1 : end);
+        return isInName ? null : CutAt(token, start, end, end + MeasureAddition(token.Text[end..]));
     }
+
+    /// <summary>Measures what is added to the unit in front of the text. The "半" of "半熟芝士" is not, as it belongs to a name.</summary>
+    private int MeasureAddition(string text) => FindStart(_additions, text) is { } addition && !StartsWithName(text, addition.Length + 1) ? addition.Length : 0;
 
     /// <summary>Cuts off a unit in front of a number, as in "醤油大さじ2".</summary>
     private IEnumerable<AmountToken> CutMeasure(AmountToken token) => FindEnd(_measures, token.Text) is { } measure ? CutAt(token, token.Text.Length - measure.Length) : [token];
@@ -78,7 +82,7 @@ internal sealed class JoinedAmounts
     private IEnumerable<AmountToken>? CutInexact(AmountToken token)
         => FindEnd(_inexact, token.Text) is { } phrase && !EndsWithName(token.Text, phrase.Length) ? CutAt(token, token.Text.Length - phrase.Length) : null;
 
-    private bool StartsWithName(string text, int minLength) => Enumerable.Range(minLength, text.Length - minLength + 1).Any(length => _names.Contains(text[..length]));
+    private bool StartsWithName(string text, int minLength) => Enumerable.Range(minLength, Math.Max(0, text.Length - minLength + 1)).Any(length => _names.Contains(text[..length]));
 
     private bool EndsWithName(string text, int minLength) => Enumerable.Range(minLength, text.Length - minLength + 1).Any(length => _names.Contains(text[^length..]));
 

@@ -8,9 +8,6 @@ internal sealed class ArticleMatcher : IArticleMatcher
     private const int MinWordLength = 3;
     private const string Hyphen = "-";
 
-    private static readonly HashSet<Department> _preparedFood =
-        [Department.Bakery, Department.Meat, Department.Chilled, Department.Pantry, Department.Sweets, Department.Drinks, Department.Frozen];
-
     private readonly WordIndex _index;
     private readonly WordMatcher _words;
     private readonly Dictionary<string, string> _keys = [];
@@ -153,16 +150,12 @@ internal sealed class ArticleMatcher : IArticleMatcher
     private bool IsFirstPartOfCompound(string word, string next)
         => _index.Rules.CompoundHead == HeadPosition.Last && _index.FindSpelling(word) is null && _index.IsModifier(word) && _words.Match(next) is { Kind: <= MatchKind.Compound };
 
-    /// <summary>
-    /// Finds the first part that is known for sure. In languages that put words together, fruit and vegetables next to other food are its
-    /// flavour: "framboos jam" is jam, and "yogurt strawberry" is yogurt.
-    /// </summary>
+    /// <summary>Finds the first part that is known for sure. In languages that put words together it can be the flavour of the next one: "yogurt strawberry" is yogurt.</summary>
     private ArticleMatch? FindHead(List<ArticleMatch?> parts)
     {
         ArticleMatch[] sure = [.. parts.SkipWhile(part => !IsSure(part)).TakeWhile(IsSure).OfType<ArticleMatch>()];
         var putsWordsTogether = _index.Rules.CompoundHead is not null || _index.Rules.HeadPosition == HeadPosition.Last;
-        var product = putsWordsTogether ? Array.Find(sure, part => part.Word.Article.Department != Department.Produce) : null;
-        return product is not null && _preparedFood.Contains(product.Word.Article.Department) ? product : sure.FirstOrDefault();
+        return sure.ElementAtOrDefault(putsWordsTogether ? Flavours.FindProduct([.. sure.Select(part => part.Word)]) : 0);
     }
 
     private static bool IsSure(ArticleMatch? match) => match is { Kind: <= MatchKind.Compound };

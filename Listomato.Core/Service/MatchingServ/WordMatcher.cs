@@ -67,7 +67,7 @@ internal sealed class WordMatcher
         for (var length = Math.Min(word.Length - 1, MaxPartLength); length > 0; length--)
         {
             var (head, modifier) = headPosition == HeadPosition.First ? (word[..length], word[length..]) : (word[^length..], word[..^length]);
-            if (Script.Measure(modifier) < MinModifierLength || !CanBeHead(head))
+            if (Script.Measure(modifier) < MinModifierLength || !CanBeHead(head) || IsBehindNumber(word, word.Length - length))
                 continue;
 
             if (_index.IsModifier(modifier) && (_index.FindSpelling(head) ?? _index.FindStem(head)) is { } known)
@@ -84,12 +84,18 @@ internal sealed class WordMatcher
     private ArticleMatch? MatchWithin(string text)
     {
         for (var length = Math.Min(text.Length - 1, MaxPartLength); length > 0; length--)
-            foreach (var start in PutHeadFirst(Enumerable.Range(0, text.Length - length + 1)))
-                if (text.Substring(start, length) is var part && CanBeHead(part) && _index.FindSpelling(part) is { } known)
-                    return new ArticleMatch(known, MatchKind.UncertainCompound);
+        {
+            var starts = Enumerable.Range(0, text.Length - length + 1).Where(start => !IsBehindNumber(text, start));
+            CatalogWord[] known = [.. PutHeadFirst(starts).Select(start => text.Substring(start, length)).Where(CanBeHead).Select(_index.FindSpelling).OfType<CatalogWord>()];
+            if (known.Length > 0)
+                return new ArticleMatch(known[Flavours.FindProduct(known)], MatchKind.UncertainCompound);
+        }
 
         return null;
     }
+
+    /// <summary>Whether a part starts behind a number and is a unit for this reason, as "米" is no rice but metres in "数据线2米".</summary>
+    private static bool IsBehindNumber(string text, int start) => start > 0 && char.IsDigit(text[start - 1]);
 
     private IEnumerable<int> PutHeadFirst(IEnumerable<int> positions) => _index.Rules.HeadPosition == HeadPosition.First ? positions : positions.Reverse();
 
