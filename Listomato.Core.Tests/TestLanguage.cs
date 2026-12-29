@@ -36,6 +36,20 @@ internal static class TestLanguage
         return cases;
     }
 
+    /// <summary>Reads lines such as "2 kg potatoes = potatoes | 2 kg" of every language: an entry, and the name and the amount it is split into.</summary>
+    public static TheoryData<string, string, string, string> ReadAmounts(string file)
+    {
+        var amounts = new TheoryData<string, string, string, string>();
+        foreach (var language in _catalog.Languages)
+            foreach (var line in ReadLines(language.Code, file))
+                if (line.Split(['=', '|'], StringSplitOptions.TrimEntries) is [var entry, var name, var amount])
+                    amounts.Add(language.Code, entry, name, amount);
+                else
+                    throw new InvalidDataException($"'{line}' is no entry with its name and amount.");
+
+        return amounts;
+    }
+
     /// <summary>Reads lines that are a text each.</summary>
     public static TheoryData<string, string> ReadTexts(string file)
     {

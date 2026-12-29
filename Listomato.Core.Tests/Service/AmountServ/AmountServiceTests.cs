@@ -57,6 +57,13 @@ public sealed class AmountServiceTests
     [InlineData("milk 3x", "milk", "3×")]
     public void Split_EnglishEntryWithAnAmount_TakesItOff(string entry, string name, string? amount) => AssertSplit(_english, entry, name, amount);
 
+    public static TheoryData<string, string, string, string> Entries => TestLanguage.ReadAmounts("amounts.txt");
+
+    [Theory]
+    [MemberData(nameof(Entries))]
+    public void Split_EntryOfAnyLanguage_TakesTheAmountOff(string language, string entry, string name, string amount)
+        => AssertSplit(Create(language), entry, name, amount.Length == 0 ? null : amount);
+
     [Theory]
     [InlineData("Milch")]
     [InlineData("7up")]
