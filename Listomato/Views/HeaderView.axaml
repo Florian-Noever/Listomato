@@ -15,7 +15,7 @@
             <Grid Classes="header" ColumnDefinitions="*,Auto,Auto">
                 <Button Classes="plain" HorizontalAlignment="Left" Command="{Binding ChooseListCommand}" AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding Texts.Lists}">
                     <StackPanel>
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" HorizontalAlignment="Left">
                             <TextBlock Classes="headline-small" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
                             <PathIcon Grid.Column="1" Classes="muted" Data="{x:Static icons:MaterialSymbols.KeyboardArrowDown}"/>
                         </Grid>
