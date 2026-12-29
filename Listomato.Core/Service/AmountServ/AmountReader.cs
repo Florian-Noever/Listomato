@@ -10,8 +10,8 @@ internal sealed class AmountReader
     /// <summary>A single letter in front of a number can be a size, as in "gloves L 2".</summary>
     private const int MinLeadingUnitLength = 2;
 
-    /// <summary>What is typed for the sign: the Latin and the Cyrillic letter that look like it, and the star.</summary>
-    private static readonly string[] _timesSigns = [AmountTokenizer.Times, "x", "х", "*"];
+    /// <summary>What is typed for "times": its signs, and the Latin and the Cyrillic letter that look like it.</summary>
+    private static readonly HashSet<string> _timesSigns = new([.. AmountTokenizer.TimesSigns.Select(sign => sign.ToString()), "x", "ｘ", "х"], StringComparer.OrdinalIgnoreCase);
 
     private readonly JoinedAmounts? _joined;
     private readonly PhraseTable<string> _units;
@@ -212,7 +212,7 @@ internal sealed class AmountReader
     private static IEnumerable<KeyValuePair<string, string>> GetUnitNames(AmountRules amounts)
         => amounts.Units.SelectMany(unit => unit.Names.Select(name => KeyValuePair.Create(name, unit.Id))).Concat(amounts.Counters.Select(counter => KeyValuePair.Create(counter, counter)));
 
-    private static bool IsTimes(AmountToken token) => _timesSigns.Contains(token.Text, StringComparer.OrdinalIgnoreCase);
+    private static bool IsTimes(AmountToken token) => _timesSigns.Contains(token.Text);
 
     private static bool IsNumeral(AmountToken token) => char.IsDigit(token.Text[0]) || Fractions.IsSign(token.Text[0]);
 

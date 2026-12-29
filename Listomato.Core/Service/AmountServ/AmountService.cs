@@ -16,7 +16,7 @@ internal sealed class AmountService : IAmountService
     private const int SmallUnitsPerLargeUnit = 1000;
     private const int ClearPopularityLead = 4;
 
-    private static readonly char[] _signsBeforeAmount = [.. " (（,،、，:：-–—="];
+    private static readonly char[] _signsBeforeAmount = [.. " (（,،、，:：·・-–—="];
     private static readonly Dictionary<string, string> _largeUnits = new() { ["g"] = "kg", ["ml"] = "l" };
 
     private readonly IArticleMatcher _matcher;
