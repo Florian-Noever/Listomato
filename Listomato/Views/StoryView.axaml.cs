@@ -22,6 +22,7 @@ public sealed partial class StoryView : UserControl
     private const double UnscaledDpi = 96;
 
     private TopLevel? _root;
+    private bool _isSharing;
 
     public StoryView()
     {
@@ -77,8 +78,18 @@ public sealed partial class StoryView : UserControl
 
     private async void OnShare(object? sender, RoutedEventArgs e)
     {
-        if (Story is { } story && this.GetVisualDescendants().OfType<SummaryPictureView>().LastOrDefault() is { } picture)
-            await story.ShareAsync(Draw(picture));
+        if (_isSharing || Story is not { } story || this.GetVisualDescendants().OfType<SummaryPictureView>().LastOrDefault() is not { } picture)
+            return;
+
+        _isSharing = true;
+        try
+        {
+            await story.ShareAsync(await DrawAsync(picture));
+        }
+        finally
+        {
+            _isSharing = false;
+        }
     }
 
     private bool Go(bool isForward)
@@ -96,12 +107,17 @@ public sealed partial class StoryView : UserControl
     }
 
     /// <summary>Draws the picture as a PNG, sharp enough for the screens of others.</summary>
-    private static byte[] Draw(SummaryPictureView picture)
+    private static async Task<byte[]> DrawAsync(SummaryPictureView picture)
     {
         using var bitmap = new RenderTargetBitmap(PixelSize.FromSize(picture.Bounds.Size, PictureScale), new Vector(UnscaledDpi, UnscaledDpi) * PictureScale);
         picture.Classes.Add(SharedClass);
         bitmap.Render(picture);
         picture.Classes.Remove(SharedClass);
+        return await Task.Run(() => Encode(bitmap));
+    }
+
+    private static byte[] Encode(Bitmap bitmap)
+    {
         using var stream = new MemoryStream();
         bitmap.Save(stream, PngBitmapEncoderOptions.Default);
         return stream.ToArray();

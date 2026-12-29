@@ -29,6 +29,8 @@ public sealed class YearReviewTests : IDisposable
 {
     private const int Year = 2027;
 
+    private static readonly TimeSpan _deliveryTime = TimeSpan.FromSeconds(20);
+
     private readonly RecordingPictureService _pictures = new();
     private readonly FixedTimeProvider _clock = new(new DateTimeOffset(Year, 12, 14, 12, 0, 0, TimeSpan.Zero));
     private readonly ServiceProvider _services;
@@ -192,16 +194,32 @@ public sealed class YearReviewTests : IDisposable
     [AvaloniaFact]
     public async Task Story_LastCard_IsSharedAsAPicture()
     {
-        await OpenStoryAsync();
-        for (var card = 1; card < 5; card++)
-            await GoAsync(() => HeadlessInput.Press(_window, PhysicalKey.ArrowRight));
+        await OpenLastCardAsync();
 
         HeadlessInput.Click(FindButton("Bild teilen"));
+        await _pictures.Delivery.WaitAsync(_deliveryTime);
 
         var (name, png) = Assert.Single(_pictures.Pictures);
         using var picture = new Bitmap(new MemoryStream(png));
         Assert.Equal("listomato-2027.png", name);
         Assert.True(picture.PixelSize is { Width: 1092, Height: > 1000 }, $"The picture is {picture.PixelSize}.");
+    }
+
+    [AvaloniaFact]
+    public async Task Story_SharedAgainWhileTheMenuIsOpen_HandsOverOnePictureAndStillListensToTheKeyboard()
+    {
+        var menu = new TaskCompletionSource();
+        _pictures.Menu = menu.Task;
+        await OpenLastCardAsync();
+
+        HeadlessInput.Click(FindButton("Bild teilen"));
+        await _pictures.Delivery.WaitAsync(_deliveryTime);
+        await GoAsync(() => HeadlessInput.Click(FindButton("Bild teilen")));
+        menu.SetResult();
+        await GoAsync(() => HeadlessInput.Press(_window, PhysicalKey.Escape));
+
+        Assert.Single(_pictures.Pictures);
+        Assert.Empty(Find<StoryView>());
     }
 
     [AvaloniaTheory]
@@ -265,6 +283,13 @@ public sealed class YearReviewTests : IDisposable
         await sharing.CopyCommand.ExecuteAsync(null);
 
         Assert.Equal([new DateOnly(Year, 12, 14)], _history.Current.SharingDays);
+    }
+
+    private async Task OpenLastCardAsync()
+    {
+        await OpenStoryAsync();
+        for (var card = 1; card < 5; card++)
+            await GoAsync(() => HeadlessInput.Press(_window, PhysicalKey.ArrowRight));
     }
 
     private static void AssertShows(string[] expected, IEnumerable<string> texts) => Assert.Empty(expected.Except(texts));
