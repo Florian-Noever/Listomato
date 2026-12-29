@@ -7,7 +7,7 @@ Listomato does not collect or transmit any personal data. This applies to the An
 - **Update check:** The desktop apps ask the public GitHub Releases API (`https://api.github.com/repos/Florian-Noever/Listomato/releases/latest`) once at startup whether there is a newer version. The request sends only a `User-Agent` header with the name and version of the app - no personal data, telemetry, or analytics. You can turn it off in the settings. The Android app and the web version perform no update check.
 - **Web version:** It is hosted on GitHub Pages, where GitHub [logs the IP addresses of visitors for security purposes](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). The app itself sends nothing to the server.
 - **No accounts or tracking:** The app has no user accounts, ads, or third-party analytics.
-- **Deleting your data:** Your data is kept until you delete it. Uninstalling the Android app removes everything it has stored, and so does clearing the data of the website in your browser. The desktop apps keep their files in `%APPDATA%\Listomato` on Windows and `~/.config/Listomato` on Linux, also after they are uninstalled, until you delete the folder.
+- **Deleting your data:** Your data is kept until you delete it. Uninstalling the Android app removes everything it has stored on the phone, while a backup made by Android stays in your Google account and can be deleted there. In the web version, clearing the data of the website in your browser removes everything. The desktop apps keep their files in `%APPDATA%\Listomato` on Windows and `~/.config/Listomato` on Linux, also after they are uninstalled, until you delete the folder.
 
 ## Contact
 
