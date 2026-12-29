@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
+using Listomato.Core.Repository.CatalogRepo;
 using Listomato.Core.Service.ShoppingListServ;
 using Listomato.Data;
 using Listomato.Service.BrowserServ;
@@ -173,7 +174,7 @@ public sealed class SheetTests : IDisposable
         corrects.IsChecked = false;
 
         Assert.Equal(("Wie Gerät", "Wie Gerät", "Geräumig", true), before);
-        Assert.Equal(["Wie Gerät", "Deutsch", "English"], settings.Languages.Select(language => language.Name));
+        Assert.Equal(["Wie Gerät", .. _services.GetRequiredService<ICatalogRepository>().Languages.Select(language => language.Name)], settings.Languages.Select(language => language.Name));
         Assert.Equal(("Dunkel", "Kompakt", false), (settings.Theme.Name, settings.Density.Name, settings.CorrectsMistakes));
     }
 
