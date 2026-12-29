@@ -131,8 +131,11 @@ jobs:
       - name: Install the Android workload
         run: dotnet workload install android
 
+      # Its downloads break off now and then, so it gets a second chance.
       - name: Install the Android SDK parts
-        run: dotnet build "$ANDROID_PROJECT" -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSDKLicenses=True -clp:ForceConsoleColor
+        run: |
+          install_parts() { dotnet build "$ANDROID_PROJECT" -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSDKLicenses=True -clp:ForceConsoleColor; }
+          install_parts || install_parts
 
       - name: Publish
         run: dotnet publish "$ANDROID_PROJECT" -c Release -r android-x64 -p:PublishDir="$RUNNER_TEMP/publish/" -clp:ForceConsoleColor
