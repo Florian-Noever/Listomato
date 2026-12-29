@@ -15,6 +15,9 @@ internal sealed class SuggestionService : ISuggestionService
     private const double TypoInFirstLetterScore = 35;
     private const double MistakePenalty = 30;
     private const double PopularityWeight = 10;
+    private const double RareWordPopularityWeight = 4;
+    private const double RareWordPenalty = 20;
+    private const double LongerFormPenalty = 30;
     private const double PreferredWordBonus = 15;
     private const double OwnWordBonus = 50;
     private const double HabitWeight = 25;
@@ -57,13 +60,17 @@ internal sealed class SuggestionService : ISuggestionService
     }
 
     /// <summary>Puts words that start as typed first; only then come the ones that need a typing mistake.</summary>
-    private static List<Suggestion> Rank(IEnumerable<Candidate> candidates, int count)
+    private List<Suggestion> Rank(IEnumerable<Candidate> candidates, int count)
         => [.. candidates
             .OrderBy(candidate => candidate.HasMistakes)
             .ThenByDescending(candidate => candidate.Score)
-            .DistinctBy(candidate => candidate.Identity)
+            .DistinctBy(GetIdentity)
+            .DistinctBy(candidate => _index.GetKey(TextFolding.Clean(candidate.Suggestion.Name)))
             .Select(candidate => candidate.Suggestion)
             .Take(count)];
+
+    /// <summary>Tells what only one suggestion may stand for, which is an article or a kind of it: "Yogurt" and "Yoghurt" are the same, "Vanilla yogurt" is not.</summary>
+    private object GetIdentity(Candidate candidate) => candidate.Word is { } word ? (word.Article, _index.GetKind(word)) : candidate.Suggestion.Name;
 
     /// <summary>Finds entries of the user that the catalogue does not have.</summary>
     private IEnumerable<Candidate> FindOwnWords(string text)
@@ -73,22 +80,22 @@ internal sealed class SuggestionService : ISuggestionService
             var folded = TextFolding.Fold(word.Name);
             var isStart = folded.StartsWith(text, StringComparison.Ordinal);
             if ((isStart || folded.Contains(' ' + text, StringComparison.Ordinal)) && _index.FindSpelling(TextFolding.Clean(word.Name)) is null)
-                yield return new Candidate(new Suggestion(word.Name, null), word.Name, HasMistakes: false, (isStart ? FirstPartScore : LaterPartScore) + OwnWordBonus + GetHabitScore(word));
+                yield return new Candidate(new Suggestion(word.Name, null), Word: null, HasMistakes: false, (isStart ? FirstPartScore : LaterPartScore) + OwnWordBonus + GetHabitScore(word));
         }
     }
 
     private Candidate CreateCandidate(WordStart start)
-        => new(new Suggestion(start.Word.Text, start.Word.Article), start.Word.Article, start.Mistakes > 0, GetScore(start) + GetHabitScore(_vocabulary.Find(start.Word.Text)));
+        => new(new Suggestion(start.Word.Text, start.Word.Article), start.Word, start.Mistakes > 0, GetScore(start) + GetHabitScore(_vocabulary.Find(start.Word.Text)));
 
     private double GetHabitScore(PersonalWord? word) => word is null ? 0 : HabitWeight * Math.Log2(1 + _vocabulary.GetHabit(word));
 
-    private static double GetScore(WordStart start) => GetBaseScore(start) + GetWordScore(start.Word) + GetAccentScore(start.Accents) - start.MissingLetters * MissingLetterPenalty;
+    private static double GetScore(WordStart start) => GetBaseScore(start) + GetWordScore(start) + GetAccentScore(start.Accents) - start.MissingLetters * MissingLetterPenalty;
 
-    private static double GetWordScore(CatalogWord word) => word.Use switch
+    private static double GetWordScore(WordStart start) => start.Word switch
     {
-        WordUse.Preferred => word.Article.Popularity * PopularityWeight + PreferredWordBonus,
-        WordUse.Usual => word.Article.Popularity * PopularityWeight,
-        _ => 0,
+        { Use: WordUse.Preferred, Article: var article } => article.Popularity * PopularityWeight + PreferredWordBonus,
+        { Use: WordUse.Usual, Article: var article } => article.Popularity * PopularityWeight,
+        { Article: var article } => article.Popularity * RareWordPopularityWeight - RareWordPenalty - (start.IsLongerForm ? LongerFormPenalty : 0),
     };
 
     private static double GetAccentScore(AccentFit accents) => accents switch

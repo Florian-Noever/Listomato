@@ -15,6 +15,7 @@ internal sealed class WordIndex
     private const int MinLettersForWrongStart = 7;
     private const int MinLettersForWrongLetter = 5;
     private const int MinModifierLength = 3;
+    private const int MinKindLength = 3;
     private const int PopularityWeight = 2;
     private const int RareWordPopularity = 2;
     private const int MistakePenalty = 9;
@@ -32,6 +33,7 @@ internal sealed class WordIndex
     private readonly SpellingTable _bySpelling;
     private readonly Dictionary<string, CatalogWord> _byStem = [];
     private readonly Dictionary<string, CatalogWord> _byMisspelling;
+    private readonly ILookup<CatalogArticle, string> _usualWords;
     private readonly HashSet<string> _otherWords;
     private readonly HashSet<string> _shortHeads;
     private readonly WordPart[] _parts;
@@ -55,6 +57,7 @@ internal sealed class WordIndex
             _byStem.TryAdd(StemAll(Rules.DistinguishesAccents ? TextFolding.Clean(word.Word.Text) : word.Folded), word.Word);
         }
 
+        _usualWords = _words.Where(word => word.Word.Use != WordUse.Rare && !word.IsReading).ToLookup(word => word.Word.Article, word => word.Folded);
         _byMisspelling = language.Misspellings.ToDictionary(entry => GetSpelling(entry.Key), entry => GetWord(entry.Value));
         _otherWords = [.. language.OtherWords.Select(GetSpelling)];
         _shortHeads = [.. Rules.ShortHeads.Select(head => GetShortSpelling(TextFolding.Clean(head)))];
@@ -90,6 +93,21 @@ internal sealed class WordIndex
         var owner = _byStem.GetValueOrDefault(stem);
         return word is null || owner is null || owner.Article.Id == word.Article.Id ? stem : stem + KeySeparator + word.Article.Id;
     }
+
+    /// <summary>Names what makes a rare word a kind of its article, such as "himbeer" in "Himbeermarmelade"; empty for just another word, such as "Jogurt".</summary>
+    public string GetKind(CatalogWord word)
+    {
+        if (word.Use != WordUse.Rare)
+            return string.Empty;
+
+        var folded = TextFolding.Fold(word.Text);
+        var usual = _usualWords[word.Article].FirstOrDefault(usual => IsPart(folded, usual));
+        var kind = usual is null ? string.Empty : folded.Replace(usual, string.Empty, StringComparison.Ordinal).Trim();
+        return Script.Measure(kind) < MinKindLength ? string.Empty : kind;
+    }
+
+    private bool IsLongerForm(WordPart part)
+        => part is { Position: 0, Word.Use: WordUse.Rare } && _usualWords[part.Word.Article].Any(usual => part.Text.StartsWith(usual, StringComparison.Ordinal));
 
     /// <summary>Whether the text is a word that others can follow in a compound, such as "tomaten" and "erdbeer".</summary>
     public bool IsModifier(string text)
@@ -132,7 +150,7 @@ internal sealed class WordIndex
     {
         var folded = TextFolding.Simplify(text);
         return FindParts(folded)
-            .Select(part => new WordStart(part.Word, part.Text.Length - folded.Length, part.Position == 0, part.Mistakes, Accents: folded == text ? AccentFit.Open : CompareAccents(text, part)))
+            .Select(part => new WordStart(part.Word, part.Text.Length - folded.Length, part.Position == 0, part.Mistakes, Accents: folded == text ? AccentFit.Open : CompareAccents(text, part), IsLongerForm: IsLongerForm(part)))
             .Where(start => start.Accents > AccentFit.Wrong || !Rules.DistinguishesAccents);
     }
 
@@ -210,6 +228,10 @@ internal sealed class WordIndex
 
     /// <summary>Whether two texts have the same Chinese characters. Input methods offer them as a whole, so none is ever mistyped: "ジップロック大" is a large "ジップロック".</summary>
     private static bool HaveSameHan(string text, string word) => text.Where(Script.IsHan).SequenceEqual(word.Where(Script.IsHan));
+
+    /// <summary>Whether a text starts or ends with the word, or has it between others.</summary>
+    private static bool IsPart(string text, string word)
+        => text.StartsWith(word, StringComparison.Ordinal) || text.EndsWith(word, StringComparison.Ordinal) || text.Contains($" {word} ", StringComparison.Ordinal);
 
     private static bool HaveSameLetters(string text, string word) => text.Order().SequenceEqual(word.Order());
 

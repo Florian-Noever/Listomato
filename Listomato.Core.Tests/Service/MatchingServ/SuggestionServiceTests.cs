@@ -57,13 +57,30 @@ public sealed class SuggestionServiceTests
     [Fact]
     public void Suggest_LaterWordOfAPhrase_OffersThePhrase() => Assert.Contains("Pommes frites", _german.Suggest("frit", Count).Select(suggestion => suggestion.Name));
 
-    [Fact]
-    public void Suggest_SeveralWordsOfAnArticle_OffersTheArticleOnce()
+    [Theory]
+    [InlineData("de", "jog", "Joghurt", "Jogurt")]
+    [InlineData("en", "yog", "Yogurt", "Yoghurt")]
+    [InlineData("fr", "confi", "Confiture", "Confitures")]
+    public void Suggest_SeveralWordsForTheSame_OffersOne(string language, string text, string expected, string other)
     {
-        var suggestions = _german.Suggest("tom", 10);
+        var names = Create(language).Suggest(text, LongCount).Select(suggestion => suggestion.Name).ToList();
 
-        Assert.Equal(suggestions.Count, suggestions.Select(suggestion => suggestion.Article).Distinct().Count());
+        Assert.Contains(expected, names);
+        Assert.DoesNotContain(other, names);
     }
+
+    [Theory]
+    [InlineData("de", "pizza sa", "Pizza Salami")]
+    [InlineData("de", "himb", "Himbeermarmelade")]
+    [InlineData("en", "strawb", "Strawberry jam")]
+    [InlineData("fr", "confiture de f", "Confiture de fraises")]
+    [InlineData("ru", "йогурт с", "Йогурт с вишней")]
+    public void Suggest_KindOfAnArticle_OffersIt(string language, string text, string expected)
+        => Assert.Contains(expected, Create(language).Suggest(text, LongCount).Select(suggestion => suggestion.Name));
+
+    [Fact]
+    public void Suggest_SeveralKindsOfAnArticle_OffersEach()
+        => Assert.True(Create("es").Suggest("mermelada de", LongCount).Count(suggestion => suggestion.Article?.Id == "jam") > 1);
 
     [Theory]
     [InlineData("")]

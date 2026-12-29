@@ -9,10 +9,12 @@ namespace Listomato.Core.Service.MatchingServ;
 /// <param name="Mistakes">The typing mistakes in the text.</param>
 /// <param name="HasSameFirstLetter">Whether at least the first letter was typed right.</param>
 /// <param name="Accents">How the accents that were typed go with the word.</param>
+/// <param name="IsLongerForm">Whether it is a rare word that only adds to a usual one of its article, such as "Brotlaib" to "Brot".</param>
 internal readonly record struct WordStart(
     CatalogWord Word,
     int MissingLetters,
     bool IsFirstPart = true,
     int Mistakes = 0,
     bool HasSameFirstLetter = true,
-    AccentFit Accents = AccentFit.Open);
+    AccentFit Accents = AccentFit.Open,
+    bool IsLongerForm = false);

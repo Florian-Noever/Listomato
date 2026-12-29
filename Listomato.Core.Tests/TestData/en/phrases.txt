@@ -1,4 +1,4 @@
-strawberry yogurt = yogurt
+strawberry yogurt = fruit-yogurt
 chopped tomatoes = chopped-tomatoes
 tomatoes chopped = chopped-tomatoes
 milk chocolate = milk-chocolate
@@ -30,7 +30,7 @@ canned tuna = tuna
 vanilla ice cream = ice-cream
 pear juice = juice
 onion soup = soup
-fennel tea = tea
+fennel tea = herbal-tea
 cornbread = bread
 loo roll = toilet-paper
 heavy cream = cream
