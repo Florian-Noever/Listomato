@@ -97,7 +97,7 @@ internal sealed class AmountReader
 
         var start = end++;
         ReadUnit(tokens, ref end);
-        return new Amount(null, string.Join(' ', tokens[start..end].Select(token => token.Text)));
+        return new Amount(null, string.Concat(tokens[start..end].Select((token, index) => index > 0 && token.IsApart ? ' ' + token.Text : token.Text)));
     }
 
     /// <summary>Reads the "x2" of "milk x2". Behind a number it is a size, as in "10 x 15".</summary>

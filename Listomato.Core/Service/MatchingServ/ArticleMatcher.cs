@@ -89,7 +89,7 @@ internal sealed class ArticleMatcher : IArticleMatcher
     {
         var typo = _index.FindClosest(text);
         var mistyped = typo is null ? [] : FindMistypedWords(words, typo.Word);
-        if (!_index.Rules.SeparatesSyllables && mistyped.Any(IsWord))
+        if (mistyped.Any(MeansSomething))
             typo = null;
         if (typo is { Mistakes: 1 } && mistyped.Length > 0)
             return WordMatcher.CreateTypo(typo);
@@ -108,7 +108,9 @@ internal sealed class ArticleMatcher : IArticleMatcher
         return words.Length == meant.Length ? [.. words.Where((word, position) => TextFolding.Simplify(word) != meant[position])] : [];
     }
 
-    private bool IsWord(string text) => _index.FindSpelling(text) is not null || _index.FindStem(text) is not null || _index.IsOtherWord(text);
+    /// <summary>Whether a part of a phrase is a word by itself. For a syllable of a longer word that says little, unless it is known to be something else.</summary>
+    private bool MeansSomething(string text)
+        => _index.IsOtherWord(text) || (!_index.Rules.SeparatesSyllables && (_index.FindSpelling(text) is not null || _index.FindStem(text) is not null));
 
     /// <summary>
     /// Takes a phrase apart from the end on that names the article. The parts are groups of words the catalogue knows together, and single
