@@ -44,6 +44,8 @@ internal sealed class AmountService : IAmountService
         if (!tokens.Exists(token => Fractions.Find(token.Text) is not null) && _matcher.Match(text) is { Kind: MatchKind.Spelling })
             return new ParsedEntry(text, null);
 
+        if (SplitNumberedName(text, tokens) is { } named)
+            return named;
         if (SplitStart(text, tokens) is { } split)
             return SplitBeforeUnit(text, tokens, split.Name) ?? split;
 
@@ -107,6 +109,10 @@ internal sealed class AmountService : IAmountService
     private string GetUnitName(string unit, decimal value) => _units.TryGetValue(unit, out var known) ? known.GetName(Plurals.GetForm(_pluralRule, value)) : unit;
 
     private string FormatNumber(decimal value) => value.ToString(NumberFormat, CultureInfo.InvariantCulture).Replace(".", _decimalSeparator, StringComparison.Ordinal);
+
+    /// <summary>Reads "7 Up 1,5 l", whose first number belongs to the name.</summary>
+    private ParsedEntry? SplitNumberedName(string text, List<AmountToken> tokens)
+        => text.Length > 0 && char.IsDigit(text[0]) && SplitEnd(text, tokens) is { } split && _matcher.Match(split.Name) is { Kind: MatchKind.Spelling } ? split : null;
 
     /// <summary>Reads "2 kg Kartoffeln". A number written as a word counts, too, but "eine Gurke" is just a cucumber.</summary>
     private ParsedEntry? SplitStart(string text, List<AmountToken> tokens)

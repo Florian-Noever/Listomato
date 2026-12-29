@@ -102,9 +102,9 @@ internal sealed class ArticleMatcher : IArticleMatcher
     /// <summary>Finds the word that names the article. A mistake in a single word counts less than one in the whole phrase.</summary>
     private ArticleMatch? MatchHeadOf(string text, string[] words)
     {
-        var closest = _index.FindClosest(text);
-        if (closest is not null && IsMistypedPhrase(words, closest))
-            return CreateTypo(closest);
+        var mistyped = FindMistypedPhrase(text, words);
+        if (mistyped is { Mistakes: 1 } && CountWords(mistyped.Word.Text) == words.Length)
+            return CreateTypo(mistyped);
 
         var possible = words
             .Where((word, position) => position == words.Length - 1 || !IsFirstPartOfCompound(word, words[position + 1]))
@@ -116,16 +116,21 @@ internal sealed class ArticleMatcher : IArticleMatcher
             .ToArray();
         return matches.FirstOrDefault(match => match.Kind <= MatchKind.Compound)
             ?? matches.FirstOrDefault(match => match.Kind == MatchKind.UncertainCompound)
-            ?? CreateTypo(closest)
+            ?? CreateTypo(mistyped)
             ?? matches.FirstOrDefault();
     }
 
-    /// <summary>Whether a phrase has its only mistake in a word that means nothing by itself, such as "olive oyl", which has nothing to do with olives then.</summary>
-    private bool IsMistypedPhrase(string[] words, CloseWord close)
+    /// <summary>Finds the phrase that is meant by one such as "olive oyl". Its mistake has to be in a word that means nothing by itself: "red bears" are no "Red beans".</summary>
+    private CloseWord? FindMistypedPhrase(string text, string[] words)
     {
-        var meant = TextFolding.Fold(close.Word.Text).Split(' ');
-        return close.Mistakes == 1 && words.Length == meant.Length && words.Zip(meant).All(pair => TextFolding.Simplify(pair.First) == pair.Second || !IsWord(pair.First));
+        if (_index.FindClosest(text) is not { } closest)
+            return null;
+
+        var meant = TextFolding.Fold(closest.Word.Text).Split(' ');
+        return words.Length == meant.Length && words.Zip(meant).Any(pair => TextFolding.Simplify(pair.First) != pair.Second && IsWord(pair.First)) ? null : closest;
     }
+
+    private static int CountWords(string text) => text.Count(' ') + 1;
 
     private bool IsWord(string text) => MatchKnown(text) is not null || _index.IsModifier(text) || _index.IsOtherWord(text);
 
