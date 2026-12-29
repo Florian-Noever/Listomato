@@ -23,22 +23,26 @@ internal sealed class SharedListCode
     private const int MaxDecimals = 3;
     private const int ValueGroupBits = 3;
 
+    private readonly TextCode _texts;
     private readonly ShareNumbers _numbers;
     private readonly Dictionary<string, int> _numbersByName;
     private readonly Dictionary<string, string> _namesById;
+    private readonly IReadOnlyList<string> _counters;
 
-    public SharedListCode(ShareNumbers numbers, LanguagePack language)
+    public SharedListCode(ShareCode code, LanguagePack language)
     {
-        _numbers = numbers;
+        _texts = new TextCode(code.LetterCodes);
+        _numbers = code.Numbers;
+        _counters = language.Amounts.Counters;
         _namesById = language.Words.Where(word => word.Use == WordUse.Preferred).ToDictionary(word => word.Article.Id, word => word.Text);
-        _numbersByName = numbers.Articles.Index().ToDictionary(article => _namesById[article.Item], article => article.Index);
+        _numbersByName = _numbers.Articles.Index().ToDictionary(article => _namesById[article.Item], article => article.Index);
     }
 
     public byte[] Write(SharedList list)
     {
         var writer = new BitWriter();
         writer.Write(Version, VersionBits);
-        WriteOptional(writer, list.Name, LetterCode.Write);
+        WriteOptional(writer, list.Name, _texts.Write);
 
         ParsedEntry[] entries = [.. list.Entries.Take(MaxCount)];
         writer.WriteNumber(entries.Length, CountGroupBits);
@@ -55,7 +59,7 @@ internal sealed class SharedListCode
         if (reader.Read(VersionBits) is var version && version > Version)
             throw new ShareLinkException($"The link has version {version}, but the app knows only version {Version}.") { IsFromNewerVersion = true };
 
-        var name = ReadOptional(reader, LetterCode.Read);
+        var name = ReadOptional(reader, _texts.Read);
         var count = reader.ReadNumber(CountGroupBits);
         if (count > MaxCount)
             throw new InvalidDataException($"The list has {count} items.");
@@ -70,13 +74,13 @@ internal sealed class SharedListCode
         if (isKnown)
             WriteArticle(writer, number);
         else
-            LetterCode.Write(writer, entry.Name);
+            _texts.Write(writer, entry.Name);
         WriteOptional(writer, entry.Amount, WriteAmount);
     }
 
     private ParsedEntry ReadEntry(BitReader reader)
     {
-        var name = reader.ReadBit() ? LetterCode.Read(reader) : _namesById[Get(_numbers.Articles, reader.Read(reader.ReadBit() ? ArticleBits : CommonArticleBits))];
+        var name = reader.ReadBit() ? _texts.Read(reader) : _namesById[Get(_numbers.Articles, reader.Read(reader.ReadBit() ? ArticleBits : CommonArticleBits))];
         if (string.IsNullOrWhiteSpace(name))
             throw new InvalidDataException("An item has no name.");
 
@@ -95,7 +99,7 @@ internal sealed class SharedListCode
         writer.WriteBit(amount.Value is not null);
         if (amount.Value is { } value)
             WriteValue(writer, value);
-        WriteOptional(writer, amount.Unit, WriteUnit);
+        WriteOptional(writer, amount.Unit is { } unit && _counters.Contains(unit) ? null : amount.Unit, WriteUnit);
         WriteOptional(writer, amount.Size, WriteAmount);
     }
 
@@ -138,12 +142,12 @@ internal sealed class SharedListCode
         var number = _numbers.Units.Index().FirstOrDefault(known => known.Item == unit, (Index: -1, Item: unit)).Index;
         writer.WriteBit(number < 0);
         if (number < 0)
-            LetterCode.Write(writer, unit);
+            _texts.Write(writer, unit);
         else
             writer.Write(number, UnitBits);
     }
 
-    private string ReadUnit(BitReader reader) => reader.ReadBit() ? LetterCode.Read(reader) : Get(_numbers.Units, reader.Read(UnitBits));
+    private string ReadUnit(BitReader reader) => reader.ReadBit() ? _texts.Read(reader) : Get(_numbers.Units, reader.Read(UnitBits));
 
     private static string Get(IReadOnlyList<string> names, int number) => number < names.Count ? names[number] : throw new InvalidDataException($"The number {number} is unknown.");
 

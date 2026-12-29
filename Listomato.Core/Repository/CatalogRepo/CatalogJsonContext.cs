@@ -8,9 +8,12 @@ namespace Listomato.Core.Repository.CatalogRepo;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UseStringEnumConverter = true)]
 [JsonSerializable(typeof(Dictionary<string, ArticleEntry>))]
+[JsonSerializable(typeof(Dictionary<string, int>))]
 [JsonSerializable(typeof(Dictionary<string, string[]>))]
 [JsonSerializable(typeof(Dictionary<string, string>))]
 [JsonSerializable(typeof(string[]))]
+[JsonSerializable(typeof(string[][]))]
+[JsonSerializable(typeof(LanguageInfo[]))]
 [JsonSerializable(typeof(LanguageRules))]
 [JsonSerializable(typeof(ShareNumbers))]
 [JsonSerializable(typeof(AmountRules))]

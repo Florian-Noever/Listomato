@@ -15,19 +15,24 @@ internal sealed class AmountService : IAmountService
     private const int MinContainerLength = 3;
     private const int SmallUnitsPerLargeUnit = 1000;
 
+    private static readonly char[] _signsBeforeAmount = [.. " (（,،、，:："];
     private static readonly Dictionary<string, string> _largeUnits = new() { ["g"] = "kg", ["ml"] = "l" };
 
     private readonly IArticleMatcher _matcher;
     private readonly AmountReader _reader;
     private readonly Dictionary<string, AmountUnit> _units;
     private readonly string _decimalSeparator;
+    private readonly PluralRule _pluralRule;
+    private readonly string _unitSeparator;
 
     public AmountService(LanguagePack language, IArticleMatcher matcher)
     {
         _matcher = matcher;
-        _reader = new AmountReader(language.Amounts);
+        _reader = new AmountReader(language);
         _units = language.Amounts.Units.ToDictionary(unit => unit.Id);
         _decimalSeparator = language.Amounts.DecimalSeparator;
+        _pluralRule = language.Amounts.PluralRule;
+        _unitSeparator = language.Amounts.SeparatesUnits ? " " : "";
     }
 
     public ParsedEntry Split(string entry)
@@ -35,7 +40,7 @@ internal sealed class AmountService : IAmountService
         ArgumentNullException.ThrowIfNull(entry);
 
         var text = Fractions.WriteSigns(entry.Trim());
-        var tokens = AmountTokenizer.Read(text);
+        var tokens = _reader.ReadTokens(text);
         if (!tokens.Exists(token => Fractions.Find(token.Text) is not null) && _matcher.Match(text) is { Kind: MatchKind.Spelling })
             return new ParsedEntry(text, null);
 
@@ -47,7 +52,7 @@ internal sealed class AmountService : IAmountService
         ArgumentNullException.ThrowIfNull(entry);
 
         var text = Fractions.WriteSigns(entry.Trim());
-        var tokens = AmountTokenizer.Read(text);
+        var tokens = _reader.ReadTokens(text);
         return SplitStart(text, tokens) ?? SplitContainer(text, tokens, static _ => true) ?? new ParsedEntry(text, null);
     }
 
@@ -55,7 +60,7 @@ internal sealed class AmountService : IAmountService
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        var tokens = AmountTokenizer.Read(Fractions.WriteSigns(text));
+        var tokens = _reader.ReadTokens(Fractions.WriteSigns(text));
         if (tokens.Count == 0)
             return null;
 
@@ -70,7 +75,7 @@ internal sealed class AmountService : IAmountService
         {
             { Value: null } => amount.Unit ?? "",
             { Value: { } value, Size: { } size } => $"{FormatNumber(value)} {AmountTokenizer.Times} {Format(size)}",
-            { Value: { } value, Unit: { } unit } => $"{FormatNumber(value)} {GetUnitName(unit, value)}",
+            { Value: { } value, Unit: { } unit } => FormatNumber(value) + _unitSeparator + GetUnitName(unit, value),
             { Value: { } value } => Fractions.FindSign(value) ?? FormatNumber(value) + AmountTokenizer.Times,
         };
     }
@@ -96,13 +101,7 @@ internal sealed class AmountService : IAmountService
 
     private bool IsKnown(string name) => _matcher.Match(name) is { Kind: < MatchKind.Typo };
 
-    private string GetUnitName(string unit, decimal value)
-    {
-        if (!_units.TryGetValue(unit, out var known))
-            return unit;
-
-        return value == 1 ? known.One : known.Many ?? known.One;
-    }
+    private string GetUnitName(string unit, decimal value) => _units.TryGetValue(unit, out var known) ? known.GetName(Plurals.GetForm(_pluralRule, value)) : unit;
 
     private string FormatNumber(decimal value) => value.ToString(NumberFormat, CultureInfo.InvariantCulture).Replace(".", _decimalSeparator, StringComparison.Ordinal);
 
@@ -144,7 +143,7 @@ internal sealed class AmountService : IAmountService
             if (!tokens[start].IsApart || _reader.Read(tokens, start, out var end) is not { } amount || end != tokens.Count)
                 continue;
 
-            var name = text[..tokens[start].Start].Trim().TrimEnd('(', ',', ':', ' ');
+            var name = text[..tokens[start].Start].TrimEnd(_signsBeforeAmount);
             var isBareNumber = end - start == 1 && amount.Unit is null;
             if (!isBareNumber || (IsCount(amount.Value) && _matcher.Match(name) is { Kind: <= MatchKind.Stem }))
                 return new ParsedEntry(name, amount);

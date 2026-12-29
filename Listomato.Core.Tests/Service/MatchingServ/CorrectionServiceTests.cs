@@ -34,5 +34,5 @@ public sealed class CorrectionServiceTests
     public void Correct_NoMistake_LeavesItAsItIs(string text) => Assert.Null(_german.Correct(text));
 
     private static CorrectionService Create(string language)
-        => new(TestLanguage.CreateIndex(language), new ArticleMatcher(TestLanguage.CreateIndex(language)), new NoVocabulary());
+        => new(TestLanguage.GetIndex(language), new ArticleMatcher(TestLanguage.GetIndex(language)), new NoVocabulary());
 }

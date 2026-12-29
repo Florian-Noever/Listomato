@@ -32,7 +32,7 @@ var entries = selection.EnumerateObject()
     .SelectMany(taxonomy => ReadEntries(taxonomy, ReadJson(Path.Combine(downloads, taxonomy.Name + ".full.json"))))
     .ToArray();
 
-foreach (var code in new EmbeddedCatalogRepository().LanguageCodes)
+foreach (var code in new EmbeddedCatalogRepository().Languages.Select(language => language.Code))
 {
     var words = new WordImport(code, ReadOwnWords(code), ReadNames(leftOut, code)).Collect(entries);
     WriteWords(Path.Combine(OutputFolder, code + ".json"), words);

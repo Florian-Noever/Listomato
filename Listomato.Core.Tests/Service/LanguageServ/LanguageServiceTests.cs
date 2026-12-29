@@ -12,11 +12,15 @@ public sealed class LanguageServiceTests
     [InlineData("de", "en", "en")]
     [InlineData("fr", "de", "de")]
     [InlineData("de", "xx", "en")]
+    [InlineData("de-AT", null, "de")]
+    [InlineData("DE-de", null, "de")]
+    [InlineData("xx de-CH", null, "de")]
+    [InlineData("", null, "en")]
     public async Task Code_IsTheOneOfTheSettingsOrTheDeviceIfTheAppIsTranslatedToIt(string device, string? setting, string expected)
     {
         var core = await TestCore.StartAsync(device);
         core.Get<ISettingsService>().Update(settings => settings with { Language = setting });
 
-        Assert.Equal(expected, (await core.RestartAsync()).Get<ILanguageService>().Code);
+        Assert.Equal(expected, (await core.RestartAsync()).Get<ILanguageService>().Language.Code);
     }
 }

@@ -8,10 +8,14 @@ public sealed class EmbeddedCatalogRepositoryTests
 {
     private static readonly EmbeddedCatalogRepository _catalog = new();
 
-    public static TheoryData<string> LanguageCodes => [.. _catalog.LanguageCodes];
+    public static TheoryData<string> LanguageCodes => TestLanguage.Codes;
 
     [Fact]
-    public void LanguageCodes_OfTheShippedCatalogue_AreGermanAndEnglish() => Assert.Equal(["de", "en"], _catalog.LanguageCodes.Order());
+    public void Languages_OfTheShippedCatalogue_HaveCodesAndNamesOfTheirOwn()
+    {
+        Assert.Distinct(_catalog.Languages.SelectMany(language => language.Also.Append(language.Code)));
+        Assert.Distinct(_catalog.Languages.Select(language => language.Name));
+    }
 
     [Theory]
     [MemberData(nameof(LanguageCodes))]

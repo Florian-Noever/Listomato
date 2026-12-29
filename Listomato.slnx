@@ -6,5 +6,4 @@
   <Project Path="Listomato.Desktop/Listomato.Desktop.csproj" />
   <Project Path="Listomato.Tests/Listomato.Tests.csproj" />
   <Project Path="Listomato/Listomato.csproj" />
-  <Project Path="third-party/Snowball/Snowball.csproj" />
 </Solution>

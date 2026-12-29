@@ -45,7 +45,7 @@ public static class ServiceCollectionExtensions
             // language and word recognition
             services.AddSingleton<ISystemLanguageProvider, CultureLanguageProvider>();
             services.AddSingleton<ILanguageService, LanguageService>();
-            services.AddSingleton(provider => provider.GetRequiredService<ICatalogRepository>().LoadLanguage(provider.GetRequiredService<ILanguageService>().Code));
+            services.AddSingleton(provider => provider.GetRequiredService<ICatalogRepository>().LoadLanguage(provider.GetRequiredService<ILanguageService>().Language.Code));
             services.AddSingleton<WordIndex>();
             services.AddSingleton<IArticleMatcher, ArticleMatcher>();
             services.AddSingleton<ISuggestionService, SuggestionService>();

@@ -44,7 +44,7 @@ public sealed class ListSharingServiceTests
     [Fact]
     public async Task Link_OfTheFirstVersion_NeverChanges()
     {
-        const string link = Address + "H4zWwUGty31JgAAmycC4NQxJ4J3DTjN8Yl8lugaG-luOOvTce84Kb9g140RNIx4UgvW27VYYHH971t4JvP-EgMQ";
+        const string link = Address + "GHjNbBQa3LfUmAACbJwKGDUMSeCdw04zfGJQ8lugaG-luOOvTce84KbD2DXjRE0jHhSCD1tu1WGBx_e9beCbz_hI2Q";
         var core = await TestCore.StartAsync();
         core.Get<IShoppingListService>().CreateList("Wocheneinkauf");
         Add(core, "Tomaten", "2,5 kg Kartoffeln", "6 x 1,5 l Mineralwasser", "ein paar Zaubertränke für Oma", "2 Dosen Mais", "Schuhcreme (schwarz)");

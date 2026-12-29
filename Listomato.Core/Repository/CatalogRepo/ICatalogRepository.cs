@@ -8,10 +8,11 @@ public interface ICatalogRepository
     /// <summary>All articles, those of a department together.</summary>
     IReadOnlyList<CatalogArticle> Articles { get; }
 
-    /// <summary>The two-letter codes of the languages the catalogue has words for.</summary>
-    IReadOnlyList<string> LanguageCodes { get; }
+    /// <summary>The languages the catalogue has words for.</summary>
+    IReadOnlyList<LanguageInfo> Languages { get; }
 
+    /// <summary>Loads the words and rules of a language by its code, such as "de" or "pt-BR".</summary>
     LanguagePack LoadLanguage(string code);
 
-    ShareNumbers LoadShareNumbers();
+    ShareCode LoadShareCode();
 }

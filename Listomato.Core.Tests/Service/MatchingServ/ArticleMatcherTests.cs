@@ -5,28 +5,20 @@ namespace Listomato.Core.Tests.Service.MatchingServ;
 
 public sealed class ArticleMatcherTests
 {
-    private static readonly ArticleMatcher _german = new(TestLanguage.CreateIndex(TestLanguage.German));
-    private static readonly ArticleMatcher _english = new(TestLanguage.CreateIndex(TestLanguage.English));
+    private static readonly ArticleMatcher _german = Create(TestLanguage.German);
 
-    public static TheoryData<string, string[]> GermanTypos => TestLanguage.ReadCases(TestLanguage.German, "typos.txt");
-    public static TheoryData<string, string[]> GermanPhrases => TestLanguage.ReadCases(TestLanguage.German, "phrases.txt");
-    public static TheoryData<string> GermanUnknownWords => [.. TestLanguage.ReadLines(TestLanguage.German, "unknown.txt")];
-    public static TheoryData<string, string[]> EnglishTypos => TestLanguage.ReadCases(TestLanguage.English, "typos.txt");
-    public static TheoryData<string, string[]> EnglishPhrases => TestLanguage.ReadCases(TestLanguage.English, "phrases.txt");
+    public static TheoryData<string, string, string[]> Typos => TestLanguage.ReadCases("typos.txt");
+    public static TheoryData<string, string, string[]> Phrases => TestLanguage.ReadCases("phrases.txt");
+    public static TheoryData<string, string> UnknownWords => TestLanguage.ReadTexts("unknown.txt");
 
     [Theory]
-    [MemberData(nameof(GermanTypos))]
-    [MemberData(nameof(GermanPhrases))]
-    public void Match_GermanEntry_FindsTheArticle(string text, string[] expected) => AssertArticle(expected, _german.Match(text));
+    [MemberData(nameof(Typos))]
+    [MemberData(nameof(Phrases))]
+    public void Match_Entry_FindsTheArticle(string language, string text, string[] expected) => AssertArticle(expected, Create(language).Match(text));
 
     [Theory]
-    [MemberData(nameof(EnglishTypos))]
-    [MemberData(nameof(EnglishPhrases))]
-    public void Match_EnglishEntry_FindsTheArticle(string text, string[] expected) => AssertArticle(expected, _english.Match(text));
-
-    [Theory]
-    [MemberData(nameof(GermanUnknownWords))]
-    public void Match_WordOutsideTheCatalogue_FindsNothing(string text) => Assert.Null(_german.Match(text));
+    [MemberData(nameof(UnknownWords))]
+    public void Match_WordOutsideTheCatalogue_FindsNothing(string language, string text) => Assert.Null(Create(language).Match(text)?.Word.Text);
 
     [Theory]
     [InlineData("Radichio", "endive")]
@@ -62,6 +54,8 @@ public sealed class ArticleMatcherTests
 
     [Fact]
     public void Match_VeryLongText_FindsNothing() => Assert.Null(_german.Match(new string('x', 500)));
+
+    private static ArticleMatcher Create(string language) => new(TestLanguage.GetIndex(language));
 
     private static void AssertArticle(string[] expected, ArticleMatch? match)
     {

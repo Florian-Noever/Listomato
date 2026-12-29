@@ -14,25 +14,42 @@ internal static class TestLanguage
 
     private static readonly EmbeddedCatalogRepository _catalog = new();
     private static readonly ConcurrentDictionary<string, LanguagePack> _languages = new();
+    private static readonly ConcurrentDictionary<string, WordIndex> _indexes = new();
+
+    public static TheoryData<string> Codes => [.. _catalog.Languages.Select(language => language.Code)];
 
     public static LanguagePack Load(string language) => _languages.GetOrAdd(language, _catalog.LoadLanguage);
 
-    /// <summary>Builds an index of its own for every caller, as the stemmer in it is not safe to share between tests that run at the same time.</summary>
-    public static WordIndex CreateIndex(string language) => new(Load(language));
+    public static WordIndex GetIndex(string language) => _indexes.GetOrAdd(language, code => new WordIndex(Load(code)));
 
-    /// <summary>Reads lines such as "Tomte = tomato": what is typed, and the ids of the articles that are right for it.</summary>
-    public static TheoryData<string, string[]> ReadCases(string language, string file)
+    /// <summary>Reads lines such as "Tomte = tomato" of every language: what is typed, and the ids of the articles that are right for it.</summary>
+    public static TheoryData<string, string, string[]> ReadCases(string file)
     {
-        var cases = new TheoryData<string, string[]>();
-        foreach (var line in ReadLines(language, file))
-        {
-            var parts = line.Split('=', StringSplitOptions.TrimEntries);
-            cases.Add(parts[0], parts[1].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
-        }
+        var cases = new TheoryData<string, string, string[]>();
+        foreach (var language in _catalog.Languages)
+            foreach (var line in ReadLines(language.Code, file))
+            {
+                var parts = line.Split('=', StringSplitOptions.TrimEntries);
+                cases.Add(language.Code, parts[0], parts[1].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+            }
 
         return cases;
     }
 
-    public static string[] ReadLines(string language, string file)
-        => File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "TestData", language, file));
+    /// <summary>Reads lines that are a text each.</summary>
+    public static TheoryData<string, string> ReadTexts(string file)
+    {
+        var texts = new TheoryData<string, string>();
+        foreach (var language in _catalog.Languages)
+            foreach (var line in ReadLines(language.Code, file))
+                texts.Add(language.Code, line);
+
+        return texts;
+    }
+
+    private static string[] ReadLines(string language, string file)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "TestData", language, file);
+        return File.Exists(path) ? File.ReadAllLines(path) : [];
+    }
 }

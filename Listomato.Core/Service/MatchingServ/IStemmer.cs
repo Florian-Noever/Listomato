@@ -1,7 +1,7 @@
 namespace Listomato.Core.Service.MatchingServ;
 
+/// <summary>Reduces the forms of a word to what they have in common, which need not be a word itself.</summary>
 internal interface IStemmer
 {
-    /// <summary>Reduces a folded word to the part its forms share, such as "tomaten" and "tomate" to "tomat".</summary>
     string Stem(string word);
 }

@@ -2,83 +2,86 @@ using System.Text;
 
 namespace Listomato.Core.Service.ShareServ;
 
-/// <summary>
-/// Writes text with few bits for the letters that are frequent in shopping lists, about five per letter in all. It is a canonical
-/// Huffman code made from the German and English words of the catalogue. Links in use depend on it, so it never changes.
-/// </summary>
-internal static class LetterCode
+/// <summary>Writes text with few bits for the frequent letters of a script. It is a canonical Huffman code, which its characters by their number of bits define.</summary>
+internal sealed class LetterCode
 {
     private const char End = '\0';
     private const char SwitchCase = '\u0001';
     private const char Other = '\u0002';
     private const int OtherBits = 16;
 
-    /// <summary>The characters by the number of bits they take.</summary>
-    private static readonly string[] _charactersByBits =
-    [
-        "", "", "", "e", $"ailnrst{End}", "bchkmopu", " dfg", $"wzü{SwitchCase}", "vyäö", "-jß", "qx", "%,0135", $"!&'()+./246789:?×èé{Other}",
-    ];
+    private readonly IReadOnlyList<string> _charactersByBits;
+    private readonly Dictionary<char, (int Code, int Bits)> _codes;
 
-    private static readonly Dictionary<char, (int Code, int Bits)> _codes = CreateCodes();
-
-    public static void Write(BitWriter writer, string text)
+    /// <param name="charactersByBits">The characters by the number of bits they take, among them the signs for the end, a change of case and a character that is not in the code.</param>
+    public LetterCode(IReadOnlyList<string> charactersByBits)
     {
-        var isUpperExpected = true;
-        foreach (var character in text)
-        {
-            WriteCharacter(writer, character, isUpperExpected);
-            isUpperExpected = false;
-        }
-
-        WriteCode(writer, End);
+        _charactersByBits = charactersByBits;
+        _codes = CreateCodes(charactersByBits);
     }
 
-    public static string Read(BitReader reader)
+    /// <summary>How many bits the text takes.</summary>
+    public int Measure(string text) => GetSigns(text).Sum(sign => _codes[sign].Bits + (sign == Other ? OtherBits : 0));
+
+    public void Write(BitWriter writer, string text)
+    {
+        var position = 0;
+        foreach (var sign in GetSigns(text))
+        {
+            var (code, bits) = _codes[sign];
+            writer.Write(code, bits);
+            if (sign == SwitchCase)
+                continue;
+            if (sign == Other)
+                writer.Write(text[position], OtherBits);
+            position++;
+        }
+    }
+
+    public string Read(BitReader reader)
     {
         var text = new StringBuilder();
         while (true)
         {
-            var character = ReadCode(reader);
-            if (character == End)
+            var sign = ReadSign(reader);
+            if (sign == End)
                 return text.ToString();
 
             var isUpper = text.Length == 0;
-            if (character == SwitchCase)
+            if (sign == SwitchCase)
             {
                 isUpper = !isUpper;
-                character = ReadCode(reader);
+                sign = ReadSign(reader);
             }
 
-            if (character == Other)
+            if (sign == Other)
                 text.Append((char)reader.Read(OtherBits));
             else
-                text.Append(isUpper ? char.ToUpperInvariant(character) : character);
+                text.Append(isUpper ? char.ToUpperInvariant(sign) : sign);
         }
     }
 
-    /// <summary>A text is expected to start with a capital letter and to go on in lower case; other letters take a sign in front.</summary>
-    private static void WriteCharacter(BitWriter writer, char character, bool isUpperExpected)
+    /// <summary>Lists what is written for a text. It is expected to start with a capital letter and to go on in lower case; other letters take a sign in front.</summary>
+    private IEnumerable<char> GetSigns(string text)
     {
-        var lower = char.ToLowerInvariant(character);
-        if (!_codes.ContainsKey(lower) || lower is End or SwitchCase or Other)
+        for (var i = 0; i < text.Length; i++)
         {
-            WriteCode(writer, Other);
-            writer.Write(character, OtherBits);
-            return;
+            var lower = char.ToLowerInvariant(text[i]);
+            if (!_codes.ContainsKey(lower) || lower is End or SwitchCase or Other)
+            {
+                yield return Other;
+                continue;
+            }
+
+            if (text[i] != (i == 0 ? char.ToUpperInvariant(lower) : lower))
+                yield return SwitchCase;
+            yield return lower;
         }
 
-        if (character != (isUpperExpected ? char.ToUpperInvariant(lower) : lower))
-            WriteCode(writer, SwitchCase);
-        WriteCode(writer, lower);
+        yield return End;
     }
 
-    private static void WriteCode(BitWriter writer, char character)
-    {
-        var (code, bits) = _codes[character];
-        writer.Write(code, bits);
-    }
-
-    private static char ReadCode(BitReader reader)
+    private char ReadSign(BitReader reader)
     {
         var code = 0;
         var first = 0;
@@ -94,13 +97,13 @@ internal static class LetterCode
         throw new InvalidDataException("The data holds an unknown letter.");
     }
 
-    private static Dictionary<char, (int Code, int Bits)> CreateCodes()
+    private static Dictionary<char, (int Code, int Bits)> CreateCodes(IReadOnlyList<string> charactersByBits)
     {
         var codes = new Dictionary<char, (int, int)>();
         var code = 0;
-        for (var bits = 1; bits < _charactersByBits.Length; bits++)
+        for (var bits = 1; bits < charactersByBits.Count; bits++)
         {
-            foreach (var character in _charactersByBits[bits])
+            foreach (var character in charactersByBits[bits])
                 codes[character] = (code++, bits);
             code <<= 1;
         }

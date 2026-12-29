@@ -40,12 +40,14 @@ internal sealed class CorrectionService : ICorrectionService
         if (!IsMistaken(word) || FindMeant(word) is not { } meant)
             return word;
 
-        return char.IsLower(word[0]) && !_index.Rules.CapitalizesNouns ? char.ToLowerInvariant(meant.Text[0]) + meant.Text[1..] : meant.Text;
+        return char.IsLower(word[0]) && !_index.Rules.CapitalizesNouns ? ToLower(meant.Text[0]) + meant.Text[1..] : meant.Text;
     }
+
+    private char ToLower(char letter) => _index.Rules.SmallLetters.TryGetValue(letter, out var small) ? small : char.ToLowerInvariant(letter);
 
     private CatalogWord? FindMeant(string text)
     {
-        var folded = TextFolding.Fold(text);
-        return _index.FindMisspelling(folded) ?? (folded.Length < MinLength ? null : _index.FindOnlyMeant(folded));
+        var cleaned = TextFolding.Clean(text);
+        return _index.FindMisspelling(cleaned) ?? (cleaned.Length < MinLength ? null : _index.FindOnlyMeant(cleaned));
     }
 }

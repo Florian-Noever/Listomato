@@ -7,7 +7,7 @@ public sealed record AppSettings : IStoredDocument
 
     public int SchemaVersion { get; init; } = CurrentSchemaVersion;
 
-    /// <summary>The two-letter code of the language; null for the one of the device.</summary>
+    /// <summary>The code of the language, such as "de" or "pt-BR"; null for the one of the device.</summary>
     public string? Language { get; init; }
 
     public AppTheme Theme { get; init; }

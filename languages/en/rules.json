@@ -1,8 +1,17 @@
 {
-  "stemmer": "english",
   "headPosition": "Last",
-  "capitalizesNouns": false,
+  "compoundHead": "Last",
   "compoundLinks": ["", "s"],
   "shortHeads": ["beef", "beer", "cake", "corn", "egg", "fish", "ham", "meat", "milk", "nuts", "oil", "rice", "salt", "soap", "tea", "wine"],
-  "spellings": {}
+  "endings": {
+    "": ["s"],
+    "ch": ["ches"],
+    "is": ["is"],
+    "o": ["oes"],
+    "sh": ["shes"],
+    "ss": ["ss", "sses"],
+    "us": ["us"],
+    "x": ["xes"],
+    "y": ["ies"]
+  }
 }

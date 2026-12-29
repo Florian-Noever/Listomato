@@ -28,7 +28,7 @@ internal sealed class TestCore
         _services = CreateServices(language, store, clock);
     }
 
-    /// <summary>Starts the core with everything loaded that the store holds.</summary>
+    /// <summary>Starts the core with everything loaded that the store holds, on a device with one or more languages.</summary>
     public static async Task<TestCore> StartAsync(string language = TestLanguage.German, MemoryAppDataStore? store = null, FixedTimeProvider? clock = null)
     {
         var core = new TestCore(language, store ?? new MemoryAppDataStore(), clock ?? new FixedTimeProvider(_start));
@@ -56,10 +56,10 @@ internal sealed class TestCore
         services.AddListomatoCore();
         services.AddSingleton<IAppDataStore>(store);
         services.AddSingleton<TimeProvider>(clock);
-        services.AddSingleton<ISystemLanguageProvider>(new FixedLanguageProvider(language));
-        services.AddSingleton(provider => TestLanguage.Load(provider.GetRequiredService<ILanguageService>().Code));
+        services.AddSingleton<ISystemLanguageProvider>(new FixedLanguageProvider(language.Split(' ')));
+        services.AddSingleton(provider => TestLanguage.Load(provider.GetRequiredService<ILanguageService>().Language.Code));
         return services.BuildServiceProvider();
     }
 
-    private sealed record FixedLanguageProvider(string Code) : ISystemLanguageProvider;
+    private sealed record FixedLanguageProvider(IReadOnlyList<string> Tags) : ISystemLanguageProvider;
 }

@@ -115,7 +115,7 @@ public sealed class AmountServiceTests
     }
 
     private static AmountService Create(string language)
-        => new(TestLanguage.Load(language), new ArticleMatcher(TestLanguage.CreateIndex(language)));
+        => new(TestLanguage.Load(language), new ArticleMatcher(TestLanguage.GetIndex(language)));
 
     private static Amount Parse(string text) => _german.Parse(text) ?? throw new ArgumentException($"'{text}' is no amount.", nameof(text));
 

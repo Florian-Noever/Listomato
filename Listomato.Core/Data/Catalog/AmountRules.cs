@@ -4,7 +4,22 @@ namespace Listomato.Core.Data.Catalog;
 public sealed record AmountRules
 {
     public required string DecimalSeparator { get; init; }
+
+    /// <summary>Which numbers go with which form of a unit.</summary>
+    public PluralRule PluralRule { get; init; }
+
+    /// <summary>Whether a space separates a number from its unit, unlike in "3個".</summary>
+    public bool SeparatesUnits { get; init; } = true;
+
+    /// <summary>Whether amounts can be written together with what they are of, as in "牛奶2瓶".</summary>
+    public bool JoinsAmounts { get; init; }
+
     public required IReadOnlyList<AmountUnit> Units { get; init; }
+
+    /// <summary>
+    /// Words that only help to count, such as "本" in "きゅうり3本". An amount keeps the one that was typed, but no other language has a word for it.
+    /// </summary>
+    public IReadOnlyList<string> Counters { get; init; } = [];
 
     /// <summary>Numbers that are written as words.</summary>
     public required IReadOnlyDictionary<string, decimal> Numbers { get; init; }

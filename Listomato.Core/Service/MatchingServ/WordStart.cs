@@ -8,4 +8,11 @@ namespace Listomato.Core.Service.MatchingServ;
 /// <param name="IsFirstPart">Whether the word itself starts like the text, not one of its later parts.</param>
 /// <param name="Mistakes">The typing mistakes in the text.</param>
 /// <param name="HasSameFirstLetter">Whether at least the first letter was typed right.</param>
-internal readonly record struct WordStart(CatalogWord Word, int MissingLetters, bool IsFirstPart = true, int Mistakes = 0, bool HasSameFirstLetter = true);
+/// <param name="Accents">How the accents that were typed go with the word.</param>
+internal readonly record struct WordStart(
+    CatalogWord Word,
+    int MissingLetters,
+    bool IsFirstPart = true,
+    int Mistakes = 0,
+    bool HasSameFirstLetter = true,
+    AccentFit Accents = AccentFit.Open);

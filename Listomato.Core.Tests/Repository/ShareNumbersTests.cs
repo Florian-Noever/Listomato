@@ -15,7 +15,7 @@ public sealed class ShareNumbersTests
     [Fact]
     public void LoadShareNumbers_IsFrozen()
     {
-        var numbers = _catalog.LoadShareNumbers();
+        var numbers = _catalog.LoadShareCode().Numbers;
 
         Assert.Equal(FrozenHash, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(',', numbers.Articles.Concat(numbers.Units))))));
     }
@@ -23,10 +23,10 @@ public sealed class ShareNumbersTests
     [Fact]
     public void LoadShareNumbers_NamesOnlyWhatEveryLanguageKnows()
     {
-        var numbers = _catalog.LoadShareNumbers();
+        var numbers = _catalog.LoadShareCode().Numbers;
 
         Assert.Equal(numbers.Articles.Count, numbers.Articles.Distinct().Count());
-        Assert.All(_catalog.LanguageCodes.Select(_catalog.LoadLanguage), language =>
+        Assert.All(_catalog.Languages.Select(language => _catalog.LoadLanguage(language.Code)), language =>
         {
             Assert.Empty(numbers.Articles.Except(language.Words.Select(word => word.Article.Id)));
             Assert.Empty(numbers.Units.Except(language.Amounts.Units.Select(unit => unit.Id)));

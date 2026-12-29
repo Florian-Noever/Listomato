@@ -21,7 +21,7 @@ public sealed partial class ListSharingService : IListSharingService
     {
         _amounts = amounts;
         _address = address;
-        _code = new Lazy<SharedListCode>(() => new SharedListCode(catalog.LoadShareNumbers(), language));
+        _code = new Lazy<SharedListCode>(() => new SharedListCode(catalog.LoadShareCode(), language));
     }
 
     public string CreateLink(ShoppingList list)

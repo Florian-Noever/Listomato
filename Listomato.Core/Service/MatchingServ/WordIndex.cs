@@ -2,10 +2,14 @@ using Listomato.Core.Data.Catalog;
 
 namespace Listomato.Core.Service.MatchingServ;
 
-/// <summary>Finds the words of a language by their spelling, their stem or their start, also with typing mistakes. All texts are folded.</summary>
+/// <summary>
+/// Finds the words of a language by their spelling, their stem or their start, also with typing mistakes. It takes cleaned texts and compares
+/// them without accents, except in languages where accents make other words.
+/// </summary>
 internal sealed class WordIndex
 {
     private const int MaxMistakes = 2;
+    private const int MinLettersForMistake = 4;
     private const int MinLettersForTwoMistakes = 8;
     private const int MinLettersForRareWord = 7;
     private const int MinLettersForWrongStart = 7;
@@ -18,54 +22,71 @@ internal sealed class WordIndex
 
     public LanguageRules Rules { get; }
 
-    private readonly IStemmer _stemmer;
+    private readonly AffixStemmer _stemmer;
     private readonly Alphabet _alphabet;
     private readonly IndexedWord[] _words;
-    private readonly Dictionary<string, CatalogWord> _bySpelling = [];
+    private readonly SpellingTable _bySpelling;
     private readonly Dictionary<string, CatalogWord> _byStem = [];
     private readonly Dictionary<string, CatalogWord> _byMisspelling;
     private readonly HashSet<string> _otherWords;
+    private readonly HashSet<string> _shortHeads;
     private readonly WordPart[] _parts;
+    private readonly bool _hasReadings;
 
     public WordIndex(LanguagePack language)
     {
         ArgumentNullException.ThrowIfNull(language);
 
         Rules = language.Rules;
-        _stemmer = new SnowballStemmer(language.Rules.Stemmer);
+        _stemmer = new AffixStemmer(Rules);
+        _hasReadings = language.Readings.Count > 0;
 
-        var folded = language.Words.Select(word => (Word: word, Text: TextFolding.Fold(word.Text))).ToArray();
-        _alphabet = new Alphabet(folded.Select(word => word.Text));
-        _words = [.. folded.Select(word => new IndexedWord(word.Word, word.Text, _alphabet.Encode(word.Text)))];
+        var spellings = GetSpellings(language).ToArray();
+        _alphabet = new Alphabet(spellings.Select(spelling => spelling.Folded));
+        _words = [.. spellings.Select(spelling => new IndexedWord(spelling.Word, spelling.Folded, _alphabet.Encode(spelling.Folded), spelling.IsReading))];
+        _bySpelling = new SpellingTable(Rules.DistinguishesAccents);
         foreach (var word in _words)
         {
-            _bySpelling.TryAdd(word.Folded, word.Word);
-            _byStem.TryAdd(StemAll(word.Folded), word.Word);
+            _bySpelling.Add(word.Folded, word.Word);
+            _byStem.TryAdd(StemAll(Rules.DistinguishesAccents ? TextFolding.Clean(word.Word.Text) : word.Folded), word.Word);
         }
 
-        _byMisspelling = language.Misspellings.ToDictionary(entry => TextFolding.Fold(entry.Key), entry => _bySpelling[TextFolding.Fold(entry.Value)]);
-        _otherWords = [.. language.OtherWords.Select(TextFolding.Fold)];
-        _parts = [.. _words.SelectMany(GetParts), .. _byMisspelling.Select(entry => new WordPart(entry.Key, entry.Value, IsWhole: true, Mistakes: 1))];
+        _byMisspelling = language.Misspellings.ToDictionary(entry => GetSpelling(entry.Key), entry => GetWord(entry.Value));
+        _otherWords = [.. language.OtherWords.Select(GetSpelling)];
+        _shortHeads = [.. Rules.ShortHeads.Select(GetSpelling)];
+        _parts = [.. _words.SelectMany(GetParts), .. _byMisspelling.Select(entry => new WordPart(TextFolding.Fold(entry.Key), entry.Value, Mistakes: 1))];
         Array.Sort(_parts, static (left, right) => string.CompareOrdinal(left.Text, right.Text));
     }
 
-    public CatalogWord? FindSpelling(string text) => _bySpelling.GetValueOrDefault(text);
+    /// <summary>Whether the text is a short word that names the article of a compound or a phrase all the same.</summary>
+    public bool IsShortHead(string text) => _shortHeads.Contains(GetSpelling(text));
 
-    /// <summary>Finds the word that a common misspelling stands for.</summary>
-    public CatalogWord? FindMisspelling(string text) => _byMisspelling.GetValueOrDefault(text);
+    public CatalogWord? FindSpelling(string text) => _bySpelling.Find(text);
+
+    /// <summary>Finds the word that a common misspelling or one with wrong accents stands for.</summary>
+    public CatalogWord? FindMisspelling(string text)
+        => _byMisspelling.GetValueOrDefault(GetSpelling(text)) ?? (IsOtherWord(text) ? null : _bySpelling.FindWithWrongAccents(text));
 
     /// <summary>Finds a word by its stem; in a phrase the order of its words does not matter.</summary>
-    public CatalogWord? FindStem(string text) => _otherWords.Contains(text) ? null : _byStem.GetValueOrDefault(StemAll(text));
+    public CatalogWord? FindStem(string text) => IsOtherWord(text) ? null : _byStem.GetValueOrDefault(StemAll(GetSpelling(text)));
 
-    /// <summary>Reduces every word of the text to its stem and puts them in a fixed order.</summary>
-    public string StemAll(string text)
-        => text.Contains(' ') ? string.Join(' ', text.Split(' ').Select(_stemmer.Stem).Order(StringComparer.Ordinal)) : _stemmer.Stem(text);
+    /// <summary>Brings together what counts as the same entry: another form, another order of the words, or another way to write it.</summary>
+    public string GetKey(string text)
+    {
+        var spelled = FindSpelling(text) is { } word && (_hasReadings || Rules.DistinguishesAccents) ? TextFolding.Clean(word.Text) : text;
+        return StemAll(GetSpelling(Respell(spelled) ?? spelled));
+    }
 
     /// <summary>Whether the text is a word that others can follow in a compound, such as "tomaten" and "erdbeer".</summary>
     public bool IsModifier(string text)
-        => text.Length >= MinModifierLength
-            && (FindParts(text).Any(part => Rules.CompoundLinks.Contains(part.Text[text.Length..]))
-                || Rules.CompoundLinks.Any(link => text.EndsWith(link, StringComparison.Ordinal) && _bySpelling.ContainsKey(text[..^link.Length])));
+    {
+        if (Script.Measure(text) < MinModifierLength)
+            return false;
+
+        var folded = TextFolding.Simplify(text);
+        return FindParts(folded).Any(part => Rules.CompoundLinks.Contains(part.Text[folded.Length..]))
+            || Rules.CompoundLinks.Any(link => folded.EndsWith(link, StringComparison.Ordinal) && _bySpelling.Contains(folded[..^link.Length]));
+    }
 
     /// <summary>Writes the text with the letters its other spellings stand for; null when it holds none of them.</summary>
     public string? Respell(string text)
@@ -74,56 +95,82 @@ internal sealed class WordIndex
         return respelled == text ? null : respelled;
     }
 
+    /// <summary>
+    /// Lists what else a text that is still being typed can stand for: another way to write it, a reading an input method shows in syllables,
+    /// or a word whose end it still shows in other letters, such as "とm" and "牛nai".
+    /// </summary>
+    public IEnumerable<string> GetOtherSpellings(string text)
+    {
+        if (Respell(text) is { } respelled)
+            yield return respelled;
+        if (!_hasReadings)
+            yield break;
+
+        if (text.Contains(' '))
+            yield return text.Replace(" ", string.Empty);
+        if (Script.FindEndOfEastAsian(text) is > 0 and var end && end < text.Length)
+            yield return text[..end];
+    }
+
     public IEnumerable<WordStart> FindStarts(string text)
-        => FindParts(text).Select(part => new WordStart(part.Word, part.Text.Length - text.Length, part.IsWhole, part.Mistakes));
+    {
+        var folded = TextFolding.Simplify(text);
+        return FindParts(folded)
+            .Select(part => new WordStart(part.Word, part.Text.Length - folded.Length, part.Position == 0, part.Mistakes, Accents: folded == text ? AccentFit.Open : CompareAccents(text, part)))
+            .Where(start => start.Accents > AccentFit.Wrong || !Rules.DistinguishesAccents);
+    }
 
     /// <summary>Finds words whose start differs from the text by typing mistakes: one in short texts, two in long ones.</summary>
     public IEnumerable<WordStart> FindStartsWithMistakes(string text)
     {
-        if (text.Length > TypoCounter.MaxLength)
+        var folded = TextFolding.Simplify(text);
+        if (folded.Length > TypoCounter.MaxLength)
             yield break;
 
-        var letters = _alphabet.Encode(text);
+        var letters = _alphabet.Encode(folded);
         var counter = new TypoCounter(letters);
         foreach (var word in _words)
         {
-            var limit = GetMistakeLimit(text, word.Word);
+            var limit = GetMistakeLimit(folded, word.Word);
             if (limit == 0)
                 continue;
 
             var mistakes = counter.CountToStartOf(word.Letters, limit);
+            if (mistakes == 0 && Rules.DistinguishesAccents)
+                mistakes = 1;
             if (mistakes > 0 && mistakes <= limit)
-                yield return new WordStart(word.Word, Math.Max(0, word.Folded.Length - text.Length), Mistakes: mistakes, HasSameFirstLetter: word.Letters[0] == letters[0]);
+                yield return new WordStart(word.Word, Math.Max(0, word.Folded.Length - folded.Length), Mistakes: mistakes, HasSameFirstLetter: word.Letters[0] == letters[0]);
         }
     }
 
     /// <summary>Finds the word that differs least from the text, and of several the most popular one.</summary>
-    public CloseWord? FindClosest(string text) => FindClose(text, MaxMistakes).FirstOrDefault();
+    public CloseWord? FindClosest(string text) => FindClose(text, MaxMistakes).FirstOrDefault().Close;
 
     /// <summary>
     /// Finds the usual word that differs from the text by a single typing mistake, unless this is true for words of several articles.
-    /// A rare word is less likely what was meant than a word the catalogue does not know.
+    /// A rare word is less likely what was meant than a word the catalogue does not know, and a reading is right as it is typed.
     /// </summary>
     public CatalogWord? FindOnlyMeant(string text)
     {
-        var close = FindClose(text, maxMistakes: 1).Select(found => found.Word).ToArray();
-        return close.DistinctBy(word => word.Article.Id).Count() == 1 && close[0].Use != WordUse.Rare ? close[0] : null;
+        var close = FindClose(text, maxMistakes: 1).ToArray();
+        return close.DistinctBy(found => found.Close.Word.Article.Id).Count() == 1 && close[0] is { IsReading: false, Close.Word: { Use: not WordUse.Rare } word } ? word : null;
     }
 
-    private IEnumerable<CloseWord> FindClose(string text, int maxMistakes)
+    private IEnumerable<(CloseWord Close, bool IsReading)> FindClose(string text, int maxMistakes)
     {
-        if (text.Length > TypoCounter.MaxLength || _otherWords.Contains(text))
+        var folded = TextFolding.Simplify(text);
+        if (folded.Length is < MinLettersForMistake or > TypoCounter.MaxLength || IsOtherWord(text))
             return [];
 
-        var letters = _alphabet.Encode(text);
+        var letters = _alphabet.Encode(folded);
         var counter = new TypoCounter(letters);
         return _words
-            .Select(word => (Word: word, Limit: Math.Min(maxMistakes, GetMistakeLimit(text, word.Word))))
-            .Where(candidate => candidate.Limit > 0 && Math.Abs(candidate.Word.Letters.Length - letters.Length) <= candidate.Limit && IsLikelyMeant(text, candidate.Word.Folded))
+            .Select(word => (Word: word, Limit: Math.Min(maxMistakes, GetMistakeLimit(folded, word.Word))))
+            .Where(candidate => candidate.Limit > 0 && Math.Abs(candidate.Word.Letters.Length - letters.Length) <= candidate.Limit && IsLikelyMeant(folded, candidate.Word.Folded))
             .Select(candidate => (candidate.Word, candidate.Limit, Mistakes: counter.CountTo(candidate.Word.Letters, candidate.Limit)))
-            .Where(found => found.Mistakes <= found.Limit)
+            .Where(found => found.Mistakes > 0 && found.Mistakes <= found.Limit)
             .OrderByDescending(found => GetScore(found.Word, found.Mistakes, letters[0]))
-            .Select(found => new CloseWord(found.Word.Word, found.Mistakes));
+            .Select(found => (new CloseWord(found.Word.Word, found.Mistakes), found.Word.IsReading));
     }
 
     /// <summary>How many typing mistakes a text can have and still mean the word. For a rare word it has to be long: "kleine" is no "Kleie".</summary>
@@ -143,15 +190,49 @@ internal sealed class WordIndex
         => text.Length >= MinLettersForWrongStart
             || (StartAlike(text, word) && (text.Length >= MinLettersForWrongLetter || text.Length != word.Length || HaveSameLetters(text, word)));
 
-    private static bool StartAlike(string text, string word) => text[0] == word[0] || text.AsSpan(0, 2).SequenceEqual([word[1], word[0]]);
+    private static bool StartAlike(string text, string word) => text[0] == word[0] || (word.Length > 1 && text.AsSpan(0, 2).SequenceEqual([word[1], word[0]]));
 
     private static bool HaveSameLetters(string text, string word) => text.Order().SequenceEqual(word.Order());
 
+    private bool IsOtherWord(string text) => _otherWords.Contains(GetSpelling(text));
+
+    /// <summary>Writes a text as the language compares it, which is with its accents only when they make other words.</summary>
+    private string GetSpelling(string text) => Rules.DistinguishesAccents ? TextFolding.Clean(text) : TextFolding.Fold(text);
+
+    /// <summary>Reduces every word of the text to its stem and puts them in a fixed order.</summary>
+    private string StemAll(string text)
+        => text.Contains(' ') ? string.Join(' ', text.Split(' ').Select(_stemmer.Stem).Order(StringComparer.Ordinal)) : _stemmer.Stem(text);
+
+    private static IEnumerable<(CatalogWord Word, string Folded, bool IsReading)> GetSpellings(LanguagePack language)
+    {
+        foreach (var word in language.Words)
+        {
+            yield return (word, TextFolding.Fold(word.Text), false);
+            foreach (var reading in language.Readings.GetValueOrDefault(word.Text, []))
+                yield return (word, TextFolding.Fold(reading), true);
+        }
+    }
+
+    private CatalogWord GetWord(string text) => FindSpelling(TextFolding.Clean(text)) ?? throw new ArgumentException($"The catalogue has no word '{text}'.", nameof(text));
+
+    /// <summary>Lists where the search for the start of a word can begin: at each word of a phrase and, as nothing separates them, at each Chinese character.</summary>
     private static IEnumerable<WordPart> GetParts(IndexedWord word)
     {
-        yield return new WordPart(word.Folded, word.Word, IsWhole: true);
-        for (var space = word.Folded.IndexOf(' '); space >= 0; space = word.Folded.IndexOf(' ', space + 1))
-            yield return new WordPart(word.Folded[(space + 1)..], word.Word, IsWhole: false);
+        yield return new WordPart(word.Folded, word.Word);
+        var position = 0;
+        for (var i = 1; i < word.Folded.Length; i++)
+        {
+            if (word.Folded[i - 1] == ' ' || Script.IsHan(word.Folded[i]))
+                yield return new WordPart(word.Folded[i..], word.Word, ++position);
+        }
+    }
+
+    private static AccentFit CompareAccents(string typed, WordPart part)
+    {
+        var word = TextFolding.Clean(part.Word.Text);
+        for (var i = 0; i < part.Position; i++)
+            word = word[(word.IndexOf(' ') + 1)..];
+        return Accents.Compare(typed, word);
     }
 
     private IEnumerable<WordPart> FindParts(string start)

@@ -6,7 +6,6 @@ using Listomato.Core.Repository.CatalogRepo;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Data;
 using Listomato.Repository.NoticeRepo;
-using Listomato.Repository.TextRepo;
 using Listomato.Service.BrowserServ;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.SheetServ;
@@ -60,7 +59,6 @@ public sealed partial class SettingsViewModel : SheetViewModel
 
     private readonly ISettingsService _settings;
     private readonly ICatalogRepository _catalog;
-    private readonly ITextRepository _texts;
     private readonly INoticeRepository _notices;
     private readonly IBrowserService _browser;
     private readonly ISheetService _sheets;
@@ -68,7 +66,6 @@ public sealed partial class SettingsViewModel : SheetViewModel
     public SettingsViewModel(
         ISettingsService settings,
         ICatalogRepository catalog,
-        ITextRepository textRepository,
         INoticeRepository notices,
         IScreenService screen,
         IBrowserService browser,
@@ -78,7 +75,6 @@ public sealed partial class SettingsViewModel : SheetViewModel
     {
         _settings = settings;
         _catalog = catalog;
-        _texts = textRepository;
         _notices = notices;
         _browser = browser;
         _sheets = sheets;
@@ -105,5 +101,5 @@ public sealed partial class SettingsViewModel : SheetViewModel
     private void Update(Func<AppSettings, AppSettings> change) => _settings.Update(change);
 
     private LanguageChoice[] CreateLanguages()
-        => [new(null, Texts.SystemLanguage), .. _catalog.LanguageCodes.Select(code => new LanguageChoice(code, _texts.Load(code).LanguageName)).OrderBy(language => language.Name, StringComparer.Ordinal)];
+        => [new(null, Texts.SystemLanguage), .. _catalog.Languages.Select(language => new LanguageChoice(language.Code, language.Name))];
 }

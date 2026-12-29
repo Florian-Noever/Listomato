@@ -10,18 +10,13 @@ public sealed class SuggestionServiceTests
     private const int LongCount = 6;
 
     private static readonly ISuggestionService _german = Create(TestLanguage.German);
-    private static readonly ISuggestionService _english = Create(TestLanguage.English);
 
-    public static TheoryData<string, string[]> GermanStarts => TestLanguage.ReadCases(TestLanguage.German, "starts.txt");
-    public static TheoryData<string, string[]> EnglishStarts => TestLanguage.ReadCases(TestLanguage.English, "starts.txt");
+    public static TheoryData<string, string, string[]> Starts => TestLanguage.ReadCases("starts.txt");
 
     [Theory]
-    [MemberData(nameof(GermanStarts))]
-    public void Suggest_GermanStart_OffersTheArticle(string text, string[] expected) => AssertOffers(expected, _german, text);
-
-    [Theory]
-    [MemberData(nameof(EnglishStarts))]
-    public void Suggest_EnglishStart_OffersTheArticle(string text, string[] expected) => AssertOffers(expected, _english, text);
+    [MemberData(nameof(Starts))]
+    public void Suggest_Start_OffersTheArticle(string language, string text, string[] expected)
+        => Assert.NotEmpty(expected.Intersect(Create(language).Suggest(text, Count).Select(suggestion => suggestion.Article?.Id)));
 
     [Fact]
     public void Suggest_To_OffersTomatoesFirst() => Assert.Equal("Tomaten", _german.Suggest("to", Count)[0].Name);
@@ -110,8 +105,5 @@ public sealed class SuggestionServiceTests
         }
     }
 
-    private static SuggestionService Create(string language) => new(TestLanguage.CreateIndex(language), new NoVocabulary());
-
-    private static void AssertOffers(string[] expected, ISuggestionService suggestions, string text)
-        => Assert.NotEmpty(expected.Intersect(suggestions.Suggest(text, Count).Select(suggestion => suggestion.Article?.Id)));
+    private static SuggestionService Create(string language) => new(TestLanguage.GetIndex(language), new NoVocabulary());
 }

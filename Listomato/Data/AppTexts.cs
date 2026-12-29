@@ -10,9 +10,6 @@ public sealed record AppTexts
 {
     private const string CountSeparator = " · ";
 
-    /// <summary>What the language calls itself.</summary>
-    public required string LanguageName { get; init; }
-
     /// <summary>What a list without a name of its own is called.</summary>
     public required string ListName { get; init; }
 

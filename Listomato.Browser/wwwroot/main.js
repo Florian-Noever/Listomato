@@ -34,5 +34,5 @@ function receiveList() {
 receiveList();
 window.addEventListener('hashchange', receiveList);
 
-await dotnetRuntime.runMain(config.mainAssemblyName, [navigator.language, address]);
+await dotnetRuntime.runMain(config.mainAssemblyName, [navigator.languages.join(','), address]);
 navigator.serviceWorker?.register('./service-worker.js', { updateViaCache: 'none' });

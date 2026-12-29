@@ -6,7 +6,7 @@ namespace Listomato.Tests.Repository;
 
 public sealed class EmbeddedTextRepositoryTests
 {
-    public static TheoryData<string> LanguageCodes => [.. new EmbeddedCatalogRepository().LanguageCodes];
+    public static TheoryData<string> LanguageCodes => [.. new EmbeddedCatalogRepository().Languages.Select(language => language.Code)];
 
     [Theory]
     [MemberData(nameof(LanguageCodes))]

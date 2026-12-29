@@ -16,7 +16,7 @@ namespace Listomato.Core.Tests.Service.ShoppingListServ;
 public sealed class ShoppingListServiceTests
 {
     private static readonly DateTimeOffset _start = new(2026, 12, 27, 18, 30, 0, TimeSpan.Zero);
-    private static readonly ArticleMatcher _matcher = new(TestLanguage.CreateIndex(TestLanguage.German));
+    private static readonly ArticleMatcher _matcher = new(TestLanguage.GetIndex(TestLanguage.German));
     private static readonly AmountService _amounts = new(TestLanguage.Load(TestLanguage.German), _matcher);
     private static readonly TranslationService _translations = new(new EmbeddedCatalogRepository(), TestLanguage.Load(TestLanguage.German));
     private static readonly Amount _twoKilos = new(2, "kg");

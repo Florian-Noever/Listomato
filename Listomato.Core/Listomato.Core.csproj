@@ -19,7 +19,4 @@
     <EmbeddedResource Include="..\languages\**\*.json" Exclude="..\languages\**\texts.json" LogicalName="languages/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\third-party\Snowball\Snowball.csproj" />
-  </ItemGroup>
 </Project>

@@ -28,5 +28,5 @@ internal static class TestServices
         services.AddSingleton<ISystemLanguageProvider>(new FixedLanguageProvider(language));
     }
 
-    private sealed record FixedLanguageProvider(string Code) : ISystemLanguageProvider;
+    private sealed record FixedLanguageProvider(params IReadOnlyList<string> Tags) : ISystemLanguageProvider;
 }

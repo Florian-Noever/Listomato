@@ -179,7 +179,7 @@ public sealed partial class App : Application
         services.AddSingleton<ITextRepository, EmbeddedTextRepository>();
         services.AddSingleton<INoticeRepository, EmbeddedNoticeRepository>();
         services.AddSingleton<IIconRepository, AssetIconRepository>();
-        services.AddSingleton(provider => provider.GetRequiredService<ITextRepository>().Load(provider.GetRequiredService<ILanguageService>().Code));
+        services.AddSingleton(provider => provider.GetRequiredService<ITextRepository>().Load(provider.GetRequiredService<ILanguageService>().Language.Code));
 
         // services
         services.AddSingleton<IIconService, IconService>();

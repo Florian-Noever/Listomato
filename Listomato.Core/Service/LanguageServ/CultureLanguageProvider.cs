@@ -4,5 +4,5 @@ namespace Listomato.Core.Service.LanguageServ;
 
 public sealed class CultureLanguageProvider : ISystemLanguageProvider
 {
-    public string Code => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    public IReadOnlyList<string> Tags => [CultureInfo.CurrentUICulture.Name];
 }

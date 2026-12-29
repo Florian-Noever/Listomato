@@ -19,6 +19,8 @@ internal sealed class SuggestionService : ISuggestionService
     private const double OwnWordBonus = 50;
     private const double HabitWeight = 25;
     private const double MissingLetterPenalty = 0.8;
+    private const double SameAccentsBonus = 10;
+    private const double WrongAccentsPenalty = 40;
 
     private readonly WordIndex _index;
     private readonly IVocabularyService _vocabulary;
@@ -34,21 +36,21 @@ internal sealed class SuggestionService : ISuggestionService
         ArgumentNullException.ThrowIfNull(text);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
 
-        var folded = TextFolding.Fold(text);
-        if (folded.Length == 0)
+        var cleaned = TextFolding.Clean(text);
+        if (cleaned.Length == 0)
             return [];
 
-        List<string> spellings = [folded];
-        var starts = _index.FindStarts(folded).ToList();
-        if (starts.Count == 0 && _index.Respell(folded) is { } respelled)
+        List<string> spellings = [cleaned];
+        var starts = _index.FindStarts(cleaned).ToList();
+        if (starts.Count == 0)
         {
-            spellings.Add(respelled);
-            starts.AddRange(_index.FindStarts(respelled));
+            spellings.AddRange(_index.GetOtherSpellings(cleaned));
+            starts.AddRange(spellings.Skip(1).SelectMany(_index.FindStarts));
         }
 
-        Candidate[] candidates = [.. FindOwnWords(folded), .. starts.Select(CreateCandidate)];
+        Candidate[] candidates = [.. FindOwnWords(TextFolding.Fold(cleaned)), .. starts.Select(CreateCandidate)];
         var best = Rank(candidates, count);
-        if (folded.Length < MinTypoLength || best.Count == count)
+        if (cleaned.Length < MinTypoLength || best.Count == count)
             return best;
 
         return Rank(candidates.Concat(spellings.SelectMany(_index.FindStartsWithMistakes).Select(CreateCandidate)), count);
@@ -70,7 +72,7 @@ internal sealed class SuggestionService : ISuggestionService
         {
             var folded = TextFolding.Fold(word.Name);
             var isStart = folded.StartsWith(text, StringComparison.Ordinal);
-            if ((isStart || folded.Contains(' ' + text, StringComparison.Ordinal)) && _index.FindSpelling(folded) is null)
+            if ((isStart || folded.Contains(' ' + text, StringComparison.Ordinal)) && _index.FindSpelling(TextFolding.Clean(word.Name)) is null)
                 yield return new Candidate(new Suggestion(word.Name, null), word.Name, HasMistakes: false, (isStart ? FirstPartScore : LaterPartScore) + OwnWordBonus + GetHabitScore(word));
         }
     }
@@ -80,12 +82,19 @@ internal sealed class SuggestionService : ISuggestionService
 
     private double GetHabitScore(PersonalWord? word) => word is null ? 0 : HabitWeight * Math.Log2(1 + _vocabulary.GetHabit(word));
 
-    private static double GetScore(WordStart start) => GetBaseScore(start) + GetWordScore(start.Word) - start.MissingLetters * MissingLetterPenalty;
+    private static double GetScore(WordStart start) => GetBaseScore(start) + GetWordScore(start.Word) + GetAccentScore(start.Accents) - start.MissingLetters * MissingLetterPenalty;
 
     private static double GetWordScore(CatalogWord word) => word.Use switch
     {
         WordUse.Preferred => word.Article.Popularity * PopularityWeight + PreferredWordBonus,
         WordUse.Usual => word.Article.Popularity * PopularityWeight,
+        _ => 0,
+    };
+
+    private static double GetAccentScore(AccentFit accents) => accents switch
+    {
+        AccentFit.Same => SameAccentsBonus,
+        AccentFit.Wrong => -WrongAccentsPenalty,
         _ => 0,
     };
 
