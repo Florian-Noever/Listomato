@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -159,7 +161,7 @@ public sealed class YearReviewTests : IDisposable
         var favorites = GetTexts();
 
         AssertShows(["Dein Einkaufsjahr", "2027"], opening);
-        AssertShows(["5", "Artikel abgehakt", "Einkäufe", "3", "Artikel pro Einkauf", "2", "Liebster Tag", "Samstag", "10:00", "Obst & Gemüse"], numbers);
+        AssertShows(["5", "Artikel abgehakt", "Einkäufe", "3", "Artikel pro Einkauf", "2", "Liebster Tag", "Samstag", new TimeOnly(10, 0).ToString("t", CultureInfo.CurrentCulture), "Obst & Gemüse"], numbers);
         AssertShows(["Milch", "3×", "Bananen", "1×"], favorites);
     }
 
