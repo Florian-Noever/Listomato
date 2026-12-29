@@ -125,9 +125,7 @@ internal sealed class AmountService : IAmountService
         return CreateEntry(text[tokens[end].Start..], amount, tokens);
     }
 
-    /// <summary>
-    /// Reads "2 can openers" and "6 rolls", where the name of a unit belongs to what is wanted.
-    /// </summary>
+    /// <summary>Reads "2 can openers" and "6 rolls", where the name of a unit belongs to what is wanted.</summary>
     private ParsedEntry? SplitBeforeUnit(string text, List<AmountToken> tokens, string? nameBehindUnit)
     {
         if (_reader.ReadNumberOfUnit(tokens, out var start) is not { } count || !tokens[start].IsApart)
@@ -136,15 +134,15 @@ internal sealed class AmountService : IAmountService
         var name = text[tokens[start].Start..];
         if (_matcher.Match(name) is not { Kind: <= MatchKind.Stem } match)
             return null;
-        if (nameBehindUnit is not null && !(_reader.IsConnector(tokens[start + 1]) || StartAlike(match.Word.Text, name)))
-            return null;
 
-        return nameBehindUnit is not null && IsMeantRather(nameBehindUnit, match.Word) ? null : CreateEntry(name, new Amount(count, null), tokens);
+        var belongsTogether = nameBehindUnit is null
+            || ((_reader.IsConnector(tokens[start + 1]) || StartAlike(match.Word.Text, name)) && !IsMeantRather(nameBehindUnit, match.Word));
+        return belongsTogether ? CreateEntry(name, new Amount(count, null), tokens) : null;
     }
 
     /// <summary>
     /// Whether what stands behind a unit is wanted and not both together: "2 cans of corn" are corn, even if the catalogue knows "can of corn",
-    /// and "3 botol susu" are bottles of milk, although "Botol susu" is a baby bottle.
+    /// and "3 botol susu" are bottles of milk, although "Botol susu" is a baby bottle. Something in the same department is a kind of it instead.
     /// </summary>
     private bool IsMeantRather(string name, CatalogWord together)
     {
@@ -152,7 +150,9 @@ internal sealed class AmountService : IAmountService
             return false;
 
         var article = match.Word.Article;
-        return article.Id == together.Article.Id ? together.Use != WordUse.Preferred : article.Popularity - together.Article.Popularity >= ClearPopularityLead;
+        return article.Id == together.Article.Id
+            ? together.Use != WordUse.Preferred
+            : article.Department != together.Article.Department && article.Popularity - together.Article.Popularity >= ClearPopularityLead;
     }
 
     private static ParsedEntry CreateEntry(string name, Amount amount, List<AmountToken> tokens)
