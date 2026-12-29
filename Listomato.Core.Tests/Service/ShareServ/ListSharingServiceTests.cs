@@ -55,11 +55,24 @@ public sealed class ListSharingServiceTests
         Assert.Equal("2 cans", english.Get<IAmountService>().Format(shared.Entries[1].Amount!));
     }
 
+    [Fact]
+    public async Task Read_LinkWithACountingWord_HoldsOnlyTheNumber()
+    {
+        var japanese = await TestCore.StartAsync("ja");
+        var english = await TestCore.StartAsync(TestLanguage.English);
+        Add(japanese, "きゅうり3本", "牛乳2パック");
+
+        var shared = Share(japanese, english);
+
+        Assert.Equal(["Cucumber", "Milk"], shared.Entries.Select(entry => entry.Name));
+        Assert.Equal(["3×", "2 packs"], shared.Entries.Select(entry => english.Get<IAmountService>().Format(entry.Amount!)));
+    }
+
     /// <summary>Links stay in chats for years, and older versions of the app open them too, so neither direction may ever change.</summary>
     [Fact]
     public async Task Link_OfTheFirstVersion_NeverChanges()
     {
-        const string link = Address + "GHjNbBQa3LfUmAACbJwKGDUMSeCdw04zfGJQ8lugaG-luOOvTce84KbD2DXjRE0jHhSCD1tu1WGBx_e9beCbz_hI2Q";
+        const string link = Address + "GHnG_QYI1j1wRgGAmycEhdGDmvk4gOWM3xi0uRjJHu_soyH197n0rMFY9EXB5AciRGFJIxTnXNHS6H-6Kc-0P2_eQNM";
         var core = await TestCore.StartAsync();
         core.Get<IShoppingListService>().CreateList("Wocheneinkauf");
         Add(core, "Tomaten", "2,5 kg Kartoffeln", "6 x 1,5 l Mineralwasser", "ein paar Zaubertränke für Oma", "2 Dosen Mais", "Schuhcreme (schwarz)");

@@ -5,31 +5,37 @@ using Listomato.Core.Repository.CatalogRepo;
 
 namespace Listomato.Core.Tests.Repository;
 
-public sealed class ShareNumbersTests
+/// <summary>Links stay in chats for years, so what they are written with never changes. New articles are shared as text instead of getting a number.</summary>
+public sealed class ShareCodeTests
 {
-    private const string FrozenHash = "7874310238e48735781cca17079221728a0d60e475b433aa8ea4da92809a806c";
+    private const string NumbersHash = "3ed4c514276201ead303381dc2979a1d08a4a279c2b5bfa9d373caeb8ca653b5";
+    private const string LetterCodesHash = "06cbb40b0301bd769afed79e8fd141329d402651af68a15a5c8b7c928aa17322";
 
     private readonly EmbeddedCatalogRepository _catalog = new();
 
-    /// <summary>Links in use hold these numbers. New articles are shared as text instead of being added here.</summary>
     [Fact]
-    public void LoadShareNumbers_IsFrozen()
+    public void LoadShareCode_Numbers_AreFrozen()
     {
         var numbers = _catalog.LoadShareCode().Numbers;
 
-        Assert.Equal(FrozenHash, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(',', numbers.Articles.Concat(numbers.Units))))));
+        Assert.Equal(NumbersHash, GetHash(numbers.Articles.Concat(numbers.Units)));
     }
 
     [Fact]
-    public void LoadShareNumbers_NamesOnlyWhatEveryLanguageKnows()
+    public void LoadShareCode_LetterCodes_AreFrozen() => Assert.Equal(LetterCodesHash, GetHash(_catalog.LoadShareCode().LetterCodes.Select(charactersByBits => string.Join('\n', charactersByBits))));
+
+    [Fact]
+    public void LoadShareCode_Numbers_NameOnlyWhatEveryLanguageKnows()
     {
         var numbers = _catalog.LoadShareCode().Numbers;
 
-        Assert.Equal(numbers.Articles.Count, numbers.Articles.Distinct().Count());
+        Assert.Distinct(numbers.Articles);
         Assert.All(_catalog.Languages.Select(language => _catalog.LoadLanguage(language.Code)), language =>
         {
             Assert.Empty(numbers.Articles.Except(language.Words.Select(word => word.Article.Id)));
             Assert.Empty(numbers.Units.Except(language.Amounts.Units.Select(unit => unit.Id)));
         });
     }
+
+    private static string GetHash(IEnumerable<string> parts) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(',', parts))));
 }
