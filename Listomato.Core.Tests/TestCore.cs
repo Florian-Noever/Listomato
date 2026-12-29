@@ -1,5 +1,6 @@
 using Listomato.Core.Extensions;
 using Listomato.Core.Repository.AppDataRepo;
+using Listomato.Core.Service.HistoryServ;
 using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
@@ -35,6 +36,7 @@ internal sealed class TestCore
         await core.Get<ISettingsService>().LoadAsync(TestContext.Current.CancellationToken);
         await core.Get<IVocabularyService>().LoadAsync(TestContext.Current.CancellationToken);
         await core.Get<IShoppingListService>().LoadAsync(TestContext.Current.CancellationToken);
+        await core.Get<IHistoryService>().LoadAsync(TestContext.Current.CancellationToken);
         return core;
     }
 
@@ -47,7 +49,7 @@ internal sealed class TestCore
         return await StartAsync(_language, Store, Clock);
     }
 
-    public Task FlushAsync() => Task.WhenAll(Get<IShoppingListService>().FlushAsync(), Get<IVocabularyService>().FlushAsync(), Get<ISettingsService>().FlushAsync());
+    public Task FlushAsync() => Task.WhenAll(Get<IShoppingListService>().FlushAsync(), Get<IVocabularyService>().FlushAsync(), Get<IHistoryService>().FlushAsync(), Get<ISettingsService>().FlushAsync());
 
     private static ServiceProvider CreateServices(string language, MemoryAppDataStore store, FixedTimeProvider clock)
     {

@@ -4,16 +4,18 @@ import { parse } from 'svg-parser';
 import svgpath from 'svgpath';
 
 const require = createRequire(import.meta.url);
-const catalogUrl = new URL('../../catalog/articles.json', import.meta.url);
+const articlesUrl = new URL('../../catalog/articles.json', import.meta.url);
+const achievementsUrl = new URL('../../catalog/achievements.json', import.meta.url);
 const outputUrl = new URL('../../Listomato/Assets/Icons/', import.meta.url);
 
 const inheritedAttributes = ['fill', 'fill-rule', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'];
 const containers = new Set(['svg', 'g']);
 const definitionsOnly = new Set(['defs', 'clipPath', 'linearGradient', 'radialGradient']);
 
-const catalog = JSON.parse(await readFile(catalogUrl, 'utf8'));
+const articles = JSON.parse(await readFile(articlesUrl, 'utf8'));
+const achievements = JSON.parse(await readFile(achievementsUrl, 'utf8'));
 const noto = JSON.parse(await readFile(require.resolve('@iconify-json/noto/icons.json'), 'utf8'));
-const names = [...new Set(Object.values(catalog).map(article => article.icon))].sort();
+const names = [...new Set([...Object.values(articles), ...achievements].map(entry => entry.icon))].sort();
 
 await rm(outputUrl, { recursive: true, force: true });
 await mkdir(outputUrl);

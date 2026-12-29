@@ -1,5 +1,6 @@
 using Listomato.Core.Data.Lists;
 using Listomato.Core.Service.AmountServ;
+using Listomato.Core.Service.HistoryServ;
 using Listomato.Core.Service.MatchingServ;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
@@ -13,14 +14,22 @@ public sealed class EntryService : IEntryService
     private readonly IAmountService _amounts;
     private readonly ICorrectionService _corrections;
     private readonly IVocabularyService _vocabulary;
+    private readonly IHistoryService _history;
     private readonly ISettingsService _settings;
 
-    public EntryService(IShoppingListService lists, IAmountService amounts, ICorrectionService corrections, IVocabularyService vocabulary, ISettingsService settings)
+    public EntryService(
+        IShoppingListService lists,
+        IAmountService amounts,
+        ICorrectionService corrections,
+        IVocabularyService vocabulary,
+        IHistoryService history,
+        ISettingsService settings)
     {
         _lists = lists;
         _amounts = amounts;
         _corrections = corrections;
         _vocabulary = vocabulary;
+        _history = history;
         _settings = settings;
     }
 
@@ -49,7 +58,17 @@ public sealed class EntryService : IEntryService
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        if (_lists.SetChecked(item.Id, isChecked) && isChecked)
+        if (!_lists.SetChecked(item.Id, isChecked))
+            return;
+
+        if (isChecked)
+        {
             _vocabulary.CountPurchase(item.Name);
+            _history.AddPurchase(item.Name);
+        }
+        else
+        {
+            _history.RemovePurchase(item.Name);
+        }
     }
 }

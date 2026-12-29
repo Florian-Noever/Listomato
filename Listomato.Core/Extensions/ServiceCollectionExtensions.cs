@@ -1,3 +1,4 @@
+using Listomato.Core.Data.History;
 using Listomato.Core.Data.Lists;
 using Listomato.Core.Data.Settings;
 using Listomato.Core.Data.Vocabulary;
@@ -7,9 +8,11 @@ using Listomato.Core.Repository.DocumentRepo;
 using Listomato.Core.Service.AmountServ;
 using Listomato.Core.Service.AppDataServ;
 using Listomato.Core.Service.EntryServ;
+using Listomato.Core.Service.HistoryServ;
 using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.LookServ;
 using Listomato.Core.Service.MatchingServ;
+using Listomato.Core.Service.ReviewServ;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShareServ;
 using Listomato.Core.Service.ShoppingListServ;
@@ -40,6 +43,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IDocumentRepository<ShoppingListFile>>(provider => new JsonDocumentRepository<ShoppingListFile>(provider.GetRequiredService<IAppDataStore>(), DocumentFormats.ShoppingLists));
             services.AddSingleton<IDocumentRepository<AppSettings>>(provider => new JsonDocumentRepository<AppSettings>(provider.GetRequiredService<IAppDataStore>(), DocumentFormats.Settings));
             services.AddSingleton<IDocumentRepository<PersonalVocabulary>>(provider => new JsonDocumentRepository<PersonalVocabulary>(provider.GetRequiredService<IAppDataStore>(), DocumentFormats.Vocabulary));
+            services.AddSingleton<IDocumentRepository<PurchaseHistory>>(provider => new JsonDocumentRepository<PurchaseHistory>(provider.GetRequiredService<IAppDataStore>(), DocumentFormats.History));
             services.AddSingleton<ICatalogRepository, EmbeddedCatalogRepository>();
 
             // language and word recognition
@@ -59,8 +63,10 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IVocabularyService, VocabularyService>();
             services.AddSingleton<ILookService, LookService>();
             services.AddSingleton<IShoppingListService, ShoppingListService>();
+            services.AddSingleton<IHistoryService, HistoryService>();
             services.AddSingleton<IEntryService, EntryService>();
             services.AddSingleton<IEntrySuggestionService, EntrySuggestionService>();
+            services.AddSingleton<IReviewService, ReviewService>();
 
             // sharing
             services.AddSingleton(ShareAddress.Default);

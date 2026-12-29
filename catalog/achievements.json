@@ -1,0 +1,22 @@
+[
+  { "id": "first-trip", "icon": "party-popper", "goal": 1 },
+  { "id": "hundred-items", "icon": "hundred-points", "goal": 100 },
+  { "id": "thousand-items", "icon": "trophy", "goal": 1000 },
+  { "id": "weeks-in-a-row", "icon": "spiral-calendar", "goal": 12 },
+  { "id": "every-month", "icon": "glowing-star", "goal": 12 },
+  { "id": "big-shop", "icon": "shopping-cart", "goal": 30 },
+  { "id": "quick-shop", "icon": "high-voltage", "goal": 10 },
+  { "id": "many-departments", "icon": "convenience-store", "goal": 8 },
+  { "id": "early-bird", "icon": "alarm-clock", "goal": 10 },
+  { "id": "night-owl", "icon": "owl", "goal": 10 },
+  { "id": "explorer", "icon": "compass", "goal": 150 },
+  { "id": "loyal", "icon": "red-heart", "goal": 25 },
+  { "id": "green-thumb", "icon": "leafy-green", "goal": 25 },
+  { "id": "vitamins", "icon": "flexed-biceps", "goal": 250 },
+  { "id": "sweet-tooth", "icon": "cookie", "goal": 50 },
+  { "id": "cheese-board", "icon": "cheese-wedge", "goal": 8 },
+  { "id": "wide-awake", "icon": "hot-beverage", "goal": 20 },
+  { "id": "baker", "icon": "cupcake", "goal": 20 },
+  { "id": "sparkling-clean", "icon": "sparkles", "goal": 20 },
+  { "id": "teamwork", "icon": "handshake", "goal": 5 }
+]

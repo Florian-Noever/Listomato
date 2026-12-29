@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 
 using Listomato.Core.Data.Catalog;
+using Listomato.Core.Data.Review;
 
 namespace Listomato.Core.Repository.CatalogRepo;
 
@@ -17,4 +18,5 @@ namespace Listomato.Core.Repository.CatalogRepo;
 [JsonSerializable(typeof(LanguageRules))]
 [JsonSerializable(typeof(ShareNumbers))]
 [JsonSerializable(typeof(AmountRules))]
+[JsonSerializable(typeof(Achievement[]))]
 internal sealed partial class CatalogJsonContext : JsonSerializerContext;

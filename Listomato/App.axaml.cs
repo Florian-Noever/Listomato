@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 
 using Listomato.Core.Extensions;
+using Listomato.Core.Service.HistoryServ;
 using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
@@ -98,6 +99,7 @@ public sealed partial class App : Application
             : Task.WhenAll(
                 Services.GetRequiredService<IShoppingListService>().FlushAsync(),
                 Services.GetRequiredService<IVocabularyService>().FlushAsync(),
+                Services.GetRequiredService<IHistoryService>().FlushAsync(),
                 Services.GetRequiredService<ISettingsService>().FlushAsync());
 
     /// <summary>Loads what the app has stored, once for the services in use.</summary>
@@ -109,6 +111,7 @@ public sealed partial class App : Application
         await services.GetRequiredService<ISettingsService>().LoadAsync();
         await services.GetRequiredService<IVocabularyService>().LoadAsync();
         await services.GetRequiredService<IShoppingListService>().LoadAsync();
+        await services.GetRequiredService<IHistoryService>().LoadAsync();
     }
 
     /// <summary>Builds all services anew, as most of them depend on the language.</summary>

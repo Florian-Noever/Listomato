@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 
 using Listomato.Core.Data.Catalog;
+using Listomato.Core.Data.Review;
 
 namespace Listomato.Core.Repository.CatalogRepo;
 
@@ -11,6 +12,7 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
     private const string ArticlesFile = "catalog/articles.json";
     private const string ShareNumbersFile = "catalog/share-numbers.json";
     private const string LetterCodesFile = "catalog/letter-codes.json";
+    private const string AchievementsFile = "catalog/achievements.json";
 
     private const string LanguagesFile = "languages/languages.json";
     private const string WordsFile = "words.json";
@@ -50,6 +52,8 @@ public sealed class EmbeddedCatalogRepository : ICatalogRepository
     }
 
     public ShareCode LoadShareCode() => new(Read(ShareNumbersFile, CatalogJsonContext.Default.ShareNumbers), Read(LetterCodesFile, CatalogJsonContext.Default.StringArrayArray));
+
+    public IReadOnlyList<Achievement> LoadAchievements() => Read(AchievementsFile, CatalogJsonContext.Default.AchievementArray);
 
     /// <summary>
     /// Loads the own words and those of Open Food Facts, which are kept apart because of their licence and which not every language has.

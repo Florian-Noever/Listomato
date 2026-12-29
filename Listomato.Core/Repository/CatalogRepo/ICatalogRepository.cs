@@ -1,4 +1,5 @@
 using Listomato.Core.Data.Catalog;
+using Listomato.Core.Data.Review;
 
 namespace Listomato.Core.Repository.CatalogRepo;
 
@@ -15,4 +16,7 @@ public interface ICatalogRepository
     LanguagePack LoadLanguage(string code);
 
     ShareCode LoadShareCode();
+
+    /// <summary>Loads what can be reached in a year of shopping, in the order the app shows it.</summary>
+    IReadOnlyList<Achievement> LoadAchievements();
 }
