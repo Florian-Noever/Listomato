@@ -21,8 +21,14 @@ public sealed record AmountRules
     /// </summary>
     public IReadOnlyList<string> Counters { get; init; } = [];
 
-    /// <summary>Numbers that are written as words.</summary>
+    /// <summary>Numbers that are written as one or more words.</summary>
     public required IReadOnlyDictionary<string, decimal> Numbers { get; init; }
+
+    /// <summary>Words that hold a number and a unit, by what they stand for, such as "sekilo" for "1 kg" and "علبتين" for "2 علبة".</summary>
+    public IReadOnlyDictionary<string, string> Contractions { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>What is added to the number or to the unit in front of it, such as "and a half" in "a pound and a half".</summary>
+    public IReadOnlyDictionary<string, decimal> Additions { get; init; } = new Dictionary<string, decimal>();
 
     /// <summary>Words between an amount and what it is of, such as "of" in "a can of tomatoes"; none when the language has no such word.</summary>
     public required IReadOnlyList<string> Connectors { get; init; }

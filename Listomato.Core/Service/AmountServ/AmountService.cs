@@ -15,7 +15,7 @@ internal sealed class AmountService : IAmountService
     private const int MinContainerLength = 3;
     private const int SmallUnitsPerLargeUnit = 1000;
 
-    private static readonly char[] _signsBeforeAmount = [.. " (（,،、，:："];
+    private static readonly char[] _signsBeforeAmount = [.. " (（,،、，:：-–—="];
     private static readonly Dictionary<string, string> _largeUnits = new() { ["g"] = "kg", ["ml"] = "l" };
 
     private readonly IArticleMatcher _matcher;
@@ -44,7 +44,7 @@ internal sealed class AmountService : IAmountService
         if (!tokens.Exists(token => Fractions.Find(token.Text) is not null) && _matcher.Match(text) is { Kind: MatchKind.Spelling })
             return new ParsedEntry(text, null);
 
-        return SplitStart(text, tokens) ?? SplitContainer(text, tokens, IsKnown) ?? SplitEnd(text, tokens) ?? new ParsedEntry(text, null);
+        return SplitStart(text, tokens) ?? SplitContainer(text, tokens, IsKnown) ?? SplitEnd(text, tokens) ?? SplitLastContainer(text, tokens) ?? new ParsedEntry(text, null);
     }
 
     public ParsedEntry SplitUnfinished(string entry)
@@ -150,6 +150,16 @@ internal sealed class AmountService : IAmountService
         }
 
         return null;
+    }
+
+    /// <summary>Reads "Mais Dose", which means one like "Dose Mais".</summary>
+    private ParsedEntry? SplitLastContainer(string text, List<AmountToken> tokens)
+    {
+        if (tokens.Count < 2 || _reader.NeedsConnector || tokens[^1] is not { IsApart: true, Text.Length: >= MinContainerLength } last || _reader.FindSingleUnit(last) is not { } unit)
+            return null;
+
+        var name = text[..last.Start].TrimEnd(_signsBeforeAmount);
+        return IsKnown(name) ? new ParsedEntry(name, new Amount(1, unit.Id)) : null;
     }
 
     private static bool IsCount(decimal? value) => value is >= 1 and <= MaxBareCount && decimal.IsInteger(value.Value);

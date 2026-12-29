@@ -8,6 +8,7 @@ internal sealed class JoinedAmounts
 {
     private readonly string[] _numbers;
     private readonly string[] _units;
+    private readonly string[] _additions;
 
     public JoinedAmounts(AmountRules rules)
     {
@@ -15,6 +16,7 @@ internal sealed class JoinedAmounts
 
         _numbers = SortByLength(rules.Numbers.Keys);
         _units = SortByLength(rules.Units.SelectMany(unit => unit.Names).Concat(rules.Counters));
+        _additions = SortByLength(rules.Additions.Keys);
     }
 
     public List<AmountToken> Cut(List<AmountToken> tokens) => [.. tokens.SelectMany((token, index) => Cut(token, index > 0 ? tokens[index - 1] : null, index == tokens.Count - 1))];
@@ -23,14 +25,35 @@ internal sealed class JoinedAmounts
     {
         if (char.IsDigit(token.Text[0]))
             return [token];
-        if (before is { } number && char.IsDigit(number.Text[0]) && FindStart(_units, token.Text) is { } unit)
-            return CutAt(token, unit.Length);
-        if (before is null && FindStart(_numbers, token.Text) is { } first && FindStart(_units, token.Text[first.Length..]) is { } firstUnit)
-            return CutAt(token, first.Length, first.Length + firstUnit.Length);
-        if (isLast && FindEnd(_units, token.Text) is { } lastUnit && FindEnd(_numbers, token.Text[..^lastUnit.Length]) is { } last)
-            return CutAt(token, token.Text.Length - lastUnit.Length - last.Length, token.Text.Length - lastUnit.Length);
+        if (before is { } number && char.IsDigit(number.Text[0]))
+            return CutStart(token, start: 0) ?? [token];
 
-        return [token];
+        return (before is null && FindStart(_numbers, token.Text) is { } first ? CutStart(token, first.Length) : null)
+            ?? (isLast ? CutEnd(token) : null)
+            ?? [token];
+    }
+
+    /// <summary>Cuts off the unit that starts behind a number, and what is added to it, as in "斤半牛肉".</summary>
+    private IEnumerable<AmountToken>? CutStart(AmountToken token, int start)
+    {
+        if (FindStart(_units, token.Text[start..]) is not { } unit)
+            return null;
+
+        var end = start + unit.Length;
+        return CutAt(token, start, end, end + (FindStart(_additions, token.Text[end..])?.Length ?? 0));
+    }
+
+    /// <summary>Cuts off an amount at the end. Its number can be missing when something is added, as "a kilo and a half" can be written without the "a".</summary>
+    private IEnumerable<AmountToken>? CutEnd(AmountToken token)
+    {
+        var addition = FindEnd(_additions, token.Text);
+        var end = token.Text.Length - (addition?.Length ?? 0);
+        if (FindEnd(_units, token.Text[..end]) is not { } unit)
+            return null;
+
+        var start = end - unit.Length;
+        var number = FindEnd(_numbers, token.Text[..start]);
+        return number is null && addition is null ? null : CutAt(token, start - (number?.Length ?? 0), start, end);
     }
 
     private static IEnumerable<AmountToken> CutAt(AmountToken token, params int[] positions)

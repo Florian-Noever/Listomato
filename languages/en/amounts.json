@@ -52,9 +52,10 @@
     { "id": "handful", "one": "handful", "other": "handfuls" }
   ],
   "numbers": {
-    "half": 0.5, "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
-    "ten": 10, "eleven": 11, "twelve": 12
+    "quarter": 0.25, "half": 0.5, "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+    "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "hundred": 100, "a hundred": 100, "two hundred": 200, "five hundred": 500
   },
+  "additions": { "and a half": 0.5, "and a quarter": 0.25 },
   "connectors": ["a", "of"],
-  "inexact": ["a few", "few", "some", "a couple", "a bit", "a little", "several"]
+  "inexact": ["a few", "few", "some", "a couple", "a bit", "a little", "several", "to taste", "as needed"]
 }

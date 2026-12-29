@@ -46,7 +46,7 @@ internal static class AmountTokenizer
         if (char.IsDigit(before) && Numbers.IsSeparator(current))
             return index + 1 < text.Length && char.IsDigit(text[index + 1]);
         if (char.IsDigit(before) || Numbers.IsSeparator(before))
-            return !char.IsLetter(current) && current.ToString() != Times;
+            return !char.IsLetter(current) && current.ToString() != Times && Fractions.Find(current.ToString()) is null;
 
         return !Apostrophes.Contains(before) && (!char.IsDigit(current) || before == Hyphen);
     }
