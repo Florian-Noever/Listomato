@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Android;
 
 using Listomato.Android.Service;
+using Listomato.Service.PictureServ;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.SendServ;
 
@@ -20,6 +21,7 @@ public sealed class MainApplication(nint javaReference, JniHandleOwnership trans
         App.ConfigurePlatformServices = services =>
         {
             services.AddSingleton<ISendService, AndroidSendService>();
+            services.AddSingleton<IPictureService, AndroidPictureService>();
             services.AddSingleton<IScreenService, AndroidScreenService>();
         };
 

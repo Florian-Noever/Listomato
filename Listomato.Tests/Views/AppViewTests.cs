@@ -5,7 +5,9 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 
 using Listomato.Controls;
+using Listomato.Core.Data.History;
 using Listomato.Core.Data.Settings;
+using Listomato.Core.Service.HistoryServ;
 using Listomato.Core.Service.SettingsServ;
 using Listomato.Core.Service.ShoppingListServ;
 using Listomato.Data;
@@ -109,19 +111,10 @@ public sealed class AppViewTests : IDisposable
     [AvaloniaFact]
     public async Task Start_OfAReleasedDesktopApp_LooksForUpdatesOnceAndShowsThemInTheSettings()
     {
-        var updates = new FakeUpdateService { Newer = new AppRelease { Version = "1.2.0", PageUrl = new Uri("https://github.com/Florian-Noever/Listomato/releases/tag/v1.2.0") } };
-        var platform = App.ConfigurePlatformServices;
-        App.ConfigurePlatformServices = services =>
-        {
-            platform?.Invoke(services);
-            services.AddSingleton<IUpdateService>(updates);
-            services.AddSingleton<IAppUpdater>(new FakeAppUpdater());
-            services.AddSingleton<UpdateViewModel>();
-        };
-
+        var updates = ReleaseUpdate();
         await App.RestartAsync();
         HeadlessInput.Render();
-        var message = _window.GetVisualDescendants().OfType<Snackbar>().Single().Message;
+        var message = GetMessage();
         App.Services.GetRequiredService<ISettingsService>().Update(settings => settings with { Language = TestServices.English });
         await HeadlessInput.SettleAsync();
         App.Services.GetRequiredService<HeaderViewModel>().OpenSettingsCommand.Execute(null);
@@ -133,6 +126,24 @@ public sealed class AppViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Start_WithTheReviewOfTheYear_LooksForUpdatesTheNextTime()
+    {
+        var updates = ReleaseUpdate(new FixedTimeProvider(new DateTimeOffset(2027, 12, 20, 12, 0, 0, TimeSpan.Zero)));
+        var trip = new ShoppingTrip { Start = new DateTimeOffset(2027, 5, 1, 12, 0, 0, TimeSpan.Zero), End = new DateTimeOffset(2027, 5, 1, 12, 0, 0, TimeSpan.Zero), Articles = ["milk"] };
+        App.Services.GetRequiredService<IHistoryService>().Restore(new PurchaseHistory { Trips = [trip, trip, trip] });
+        App.Services.GetRequiredService<ISettingsService>().Update(settings => settings with { ShowsYearReview = true });
+
+        await App.RestartAsync();
+        HeadlessInput.Render();
+        var first = (GetMessage(), updates.Checks);
+        await App.RestartAsync();
+        HeadlessInput.Render();
+
+        Assert.Equal(("Dein Rückblick auf 2027 ist da.", 0), first);
+        Assert.Equal(("Version 1.2.0 ist da", 1), (GetMessage(), updates.Checks));
+    }
+
+    [AvaloniaFact]
     public void Settings_WithoutUpdates_DoNotMentionThem()
     {
         App.Services.GetRequiredService<HeaderViewModel>().OpenSettingsCommand.Execute(null);
@@ -140,6 +151,24 @@ public sealed class AppViewTests : IDisposable
 
         Assert.False(_window.GetVisualDescendants().OfType<UpdateView>().Single().IsVisible);
     }
+
+    /// <summary>Makes the app a released one that finds a newer version when it is started again.</summary>
+    private static FakeUpdateService ReleaseUpdate(TimeProvider? clock = null)
+    {
+        var updates = new FakeUpdateService { Newer = new AppRelease { Version = "1.2.0", PageUrl = new Uri("https://github.com/Florian-Noever/Listomato/releases/tag/v1.2.0") } };
+        var platform = App.ConfigurePlatformServices;
+        App.ConfigurePlatformServices = services =>
+        {
+            platform?.Invoke(services);
+            services.AddSingleton(clock ?? TimeProvider.System);
+            services.AddSingleton<IUpdateService>(updates);
+            services.AddSingleton<IAppUpdater>(new FakeAppUpdater());
+            services.AddSingleton<UpdateViewModel>();
+        };
+        return updates;
+    }
+
+    private string? GetMessage() => _window.GetVisualDescendants().OfType<Snackbar>().Single().Message;
 
     private double GetRowHeight() => _window.GetVisualDescendants().OfType<ItemRow>().Single().Bounds.Height;
 

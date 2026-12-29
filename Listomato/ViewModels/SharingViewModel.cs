@@ -3,6 +3,7 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Listomato.Core.Service.HistoryServ;
 using Listomato.Core.Service.ShareServ;
 using Listomato.Core.Service.ShoppingListServ;
 using Listomato.Data;
@@ -29,6 +30,7 @@ public sealed partial class SharingViewModel : SheetViewModel
 
     private readonly IShoppingListService _lists;
     private readonly IListSharingService _sharing;
+    private readonly IHistoryService _history;
     private readonly IQrCodeService _codes;
     private readonly IClipboardService _clipboard;
     private readonly ISendService _sender;
@@ -38,6 +40,7 @@ public sealed partial class SharingViewModel : SheetViewModel
     public SharingViewModel(
         IShoppingListService lists,
         IListSharingService sharing,
+        IHistoryService history,
         IQrCodeService codes,
         IClipboardService clipboard,
         ISendService sender,
@@ -47,6 +50,7 @@ public sealed partial class SharingViewModel : SheetViewModel
     {
         _lists = lists;
         _sharing = sharing;
+        _history = history;
         _codes = codes;
         _clipboard = clipboard;
         _sender = sender;
@@ -66,10 +70,15 @@ public sealed partial class SharingViewModel : SheetViewModel
     private async Task CopyAsync()
     {
         await _clipboard.SetTextAsync(Link);
+        _history.AddSharing();
         _sheets.Close();
         _notifications.Show(Texts.LinkCopied);
     }
 
     [RelayCommand]
-    private Task SendAsync() => _sender.SendAsync(Texts.GetName(_lists.Current), Link);
+    private async Task SendAsync()
+    {
+        await _sender.SendAsync(Texts.GetName(_lists.Current), Link);
+        _history.AddSharing();
+    }
 }

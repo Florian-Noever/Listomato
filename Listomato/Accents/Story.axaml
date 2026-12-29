@@ -1,0 +1,157 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:m3c="using:Material3.Avalonia.Controls"
+        xmlns:views="using:Listomato.Views">
+
+    <Styles.Resources>
+        <!-- The same in every theme, as others see it on the picture as well. -->
+        <LinearGradientBrush x:Key="StoryBrush" StartPoint="20%,0%" EndPoint="80%,100%">
+            <GradientStop Offset="0" Color="#7f67be"/>
+            <GradientStop Offset="1" Color="#4f378b"/>
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="StoryPictureBrush" Color="#fdf7ff"/>
+        <SolidColorBrush x:Key="StoryPictureTextBrush" Color="#1d1b20"/>
+        <SolidColorBrush x:Key="StoryPictureMutedBrush" Color="#49454f"/>
+        <SolidColorBrush x:Key="StoryPictureAccentBrush" Color="#4f378b"/>
+        <SolidColorBrush x:Key="StoryPictureLineBrush" Color="#cac4d0"/>
+
+        <!-- An invisible button over one side of the story. -->
+        <ControlTheme x:Key="StoryZone" TargetType="Button">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent"/>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="Button.story-zone">
+        <Setter Property="Theme" Value="{StaticResource StoryZone}"/>
+    </Style>
+
+    <Style Selector="Border.story-scrim">
+        <Setter Property="Background" Value="{DynamicResource Md3ScrimBrush}"/>
+        <Setter Property="Opacity" Value="0.6"/>
+    </Style>
+
+    <!-- It fills a phone. Where there is more room, it stands in the middle. -->
+    <Style Selector="Border.story">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
+        <Setter Property="MaxWidth" Value="{StaticResource StoryMaxWidth}"/>
+        <Setter Property="MaxHeight" Value="{StaticResource StoryMaxHeight}"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="Border.story.floating">
+        <Setter Property="CornerRadius" Value="{StaticResource Md3CornerExtraLarge}"/>
+        <Setter Property="Margin" Value="0,16"/>
+    </Style>
+
+    <Style Selector="Border.story-progress">
+        <Setter Property="Height" Value="4"/>
+        <Setter Property="CornerRadius" Value="2"/>
+        <Setter Property="Margin" Value="2.5,0"/>
+        <Setter Property="Background" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+        <Setter Property="Opacity" Value="0.2"/>
+    </Style>
+    <Style Selector="Border.story-progress.done">
+        <Setter Property="Opacity" Value="0.85"/>
+    </Style>
+    <Style Selector="Panel.colorful Border.story-progress">
+        <Setter Property="Background" Value="White"/>
+    </Style>
+    <Style Selector="Panel.colorful > m3c|IconButton">
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <!-- The cards are drawn on a canvas, which is scaled to the size of the story. Long texts make it higher instead of being cut. -->
+    <Style Selector="Panel.story-card">
+        <Setter Property="Width" Value="364"/>
+        <Setter Property="MinHeight" Value="640"/>
+    </Style>
+    <Style Selector="Panel.story-card TextBlock">
+        <Setter Property="LineHeight" Value="NaN"/>
+        <Setter Property="FontSize" Value="17"/>
+    </Style>
+    <Style Selector="Panel.story-card TextBlock.story-title">
+        <Setter Property="FontSize" Value="30"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="Panel.story-card TextBlock.story-subtitle">
+        <Setter Property="FontSize" Value="22"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="Panel.story-card TextBlock.story-number">
+        <Setter Property="FontSize" Value="80"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+    <Style Selector="Panel.story-card TextBlock.story-value">
+        <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+    <Style Selector="Panel.story-card TextBlock.story-small">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="Border.story-tile">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="Padding" Value="16,0"/>
+        <Setter Property="MinHeight" Value="62"/>
+        <Setter Property="Margin" Value="0,0,0,10"/>
+    </Style>
+    <Style Selector="Border.story-badge">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
+        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="Padding" Value="8,14,8,10"/>
+        <Setter Property="Margin" Value="5"/>
+    </Style>
+
+    <!-- In the story it stands on the card. Shared, it has to bring its background along. -->
+    <Style Selector="views|SummaryPictureView.shared Border.story-picture">
+        <Setter Property="Background" Value="{StaticResource StoryBrush}"/>
+    </Style>
+
+    <Style Selector="Image.locked">
+        <Setter Property="Opacity" Value="0.35"/>
+    </Style>
+
+    <!-- What leads to the story. -->
+    <Style Selector="Border.story-teaser">
+        <Setter Property="Background" Value="{StaticResource StoryBrush}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource Md3CornerExtraLarge}"/>
+        <Setter Property="Padding" Value="24,20"/>
+    </Style>
+    <Style Selector="Border.story-teaser TextBlock">
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <Style Selector="TextBlock.teaser-number">
+        <Setter Property="FontSize" Value="52"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+
+    <Style Selector="Grid.achievement">
+        <Setter Property="MinHeight" Value="72"/>
+        <Setter Property="Margin" Value="0,4"/>
+    </Style>
+    <Style Selector="Grid.achievement > Image">
+        <Setter Property="Width" Value="42"/>
+        <Setter Property="Height" Value="42"/>
+    </Style>
+    <Style Selector="PathIcon.reached">
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+
+    <Style Selector="Button.on-story">
+        <Setter Property="Background" Value="{StaticResource StoryPictureBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource StoryPictureAccentBrush}"/>
+    </Style>
+
+    <Style Selector=":is(Window).title-bar Panel.story-area">
+        <Setter Property="Margin" Value="{Binding $parent[Window].WindowDecorationMargin}"/>
+    </Style>
+</Styles>

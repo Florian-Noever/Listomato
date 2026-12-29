@@ -21,6 +21,7 @@ using Listomato.Service.IconServ;
 using Listomato.Service.ItemRemovalServ;
 using Listomato.Service.KeyboardServ;
 using Listomato.Service.NotificationServ;
+using Listomato.Service.PictureServ;
 using Listomato.Service.QrCodeServ;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.SendServ;
@@ -198,6 +199,7 @@ public sealed partial class App : Application
         services.AddSingleton<IScreenService, NoScreenService>();
         services.AddSingleton<IFontService, SystemFontService>();
         services.AddSingleton<ISendService, NoSendService>();
+        services.AddSingleton<IPictureService, SavingPictureService>();
         services.AddSingleton<IQrCodeService, QrCodeService>();
         services.AddSingleton<IItemRemovalService, ItemRemovalService>();
 
@@ -215,6 +217,9 @@ public sealed partial class App : Application
         services.AddSingleton<SharingViewModel>();
         services.AddSingleton<ImportViewModel>();
         services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton<ShoppingYearViewModel>();
+        services.AddSingleton<StoryViewModel>();
+        services.AddSingleton<YearPresenter>();
 
         ConfigurePlatformServices?.Invoke(services);
     }

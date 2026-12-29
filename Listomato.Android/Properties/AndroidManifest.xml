@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
-  <application android:icon="@mipmap/ic_launcher" />
+  <application android:icon="@mipmap/ic_launcher">
+    <!-- Lets the app that a picture is shared with read it, and nothing else. -->
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="io.github.florian_noever.listomato.pictures" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/picture_paths" />
+    </provider>
+  </application>
 </manifest>

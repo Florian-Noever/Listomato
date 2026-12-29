@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="364" d:DesignHeight="640"
+             x:Class="Listomato.Views.AchievementsCardView"
+             x:DataType="vm:AchievementsCard">
+
+    <Border Background="{DynamicResource Md3SecondaryContainerBrush}" TextElement.Foreground="{DynamicResource Md3OnSecondaryContainerBrush}">
+        <Viewbox>
+            <Panel Classes="story-card">
+                <StackPanel Margin="20,72,20,0">
+                    <DockPanel Margin="12,0,40,14">
+                        <TextBlock DockPanel.Dock="Right" Classes="story-subtitle" Text="{Binding CountText}" VerticalAlignment="Center"/>
+                        <TextBlock Classes="story-title" Text="{Binding Title}"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Achievements}" TextElement.Foreground="{DynamicResource Md3OnSurfaceBrush}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AchievementRow">
+                                <Border Classes="story-badge">
+                                    <StackPanel Spacing="4">
+                                        <Image Source="{Binding Icon}" Width="52" Height="52" Classes.locked="{Binding !IsReached}"/>
+                                        <TextBlock Classes="story-value" Text="{Binding Name}" FontSize="15" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        <TextBlock Classes="story-small muted" Text="{Binding Goal}" TextAlignment="Center"/>
+                                        <ProgressBar Value="{Binding Share}" Maximum="1" IsVisible="{Binding !IsReached}" Margin="12,2,12,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Panel>
+        </Viewbox>
+    </Border>
+
+</UserControl>

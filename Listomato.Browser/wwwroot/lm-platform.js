@@ -2,9 +2,35 @@ export function canSend() {
     return typeof navigator.share === 'function';
 }
 
-export async function send(title, url) {
+export function send(title, url) {
+    return share({ title, url });
+}
+
+const pictureType = 'image/png';
+
+export function canSendPictures() {
+    return navigator.canShare?.({ files: [new File([], 'picture.png', { type: pictureType })] }) ?? false;
+}
+
+export async function deliverPicture(name, content) {
+    const picture = new File([content], name, { type: pictureType });
+    if (canSendPictures())
+        await share({ files: [picture] });
+    else
+        save(picture);
+}
+
+function save(file) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
+
+async function share(content) {
     try {
-        await navigator.share({ title, url });
+        await navigator.share(content);
     } catch (error) {
         if (error.name !== 'AbortError')
             throw error;

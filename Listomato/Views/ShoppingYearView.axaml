@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:icons="using:Material3.Avalonia.Icons"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="412" d:DesignHeight="800"
+             x:Class="Listomato.Views.ShoppingYearView"
+             x:DataType="vm:ShoppingYearViewModel">
+
+    <StackPanel Classes="sheet">
+        <DockPanel HorizontalSpacing="4">
+            <m3c:IconButton DockPanel.Dock="Left" Margin="-12,0,0,0" Command="{Binding GoBackCommand}" AutomationProperties.Name="{Binding Texts.Back}">
+                <PathIcon Classes="directional" Data="{x:Static icons:MaterialSymbols.ArrowBack}"/>
+            </m3c:IconButton>
+            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Years}" SelectedItem="{Binding Year}" IsVisible="{Binding HasSeveralYears}" MinWidth="116" AutomationProperties.Name="{Binding Texts.ShoppingYear}"/>
+            <TextBlock Classes="title-large" Text="{Binding Texts.ShoppingYear}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <Border Classes="story-teaser">
+            <StackPanel Spacing="14">
+                <TextBlock Classes="body-large" Text="{Binding Texts.EmptyYear}" TextWrapping="Wrap" IsVisible="{Binding !HasTrips}"/>
+                <StackPanel IsVisible="{Binding HasTrips}">
+                    <TextBlock Classes="teaser-number" Text="{Binding ItemCountText}"/>
+                    <TextBlock Classes="body-large" Text="{Binding Texts.ItemsBought}"/>
+                </StackPanel>
+                <Button Classes="on-story" HorizontalAlignment="Left" Content="{Binding Texts.WatchReview}" Command="{Binding WatchCommand}" IsVisible="{Binding HasTrips}"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Spacing="4">
+            <DockPanel Margin="0,0,0,8">
+                <TextBlock DockPanel.Dock="Right" Classes="body-large muted" Text="{Binding ReachedText}" VerticalAlignment="Center"/>
+                <TextBlock Classes="title-large" Text="{Binding Texts.Achievements}" AutomationProperties.HeadingLevel="2"/>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Achievements}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AchievementRow">
+                        <Grid Classes="achievement" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                            <Image Source="{Binding Icon}" Classes.locked="{Binding !IsReached}"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Classes="body-large" Text="{Binding Name}" TextWrapping="Wrap"/>
+                                <TextBlock Classes="body-medium muted" Text="{Binding Goal}" TextWrapping="Wrap"/>
+                                <ProgressBar Value="{Binding Share}" Maximum="1" IsVisible="{Binding !IsReached}" Margin="0,6,0,0"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Classes="body-medium muted" Text="{Binding CountText}" IsVisible="{Binding !IsReached}" VerticalAlignment="Center"/>
+                            <PathIcon Grid.Column="2" Classes="reached" Data="{x:Static icons:MaterialSymbols.CheckCircle}" IsVisible="{Binding IsReached}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <Button Classes="text destructive" HorizontalAlignment="Right" Content="{Binding Texts.ClearHistory}" Command="{Binding ClearHistoryCommand}"/>
+    </StackPanel>
+
+</UserControl>

@@ -33,6 +33,7 @@ public sealed class HandCursorTests : IDisposable
         ["received list"] = (main, _) => main.Receive("Milch\nBrot"),
         ["settings"] = (main, _) => main.Header.OpenSettingsCommand.Execute(null),
         ["licences"] = (_, services) => services.GetRequiredService<SettingsViewModel>().ShowLicencesCommand.Execute(null),
+        ["year"] = (_, services) => services.GetRequiredService<SettingsViewModel>().ShowYearCommand.Execute(null),
     };
 
     private readonly ServiceProvider _services;

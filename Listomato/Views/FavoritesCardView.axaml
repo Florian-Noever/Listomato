@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="364" d:DesignHeight="640"
+             x:Class="Listomato.Views.FavoritesCardView"
+             x:DataType="vm:FavoritesCard">
+
+    <Border Background="{DynamicResource Md3TertiaryContainerBrush}" TextElement.Foreground="{DynamicResource Md3OnTertiaryContainerBrush}">
+        <Viewbox>
+            <Panel Classes="story-card">
+                <StackPanel Margin="28,72,28,0">
+                    <TextBlock Classes="story-title" Text="{Binding Title}" Margin="4,0,40,20"/>
+                    <ItemsControl ItemsSource="{Binding Favorites}" TextElement.Foreground="{DynamicResource Md3OnSurfaceBrush}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FavoriteRow">
+                                <Border Classes="story-tile" MinHeight="78">
+                                    <Grid ColumnDefinitions="16,Auto,*,Auto" ColumnSpacing="14" VerticalAlignment="Center">
+                                        <TextBlock Classes="story-value" Text="{Binding Rank}" VerticalAlignment="Center"/>
+                                        <Image Grid.Column="1" Source="{Binding Icon}" Width="46" Height="46" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                        <m3c:Avatar Grid.Column="1" Size="46" Text="{Binding Name}" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="19" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" Classes="muted" Text="{Binding CountText}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Panel>
+        </Viewbox>
+    </Border>
+
+</UserControl>

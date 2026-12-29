@@ -14,6 +14,13 @@ internal static partial class PlatformInterop
     [JSImport("send", ModuleName)]
     internal static partial Task SendAsync(string title, string url);
 
+    [JSImport("canSendPictures", ModuleName)]
+    internal static partial bool CanSendPictures();
+
+    /// <summary>Opens the menu for sharing, or saves the picture where the browser has none for files.</summary>
+    [JSImport("deliverPicture", ModuleName)]
+    internal static partial Task DeliverPictureAsync(string name, byte[] content);
+
     [JSImport("canKeepScreenOn", ModuleName)]
     internal static partial bool CanKeepScreenOn();
 

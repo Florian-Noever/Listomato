@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="364" d:DesignHeight="640"
+             x:Class="Listomato.Views.OpeningCardView"
+             x:DataType="vm:OpeningCard">
+
+    <Border Background="{StaticResource StoryBrush}" TextElement.Foreground="White">
+        <Viewbox>
+            <Panel Classes="story-card">
+                <Canvas>
+                    <Image Canvas.Left="24" Canvas.Top="82" Width="62" Height="62" RenderTransform="rotate(-12deg)" Source="{Binding Icons[0]}"/>
+                    <Image Canvas.Left="256" Canvas.Top="82" Width="58" Height="58" RenderTransform="rotate(10deg)" Source="{Binding Icons[1]}"/>
+                    <Image Canvas.Left="44" Canvas.Top="172" Width="54" Height="54" RenderTransform="rotate(8deg)" Source="{Binding Icons[2]}"/>
+                    <Image Canvas.Left="262" Canvas.Top="168" Width="58" Height="58" RenderTransform="rotate(-8deg)" Source="{Binding Icons[3]}"/>
+                    <Image Canvas.Left="30" Canvas.Top="442" Width="62" Height="62" RenderTransform="rotate(14deg)" Source="{Binding Icons[4]}"/>
+                    <Image Canvas.Left="262" Canvas.Top="458" Width="58" Height="58" RenderTransform="rotate(-10deg)" Source="{Binding Icons[5]}"/>
+                    <Image Canvas.Left="58" Canvas.Top="560" Width="48" Height="48" RenderTransform="rotate(10deg)" Source="{Binding Icons[6]}"/>
+                    <Image Canvas.Left="238" Canvas.Top="566" Width="54" Height="54" RenderTransform="rotate(-6deg)" Source="{Binding Icons[7]}"/>
+                </Canvas>
+                <StackPanel VerticalAlignment="Center" Margin="28,0">
+                    <TextBlock Classes="story-subtitle" Text="{Binding Title}" TextAlignment="Center"/>
+                    <TextBlock Classes="story-number" Text="{Binding Year}" TextAlignment="Center"/>
+                    <TextBlock Text="{Binding Subtitle}" TextAlignment="Center" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Panel>
+        </Viewbox>
+    </Border>
+
+</UserControl>

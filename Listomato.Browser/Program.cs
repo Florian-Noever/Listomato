@@ -13,6 +13,7 @@ using Listomato.Core.Service.LanguageServ;
 using Listomato.Core.Service.ShareServ;
 using Listomato.Service.FontServ;
 using Listomato.Service.KeyboardServ;
+using Listomato.Service.PictureServ;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.SendServ;
 
@@ -35,6 +36,7 @@ internal sealed partial class Program
             services.AddSingleton<ISystemLanguageProvider>(language);
             services.AddSingleton<IKeyboardService, BrowserKeyboardService>();
             services.AddSingleton<ISendService, BrowserSendService>();
+            services.AddSingleton<IPictureService, BrowserPictureService>();
             services.AddSingleton<IScreenService, BrowserScreenService>();
             services.AddSingleton<IFontService, BrowserFontService>();
             services.AddSingleton(_ => fonts.Value);

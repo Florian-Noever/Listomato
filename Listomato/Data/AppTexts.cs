@@ -66,6 +66,28 @@ public sealed record AppTexts
     public required string CorrectsMistakesHint { get; init; }
     public required string KeepsScreenOn { get; init; }
     public required string KeepsScreenOnHint { get; init; }
+    public required string YearReview { get; init; }
+    public required string YearReviewHint { get; init; }
+    public required string ShoppingYear { get; init; }
+    public required string EmptyYear { get; init; }
+    public required string WatchReview { get; init; }
+    public required string ReviewReady { get; init; }
+    public required string Watch { get; init; }
+    public required string ReviewIntro { get; init; }
+    public required string ItemsBought { get; init; }
+    public required string Trips { get; init; }
+    public required string ItemsPerTrip { get; init; }
+    public required string UsualDay { get; init; }
+    public required string UsualTime { get; init; }
+    public required string DifferentItems { get; init; }
+    public required string Favorites { get; init; }
+    public required string Achievements { get; init; }
+    public required string MyShoppingYear { get; init; }
+    public required string SharePicture { get; init; }
+    public required string Next { get; init; }
+    public required string Close { get; init; }
+    public required string ClearHistory { get; init; }
+    public required string HistoryCleared { get; init; }
     public required string UnexpectedError { get; init; }
     public required string ChecksForUpdates { get; init; }
     public required string ChecksForUpdatesHint { get; init; }
@@ -86,6 +108,10 @@ public sealed record AppTexts
     public required string Licences { get; init; }
     public required string OpenFoodFactsNotice { get; init; }
     public required IReadOnlyDictionary<Department, string> Departments { get; init; }
+    public required IReadOnlyDictionary<DayOfWeek, string> Weekdays { get; init; }
+
+    /// <summary>The texts of the achievements by their ids.</summary>
+    public required IReadOnlyDictionary<string, AchievementText> AchievementTexts { get; init; }
 
     public string GetName(ShoppingList list) => list.Name ?? ListName;
 

@@ -71,7 +71,9 @@ public sealed partial class AppView : UserControl
 
         Content = _services.GetRequiredService<MainView>();
         OpenReceivedText();
-        await LookForUpdateAsync(_services);
+        // One message would replace the other, and a new version is still there at the next start.
+        if (!_services.GetRequiredService<StoryViewModel>().TryAnnounce())
+            await LookForUpdateAsync(_services);
     }
 
     private async void ApplySettings()

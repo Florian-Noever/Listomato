@@ -57,11 +57,22 @@ public sealed partial class SettingsViewModel : SheetViewModel
         set => Update(settings => settings with { KeepsScreenOn = value });
     }
 
+    public bool ShowsYearReview
+    {
+        get => _settings.Current.ShowsYearReview;
+        set
+        {
+            Update(settings => settings with { ShowsYearReview = value });
+            OnPropertyChanged();
+        }
+    }
+
     private readonly ISettingsService _settings;
     private readonly ICatalogRepository _catalog;
     private readonly INoticeRepository _notices;
     private readonly IBrowserService _browser;
     private readonly ISheetService _sheets;
+    private readonly ShoppingYearViewModel _year;
 
     public SettingsViewModel(
         ISettingsService settings,
@@ -70,6 +81,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
         IScreenService screen,
         IBrowserService browser,
         ISheetService sheets,
+        ShoppingYearViewModel year,
         AppTexts texts,
         UpdateViewModel? updates = null)
     {
@@ -78,6 +90,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
         _notices = notices;
         _browser = browser;
         _sheets = sheets;
+        _year = year;
         Texts = texts;
         CanKeepScreenOn = screen.IsSupported;
         Updates = updates;
@@ -91,6 +104,9 @@ public sealed partial class SettingsViewModel : SheetViewModel
         IsOnSecondPage = false;
         _sheets.Open(this);
     }
+
+    [RelayCommand]
+    private void ShowYear() => _year.Open(this);
 
     [RelayCommand]
     private void ShowLicences() => IsOnSecondPage = true;

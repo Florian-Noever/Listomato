@@ -11,5 +11,5 @@ public abstract partial class SheetViewModel : ObservableObject
     public partial bool IsOnSecondPage { get; protected set; }
 
     [RelayCommand(CanExecute = nameof(IsOnSecondPage))]
-    private void GoBack() => IsOnSecondPage = false;
+    protected virtual void GoBack() => IsOnSecondPage = false;
 }

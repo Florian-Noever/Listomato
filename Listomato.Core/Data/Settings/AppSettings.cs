@@ -26,6 +26,12 @@ public sealed record AppSettings : IStoredDocument
     /// <summary>Whether a copy installed with the Windows setup downloads a newer release by itself and installs it when the app closes.</summary>
     public bool InstallsUpdates { get; init; } = true;
 
+    /// <summary>Whether the app shows the review of the year and the achievements. What they are made of is remembered in any case.</summary>
+    public bool ShowsYearReview { get; init; }
+
+    /// <summary>The last year whose review the app has pointed out.</summary>
+    public int? AnnouncedReview { get; init; }
+
     /// <summary>Whether the user has edited or deleted an item before, so that the list no longer has to explain how.</summary>
     public bool KnowsItemActions { get; init; }
 }

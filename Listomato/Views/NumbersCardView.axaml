@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="364" d:DesignHeight="640"
+             x:Class="Listomato.Views.NumbersCardView"
+             x:DataType="vm:NumbersCard">
+
+    <Border Background="{DynamicResource Md3PrimaryContainerBrush}" TextElement.Foreground="{DynamicResource Md3OnPrimaryContainerBrush}">
+        <Viewbox>
+            <Panel Classes="story-card">
+                <StackPanel Margin="28,72,28,0">
+                    <TextBlock Classes="story-number" Text="{Binding Count}"/>
+                    <TextBlock Classes="story-subtitle" Text="{Binding CountLabel}" Margin="4,0,0,24"/>
+                    <ItemsControl ItemsSource="{Binding Facts}" TextElement.Foreground="{DynamicResource Md3OnSurfaceBrush}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:YearFact">
+                                <Border Classes="story-tile">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" VerticalAlignment="Center">
+                                        <Image Source="{Binding Icon}" Width="36" Height="36"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Classes="story-value" Text="{Binding Value}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Panel>
+        </Viewbox>
+    </Border>
+
+</UserControl>

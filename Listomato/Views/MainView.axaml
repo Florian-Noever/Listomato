@@ -39,9 +39,23 @@
                     <DataTemplate DataType="vm:SettingsViewModel">
                         <views:SettingsView/>
                     </DataTemplate>
+                    <DataTemplate DataType="vm:ShoppingYearViewModel">
+                        <views:ShoppingYearView/>
+                    </DataTemplate>
                 </ScrollViewer.DataTemplates>
             </ScrollViewer>
         </controls:ModalSheet>
+
+        <TransitioningContentControl Content="{Binding Story.Opened}">
+            <TransitioningContentControl.PageTransition>
+                <CrossFade Duration="0:0:0.2"/>
+            </TransitioningContentControl.PageTransition>
+            <TransitioningContentControl.DataTemplates>
+                <DataTemplate DataType="vm:StoryViewModel">
+                    <views:StoryView/>
+                </DataTemplate>
+            </TransitioningContentControl.DataTemplates>
+        </TransitioningContentControl>
     </Panel>
 
 </UserControl>

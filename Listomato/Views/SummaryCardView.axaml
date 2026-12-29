@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="using:Listomato.Views"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="364" d:DesignHeight="640"
+             x:Class="Listomato.Views.SummaryCardView"
+             x:DataType="vm:SummaryCard">
+
+    <Border Background="{StaticResource StoryBrush}">
+        <Viewbox>
+            <Panel Classes="story-card">
+                <!-- Mirrored by itself instead of by what is around it, which it takes along onto the picture that way. -->
+                <Panel FlowDirection="LeftToRight" VerticalAlignment="Center" Margin="0,24,0,60">
+                    <views:SummaryPictureView FlowDirection="{Binding $parent[views:SummaryCardView].FlowDirection}"/>
+                </Panel>
+            </Panel>
+        </Viewbox>
+    </Border>
+
+</UserControl>

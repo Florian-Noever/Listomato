@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Listomato.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="364" d:DesignHeight="480"
+             x:Class="Listomato.Views.SummaryPictureView"
+             x:DataType="vm:SummaryCard">
+
+    <Border Classes="story-picture" Padding="24">
+        <Border Background="{StaticResource StoryPictureBrush}" CornerRadius="26" Padding="22,24,22,20" TextElement.Foreground="{StaticResource StoryPictureTextBrush}">
+            <StackPanel>
+                <DockPanel HorizontalSpacing="14">
+                    <Image DockPanel.Dock="Left" Source="{Binding AppIcon}" Width="46" Height="46"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontSize="15" Foreground="{StaticResource StoryPictureMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Classes="story-value" Text="{Binding Year}" FontSize="28"/>
+                    </StackPanel>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Facts}" Margin="0,18,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:YearFact">
+                            <StackPanel Margin="0,8,4,8">
+                                <TextBlock Classes="story-value" Text="{Binding Value}" FontSize="32" Foreground="{StaticResource StoryPictureAccentBrush}"/>
+                                <TextBlock Text="{Binding Label}" FontSize="13" Foreground="{StaticResource StoryPictureMutedBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Height="1" Background="{StaticResource StoryPictureLineBrush}" Margin="0,14,0,18"/>
+                <ItemsControl ItemsSource="{Binding Icons}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="IImage">
+                            <Image Source="{Binding}" Width="42" Height="42"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="story-value" Text="Listomato" FontSize="14" Foreground="{StaticResource StoryPictureAccentBrush}" HorizontalAlignment="Right" Margin="0,18,0,0"/>
+            </StackPanel>
+        </Border>
+    </Border>
+
+</UserControl>

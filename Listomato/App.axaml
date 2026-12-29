@@ -17,6 +17,7 @@
         <!-- The baseline colours of Material 3. The other variants tone the accent down. -->
         <m3:MaterialTheme SeedColor="#6750a4" SchemeVariant="Content"/>
         <StyleInclude Source="/Accents/Styles.axaml"/>
+        <StyleInclude Source="/Accents/Story.axaml"/>
         <StyleInclude Source="/Accents/TitleBar.axaml"/>
     </Application.Styles>
 </Application>
