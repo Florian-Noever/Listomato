@@ -30,6 +30,7 @@ The name at the top opens your lists, and the button next to it shares the open 
 - Several lists, for the supermarket, the DIY store or the next party
 - Shares lists as a link or QR code without an account or a server; known items show up in the language of whoever opens it
 - Keeps the screen on while you walk through the aisles, if you want
+- Looks back on your shopping year, if you turn it on: numbers, favorites, 20 achievements and a picture to share
 - Light and Dark Mode, roomy or compact
 - Works offline, in the browser as well once it was opened
 
@@ -53,9 +54,10 @@ German and English were tried out for longer than the others. If a word is missi
 
 ## Privacy Policy
 
-Listomato does not collect, store, or transmit any personal data.
+Listomato does not collect or transmit any personal data.
 
 - **Your lists:** They stay on your device, in the web version in the storage of your browser. A shared link holds its list behind the `#`, a part that browsers do not send to the server.
+- **Year in review:** The app remembers on your device what you checked off and when, so that the review does not start empty when you turn it on later. This history is never sent anywhere. To clear it, turn on the review in the settings and open "Your shopping year". Only the picture you share leaves the device, to where you send it.
 - **Update check:** The desktop apps ask the public GitHub Releases API (`https://api.github.com/repos/Florian-Noever/Listomato/releases/latest`) once at startup whether there is a newer version. The request sends only a `User-Agent` header with the name and version of the app - no personal data, telemetry, or analytics. You can turn it off in the settings. The Android app and the web version perform no update check.
 - **No accounts or tracking:** The app has no user accounts, ads, or third-party analytics.
 
@@ -90,7 +92,7 @@ dotnet build Listomato.Android -t:Run
 | `Listomato.Core` | Lists, storage, catalogue and word recognition, without any UI |
 | `Listomato` | Views, view models and UI services shared by all platforms |
 | `Listomato.Android`, `Listomato.Browser`, `Listomato.Desktop` | The platform heads |
-| `catalog` | Articles with their department, symbol and popularity, and the numbers they have in share links |
+| `catalog` | Articles with their department, symbol and popularity, the numbers they have in share links, and the achievements |
 | `languages` | One folder per language |
 | `third-party/open-food-facts` | [Words from Open Food Facts](third-party/open-food-facts/README.md), under the Open Database License |
 | `tools` | Scripts that convert the symbols, the fonts of the web version and the words of Open Food Facts |
