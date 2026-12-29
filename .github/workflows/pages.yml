@@ -17,11 +17,50 @@ concurrency:
 permissions:
   contents: write
 
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
 jobs:
   deploy-to-github-pages:
     if: github.event_name != 'release' || !github.event.release.prerelease
-    uses: Florian-Noever/Florian-Noever/.github/workflows/app-pages.yml@v1
-    with:
-      project-path: Listomato.Browser/Listomato.Browser.csproj
-      version: ${{ inputs.version }}
-      dotnet-version: 11.0.x
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Florian-Noever/Florian-Noever/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Find the version to publish
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ github.event.release.tag_name || inputs.version }}
+        run: echo "name=${WANTED:-$(gh release view --json tagName -q .tagName)}" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve version
+        id: version
+        uses: Florian-Noever/Florian-Noever/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ steps.tag.outputs.name }}
+
+      - name: Install wasm-tools
+        run: dotnet workload install wasm-tools
+
+      - name: Publish
+        run: dotnet publish Listomato.Browser -c Release -o publish-output -p:Version=${{ steps.version.outputs.value }} -clp:ForceConsoleColor
+
+      # GitHub Pages leaves out files that start with an underscore unless .nojekyll is there.
+      - name: Turn off Jekyll
+        run: touch publish-output/wwwroot/.nojekyll
+
+      - name: Deploy to gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: publish-output/wwwroot
+          single-commit: true

@@ -57,32 +57,25 @@ jobs:
           tag: ${{ env.TAG }}
 
       - name: Publish
-        id: publish
-        uses: Florian-Noever/Florian-Noever/.github/actions/dotnet-publish@v1
-        with:
-          project-path: ${{ env.DESKTOP_PROJECT }}
-          runtime: ${{ matrix.runtime }}
-          version: ${{ steps.version.outputs.value }}
-          publish-profile: release
+        run: dotnet publish ${{ env.DESKTOP_PROJECT }} -r ${{ matrix.runtime }} -p:Version=${{ steps.version.outputs.value }} -p:PublishProfile=release -p:PublishDir=${{ github.workspace }}/publish/ -clp:ForceConsoleColor
 
       - name: Pack
         id: pack
-        uses: Florian-Noever/Florian-Noever/.github/actions/velopack-pack@v1
+        uses: ./.github/actions/velopack-pack
         with:
           project-path: ${{ env.DESKTOP_PROJECT }}
-          publish-dir: ${{ steps.publish.outputs.dir }}
+          publish-dir: publish
           runtime: ${{ matrix.runtime }}
           version: ${{ steps.version.outputs.value }}
           author: ${{ env.AUTHOR }}
           package-name: ${{ env.PACKAGE_NAME }}
-          splash-image: ${{ env.ICON }}
-          icon: ${{ env.ICON }}
+          picture: ${{ env.ICON }}
           categories: Utility
           output-dir: artifacts
 
       - name: Verify installer
         if: runner.os == 'Windows'
-        uses: Florian-Noever/Florian-Noever/.github/actions/verify-velopack@v1
+        uses: ./.github/actions/verify-velopack
         with:
           setup-path: ${{ steps.pack.outputs.setup-path }}
           package-name: ${{ env.PACKAGE_NAME }}
@@ -92,7 +85,7 @@ jobs:
         if: runner.os == 'Windows'
         uses: ./.github/actions/verify-windows
         with:
-          exe-path: ${{ steps.publish.outputs.dir }}/Listomato.Desktop.exe
+          exe-path: publish/Listomato.Desktop.exe
           picture-path: ${{ runner.temp }}/picture/Listomato.png
 
       - name: Keep the files of a trial
@@ -128,14 +121,10 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Install the Android workload
-        run: dotnet workload install android
-
-      # Its downloads break off now and then, so it gets a second chance.
-      - name: Install the Android SDK parts
-        run: |
-          install_parts() { dotnet build "$ANDROID_PROJECT" -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSDKLicenses=True -clp:ForceConsoleColor; }
-          install_parts || install_parts
+      - name: Setup Android
+        uses: ./.github/actions/setup-android
+        with:
+          project-path: ${{ env.ANDROID_PROJECT }}
 
       - name: Publish
         run: dotnet publish "$ANDROID_PROJECT" -c Release -r android-x64 -p:PublishDir="$RUNNER_TEMP/publish/" -clp:ForceConsoleColor
@@ -178,11 +167,11 @@ jobs:
 
       - name: Publish
         id: publish
-        uses: Florian-Noever/Florian-Noever/.github/actions/android-publish@v1
+        uses: ./.github/actions/android-publish
         with:
           project-path: ${{ env.ANDROID_PROJECT }}
           version: ${{ steps.version.outputs.value }}
-          apk-path: artifacts/${{ env.PACKAGE_NAME }}-android.apk
+          output-path: artifacts/${{ env.PACKAGE_NAME }}-android
           keystore-base64: ${{ secrets.ANDROID_KEYSTORE }}
           keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -196,6 +185,14 @@ jobs:
           name: android
           path: ${{ steps.publish.outputs.apk-path }}
           retention-days: 3
+
+      # It goes to Google Play by hand and is of no use to anybody else, so it stays out of the release.
+      - name: Keep the app bundle for Google Play
+        uses: actions/upload-artifact@v7
+        with:
+          name: google-play
+          path: ${{ steps.publish.outputs.bundle-path }}
+          retention-days: ${{ github.event_name == 'release' && 90 || 3 }}
 
       - name: Upload to release
         if: github.event_name == 'release'

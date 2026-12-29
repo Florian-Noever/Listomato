@@ -1,0 +1,127 @@
+name: Publish Android App
+description: Publishes the Android app as an APK for everybody and as an app bundle for Google Play, both signed with the same key, and verifies the signatures
+
+inputs:
+  project-path:
+    description: Android project to publish
+    required: true
+  version:
+    description: Version number stamped into the app (without v prefix)
+    required: true
+  output-path:
+    description: Path of the files to write without their extension. A relative path is resolved against the workspace
+    required: true
+  keystore-base64:
+    description: The keystore to sign with, base64-encoded. Line breaks and the header lines of certutil -encode are ignored
+    required: false
+    default: ''
+  keystore-password:
+    description: Password of the keystore
+    required: false
+    default: ''
+  key-alias:
+    description: Alias of the signing key in the keystore
+    required: false
+    default: ''
+  key-password:
+    description: Password of the signing key. In a PKCS12 keystore, which keytool creates by default, the key has the keystore's password
+    required: false
+    default: ''
+  allow-debug-key:
+    description: Signs with the debug key when no keystore is given, for builds that are not released. Without it, a missing keystore fails the step
+    required: false
+    default: 'false'
+
+outputs:
+  apk-path:
+    description: Absolute path of the APK
+    value: ${{ steps.publish.outputs.apk-path }}
+  bundle-path:
+    description: Absolute path of the app bundle, the only format Google Play accepts
+    value: ${{ steps.publish.outputs.bundle-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Android
+      uses: ./.github/actions/setup-android
+      with:
+        project-path: ${{ inputs.project-path }}
+
+    - name: Publish
+      id: publish
+      shell: pwsh
+      env:
+        PROJECT_PATH: ${{ inputs.project-path }}
+        VERSION: ${{ inputs.version }}
+        OUTPUT_PATH: ${{ inputs.output-path }}
+        KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
+        KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
+        KEY_ALIAS: ${{ inputs.key-alias }}
+        KEY_PASSWORD: ${{ inputs.key-password }}
+        ALLOW_DEBUG_KEY: ${{ inputs.allow-debug-key }}
+      run: |
+        $publishDir = [IO.Path]::Combine($env:RUNNER_TEMP, 'publish', 'android')
+        $arguments = @($env:PROJECT_PATH, '-c', 'Release', "-p:Version=$env:VERSION", '-p:AndroidPackageFormats=aab%3Bapk', "-p:PublishDir=$publishDir/", '-clp:ForceConsoleColor')
+
+        $signingDir = [IO.Path]::Combine($env:RUNNER_TEMP, 'signing')
+        if ($env:KEYSTORE_BASE64) {
+            if (-not $env:KEYSTORE_PASSWORD -or -not $env:KEY_ALIAS -or -not $env:KEY_PASSWORD) {
+                throw 'A keystore needs keystore-password, key-alias and key-password as well.'
+            }
+            New-Item -ItemType Directory -Force -Path $signingDir | Out-Null
+            $keystore = Join-Path $signingDir 'release.keystore'
+            $base64 = (($env:KEYSTORE_BASE64 -split "`r?`n" | Where-Object { $_ -notmatch '^-----' }) -join '') -replace '\s', ''
+            [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($base64))
+
+            # The passwords go through files because app bundles cannot be signed with env: ones, and a command line would show them.
+            $storePass = Join-Path $signingDir 'store-pass.txt'
+            $keyPass = Join-Path $signingDir 'key-pass.txt'
+            [IO.File]::WriteAllText($storePass, $env:KEYSTORE_PASSWORD)
+            [IO.File]::WriteAllText($keyPass, $env:KEY_PASSWORD)
+            $arguments += '-p:AndroidKeyStore=true', "-p:AndroidSigningKeyStore=$keystore", "-p:AndroidSigningKeyAlias=$env:KEY_ALIAS",
+                "-p:AndroidSigningStorePass=file:$storePass", "-p:AndroidSigningKeyPass=file:$keyPass"
+        } elseif ($env:ALLOW_DEBUG_KEY -ne 'true') {
+            throw 'No keystore was given to sign the app. Pass keystore-base64 with its passwords and key alias, or allow-debug-key for a build that is not released.'
+        }
+
+        try {
+            dotnet publish @arguments
+            if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE." }
+        } finally {
+            Remove-Item -LiteralPath $signingDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+
+        $outputPath = [IO.Path]::GetFullPath($env:OUTPUT_PATH, $env:GITHUB_WORKSPACE)
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $outputPath) | Out-Null
+        foreach ($format in @{ Extension = 'apk'; Output = 'apk-path' }, @{ Extension = 'aab'; Output = 'bundle-path' }) {
+            $signed = @(Get-ChildItem -LiteralPath $publishDir -Filter "*-Signed.$($format.Extension)")
+            if ($signed.Count -ne 1) { throw "Expected one signed file of the type $($format.Extension) in $publishDir, found $($signed.Count)." }
+            $path = "$outputPath.$($format.Extension)"
+            Copy-Item -LiteralPath $signed[0].FullName -Destination $path
+            "$($format.Output)=$path" >> $env:GITHUB_OUTPUT
+        }
+
+    - name: Verify the signatures
+      shell: pwsh
+      env:
+        APK_PATH: ${{ steps.publish.outputs.apk-path }}
+        BUNDLE_PATH: ${{ steps.publish.outputs.bundle-path }}
+        IS_SIGNED: ${{ inputs.keystore-base64 != '' }}
+      run: |
+        $buildTools = Get-ChildItem -LiteralPath (Join-Path $env:ANDROID_HOME 'build-tools') -Directory |
+            Sort-Object { [version]($_.Name -replace '[^0-9.].*$', '') } -Descending | Select-Object -First 1
+        if (-not $buildTools) { throw "The Android SDK in $env:ANDROID_HOME has no build-tools." }
+
+        $apkCertificate = & (Join-Path $buildTools.FullName ($IsWindows ? 'apksigner.bat' : 'apksigner')) verify --print-certs $env:APK_PATH
+        if ($LASTEXITCODE -ne 0) { throw "apksigner rejected $env:APK_PATH." }
+        $bundleCertificate = keytool -printcert -jarfile $env:BUNDLE_PATH
+        if ($LASTEXITCODE -ne 0) { throw "keytool found no signature in $env:BUNDLE_PATH." }
+
+        $fingerprints = @(
+            ($apkCertificate | Select-String 'certificate SHA-256 digest: (\S+)').Matches[0].Groups[1].Value
+            ($bundleCertificate | Select-String 'SHA256: (\S+)').Matches[0].Groups[1].Value.Replace(':', '').ToLowerInvariant()
+        )
+        if ($fingerprints[0] -ne $fingerprints[1]) { throw "The APK and the app bundle are signed with different keys: $($fingerprints -join ', ')" }
+        if ($env:IS_SIGNED -eq 'true' -and ($apkCertificate -match 'CN=Android Debug')) { throw 'The app is signed with the debug key instead of the keystore.' }
+        Write-Host "Both are signed with the key $($fingerprints[0])."

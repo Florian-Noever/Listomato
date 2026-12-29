@@ -5,7 +5,7 @@
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
     <ApplicationId>io.github.florian_noever.listomato</ApplicationId>
     <ApplicationTitle>Listomato</ApplicationTitle>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
     <!-- Native AOT is still experimental on Android. Set this to false to go back to CoreCLR. -->
     <PublishAot>true</PublishAot>
   </PropertyGroup>

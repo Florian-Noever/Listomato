@@ -117,11 +117,11 @@ jobs:
 
       - name: Publish
         id: publish
-        uses: Florian-Noever/Florian-Noever/.github/actions/android-publish@v1
+        uses: ./.github/actions/android-publish
         with:
           project-path: Listomato.Android/Listomato.Android.csproj
           version: 0.0.1
-          apk-path: artifacts/Listomato-android.apk
+          output-path: artifacts/Listomato-android
           allow-debug-key: "true"
 
       - name: Keep the APK for trying it out

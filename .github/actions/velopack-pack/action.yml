@@ -1,0 +1,118 @@
+name: Velopack Pack
+description: Packs the published desktop app into an installer and a portable zip for Windows, or into an AppImage for Linux
+
+inputs:
+  project-path:
+    description: Desktop project the folder was published from. The version of its Velopack package selects the version of vpk
+    required: true
+  publish-dir:
+    description: Folder the project was published into
+    required: true
+  runtime:
+    description: Runtime identifier the project was published for, win-x64 or linux-x64. vpk packs for the system it runs on, so the runner must run that system
+    required: true
+  version:
+    description: Version number (without v prefix)
+    required: true
+  author:
+    description: Publisher shown in Apps & Features, and the author of the AppImage
+    required: true
+  package-name:
+    description: Package name without spaces. It names the install folder and the created files, so it must never change after the first release
+    required: true
+  picture:
+    description: PNG that the Windows installer shows while it runs and the AppImage has as its icon. The Windows app takes its icon from the project
+    required: true
+  categories:
+    description: Linux only. freedesktop.org menu categories of the app, separated by semicolons (e.g. Utility)
+    required: true
+  output-dir:
+    description: Folder the packages are written to
+    required: true
+
+outputs:
+  setup-path:
+    description: Absolute path of the installer. Empty on Linux, which has none
+    value: ${{ steps.pack.outputs.setup-path }}
+  portable-path:
+    description: Absolute path of the portable zip on Windows and the AppImage on Linux
+    value: ${{ steps.pack.outputs.portable-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Read project metadata
+      id: project
+      shell: pwsh
+      env:
+        PROJECT_PATH: ${{ inputs.project-path }}
+      run: |
+        $json = dotnet msbuild $env:PROJECT_PATH -getProperty:Product -getProperty:AssemblyName -getProperty:ApplicationIcon -getProperty:MSBuildProjectDirectory -getProperty:ProjectAssetsFile
+        if ($LASTEXITCODE -ne 0) { throw "Could not read the properties of $env:PROJECT_PATH." }
+        $properties = ($json -join "`n" | ConvertFrom-Json).Properties
+
+        $assets = Get-Content -LiteralPath $properties.ProjectAssetsFile -Raw | ConvertFrom-Json -AsHashtable
+        $velopack = @($assets.libraries.Keys | Where-Object { $_ -like 'Velopack/*' })
+        if ($velopack.Count -eq 0) { throw "$env:PROJECT_PATH does not reference the Velopack package." }
+
+        "title=$($properties.Product)" >> $env:GITHUB_OUTPUT
+        "assembly-name=$($properties.AssemblyName)" >> $env:GITHUB_OUTPUT
+        "icon=$([IO.Path]::GetFullPath($properties.ApplicationIcon, $properties.MSBuildProjectDirectory))" >> $env:GITHUB_OUTPUT
+        "velopack-version=$($velopack[0].Split('/')[1])" >> $env:GITHUB_OUTPUT
+
+    - name: Install vpk
+      id: vpk
+      shell: pwsh
+      env:
+        TOOL_VERSION: ${{ steps.project.outputs.velopack-version }}
+      run: |
+        $toolPath = Join-Path $env:RUNNER_TEMP "vpk-$env:TOOL_VERSION"
+        dotnet tool install vpk --version $env:TOOL_VERSION --tool-path $toolPath
+        if ($LASTEXITCODE -ne 0) { throw "Installing vpk $env:TOOL_VERSION failed with exit code $LASTEXITCODE." }
+        "path=$(Join-Path $toolPath ($IsWindows ? 'vpk.exe' : 'vpk'))" >> $env:GITHUB_OUTPUT
+
+    - name: Pack
+      id: pack
+      shell: pwsh
+      env:
+        PACK_TOOL: ${{ steps.vpk.outputs.path }}
+        PACKAGE_NAME: ${{ inputs.package-name }}
+        AUTHOR: ${{ inputs.author }}
+        VERSION: ${{ inputs.version }}
+        RUNTIME: ${{ inputs.runtime }}
+        PUBLISH_DIR: ${{ inputs.publish-dir }}
+        ASSEMBLY_NAME: ${{ steps.project.outputs.assembly-name }}
+        TITLE: ${{ steps.project.outputs.title }}
+        PROJECT_ICON: ${{ steps.project.outputs.icon }}
+        PICTURE: ${{ inputs.picture }}
+        CATEGORIES: ${{ inputs.categories }}
+        OUTPUT_DIR: ${{ inputs.output-dir }}
+      run: |
+        $picture = [IO.Path]::GetFullPath($env:PICTURE, $env:GITHUB_WORKSPACE)
+        $outputDir = [IO.Path]::GetFullPath($env:OUTPUT_DIR, $env:GITHUB_WORKSPACE)
+        $arguments = @(
+            '--legacyConsole', 'pack',
+            '--packId', $env:PACKAGE_NAME,
+            '--packVersion', $env:VERSION,
+            '--packDir', [IO.Path]::GetFullPath($env:PUBLISH_DIR, $env:GITHUB_WORKSPACE),
+            '--mainExe', ($IsWindows ? "$env:ASSEMBLY_NAME.exe" : $env:ASSEMBLY_NAME),
+            '--packTitle', $env:TITLE,
+            '--packAuthors', $env:AUTHOR,
+            '--runtime', $env:RUNTIME,
+            '--channel', $env:RUNTIME,
+            '--delta', 'None',
+            '--outputDir', $outputDir
+        )
+        $arguments += $IsWindows ? @('--icon', $env:PROJECT_ICON, '--splashImage', $picture) : @('--icon', $picture, '--categories', $env:CATEGORIES)
+
+        & $env:PACK_TOOL @arguments
+        if ($LASTEXITCODE -ne 0) { throw "vpk pack failed with exit code $LASTEXITCODE." }
+
+        $prefix = Join-Path $outputDir "$env:PACKAGE_NAME-$env:RUNTIME"
+        $setup = $IsWindows ? "$prefix-Setup.exe" : ''
+        $portable = $IsWindows ? "$prefix-Portable.zip" : "$prefix.AppImage"
+        foreach ($file in @($setup, $portable) | Where-Object { $_ }) {
+            if (-not (Test-Path -LiteralPath $file)) { throw "vpk did not create $file." }
+        }
+        "setup-path=$setup" >> $env:GITHUB_OUTPUT
+        "portable-path=$portable" >> $env:GITHUB_OUTPUT
