@@ -1,0 +1,12 @@
+{
+  "headPosition": "First",
+  "endings": {
+    "": ["a", "ach", "ami", "e", "ego", "ej", "em", "i", "ich", "o", "ow", "u", "y", "ych"],
+    "c": ["ec", "iec"],
+    "k": ["ek"],
+    "kaki": ["kaki"],
+    "kr": ["kier"],
+    "salami": ["salami"],
+    "w": ["owa", "owe", "owego", "owej", "owy", "owych"]
+  }
+}

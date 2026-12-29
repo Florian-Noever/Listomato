@@ -1,0 +1,81 @@
+{
+  "decimalSeparator": ",",
+  "units": [
+    { "id": "g", "one": "g", "also": ["gr", "gram"] },
+    { "id": "hg", "one": "hg" },
+    { "id": "kg", "one": "kg", "also": ["kilo", "kilogram"] },
+    { "id": "dag", "one": "dekagram" },
+    { "id": "pfund", "one": "pund" },
+    { "id": "catty", "one": "catty" },
+    { "id": "oz", "one": "oz", "also": ["ounce", "unse", "unser"] },
+    { "id": "lb", "one": "lb", "also": ["lbs"] },
+    { "id": "ml", "one": "ml", "also": ["milliliter"] },
+    { "id": "cl", "one": "cl", "also": ["centiliter"] },
+    { "id": "dl", "one": "dl", "also": ["deciliter"] },
+    { "id": "l", "one": "l", "also": ["liter", "ltr"] },
+    { "id": "pint", "one": "pint", "other": "pints" },
+    { "id": "quart", "one": "quart", "other": "quarts" },
+    { "id": "gallon", "one": "gallon", "other": "gallons" },
+    { "id": "piece", "one": "stk", "also": ["styk", "stykker", "stykke"] },
+    { "id": "pack", "one": "pakke", "other": "pakker", "also": ["pk", "pkt", "pakken"] },
+    { "id": "packet", "one": "pakke", "other": "pakker" },
+    { "id": "can", "one": "dåse", "other": "dåser", "also": ["ds"] },
+    { "id": "tin", "one": "dåse", "other": "dåser" },
+    { "id": "bottle", "one": "flaske", "other": "flasker", "also": ["fl"] },
+    { "id": "jar", "one": "glas" },
+    { "id": "tub", "one": "bæger", "other": "bægre", "also": ["bøtte", "bøtter"] },
+    { "id": "bag", "one": "pose", "other": "poser", "also": ["ps"] },
+    { "id": "pouch", "one": "brev", "other": "breve" },
+    { "id": "crate", "one": "kasse", "other": "kasser", "also": ["ks"] },
+    { "id": "box", "one": "æske", "other": "æsker" },
+    { "id": "case", "one": "kasse", "other": "kasser" },
+    { "id": "carton", "one": "karton", "other": "kartoner" },
+    { "id": "sack", "one": "sæk", "other": "sække" },
+    { "id": "net", "one": "net" },
+    { "id": "punnet", "one": "bakke", "other": "bakker" },
+    { "id": "tray", "one": "ramme", "other": "rammer" },
+    { "id": "bunch", "one": "bundt", "other": "bundter", "also": ["bdt", "klase", "klaser"] },
+    { "id": "head", "one": "hoved", "other": "hoveder" },
+    { "id": "bulb", "one": "knold", "other": "knolde" },
+    { "id": "clove", "one": "fed" },
+    { "id": "stick", "one": "stang", "other": "stænger" },
+    { "id": "slice", "one": "skive", "other": "skiver" },
+    { "id": "bar", "one": "plade", "other": "plader" },
+    { "id": "snack-bar", "one": "bar", "other": "barer" },
+    { "id": "roll", "one": "rulle", "other": "ruller" },
+    { "id": "tube", "one": "tube", "other": "tuber" },
+    { "id": "cube", "one": "terning", "other": "terninger" },
+    { "id": "block", "one": "blok", "other": "blokke" },
+    { "id": "loaf", "one": "helt brød", "other": "hele brød" },
+    { "id": "pair", "one": "par" },
+    { "id": "dozen", "one": "dusin" },
+    { "id": "handful", "one": "håndfuld", "other": "håndfulde" },
+    { "id": "cup", "one": "kop", "other": "kopper" },
+    { "id": "tablespoon", "one": "spsk", "also": ["spiseske", "spiseskeer", "spiseskefuld", "spiseskefulde"] },
+    { "id": "teaspoon", "one": "tsk", "also": ["teske", "teskeer", "teskefuld", "teskefulde"] },
+    { "id": "pinch", "one": "knivspids", "other": "knivspidser", "also": ["knsp", "nip"] }
+  ],
+  "counters": ["stængel", "stængler", "stilk", "stilke", "kvist", "kviste", "blad", "blade", "kugle", "kugler"],
+  "numbers": {
+    "kvart": 0.25, "halv": 0.5, "halvt": 0.5, "halve": 0.5, "trekvart": 0.75, "tre kvart": 0.75, "en": 1, "et": 1, "halvanden": 1.5,
+    "halvandet": 1.5, "to": 2, "tre": 3, "fire": 4, "fem": 5, "seks": 6, "syv": 7, "otte": 8, "ni": 9, "ti": 10, "elleve": 11, "tolv": 12,
+    "femten": 15, "snes": 20, "en snes": 20, "halv snes": 10, "en halv snes": 10, "tyve": 20, "hundrede": 100, "et hundrede": 100,
+    "to hundrede": 200, "tohundrede": 200, "to hundrede og halvtreds": 250, "tre hundrede": 300, "trehundrede": 300, "fire hundrede": 400,
+    "firehundrede": 400, "fem hundrede": 500, "femhundrede": 500
+  },
+  "additions": {
+    "og en halv": 0.5, "og et halvt": 0.5, "en halv": 0.5, "et halvt": 0.5, "og en kvart": 0.25, "og et kvart": 0.25, "en kvart": 0.25
+  },
+  "contractions": {
+    "kilo": "1 kg", "halvkilo": "0,5 kg", "et halvkilo": "0,5 kg", "liter": "1 l", "halvliter": "0,5 l", "en halvliter": "0,5 l",
+    "pk": "1 pakke", "pkt": "1 pakke", "ds": "1 dåse", "fl": "1 flaske", "ks": "1 kasse", "bøtte": "1 bæger", "klase": "1 bundt"
+  },
+  "properties": [
+    "V", "W", "mm", "cm", "m", "volt", "watt", "meter", "tommer", "tommers", "i", "lags", "minutters", "timers", "års", "grader", "halv pris"
+  ],
+  "connectors": [],
+  "inexact": [
+    "et par", "et par stykker", "lidt", "lidt mere", "en smule", "nogle", "nogle få", "flere", "mange", "en del", "masser", "masser af",
+    "en masse", "en skvæt", "et skvæt", "en klat", "efter smag", "efter behov"
+  ]
+}

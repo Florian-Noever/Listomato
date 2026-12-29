@@ -1,0 +1,31 @@
+{
+  "headPosition": "First",
+  "compoundHead": "Last",
+  "compoundLinks": ["", "n"],
+  "shortHeads": ["kala", "liha", "limu", "lohi", "mehu", "muna", "olut", "papu", "tee", "vesi", "voi", "öljy"],
+  "endings": {
+    "": ["ja", "n", "t", "ta", "tta"],
+    "a": ["aa", "oita"],
+    "e": ["ea", "ee"],
+    "i": ["eita", "eja", "ia"],
+    "ka": ["kka"],
+    "ke": ["kke"],
+    "keksi": ["keksia"],
+    "ki": ["kki"],
+    "ko": ["kko"],
+    "ku": ["kku"],
+    "mehujaa": ["mehujaa"],
+    "o": ["oa"],
+    "pa": ["ppa"],
+    "pi": ["ppi"],
+    "pu": ["ppu"],
+    "s": ["kset", "ksia"],
+    "te": ["tte"],
+    "ti": ["tti"],
+    "to": ["tto"],
+    "tu": ["ttu"],
+    "u": ["ua"],
+    "y": ["ya"]
+  },
+  "shortestStem": 4
+}

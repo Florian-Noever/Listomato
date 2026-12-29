@@ -1,0 +1,14 @@
+{
+  "headPosition": "First",
+  "compoundHead": "Last",
+  "compoundLinks": ["", "e", "s"],
+  "shortHeads": [
+    "avis", "biff", "brus", "brød", "bær", "deig", "fisk", "frø", "grøt", "is", "jord", "kake", "kniv", "kost", "krem", "laks", "lim",
+    "loff", "lys", "løk", "mais", "mel", "melk", "olje", "ost", "pai", "ris", "saft", "salt", "saus", "sild", "smør", "sopp", "såpe", "taco",
+    "tape", "te", "vann", "vin", "øl"
+  ],
+  "endings": {
+    "": ["a", "ane", "ar", "en", "ene", "er", "et"]
+  },
+  "spellings": { "aa": "a", "oe": "o" }
+}

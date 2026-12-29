@@ -18,6 +18,19 @@ public sealed class SuggestionServiceTests
     public void Suggest_Start_OffersTheArticle(string language, string text, string[] expected)
         => Assert.NotEmpty(expected.Intersect(Create(language).Suggest(text, Count).Select(suggestion => suggestion.Article?.Id)));
 
+    /// <summary>Input methods show what was typed in other letters until a word is complete, and people without them type like that anyway.</summary>
+    [Theory]
+    [InlineData("ja", "ぎゅうに", "牛乳")]
+    [InlineData("ja", "とm", "トマト")]
+    [InlineData("ko", "톰", "토마토")]
+    [InlineData("zh-Hans", "niu'nai", "牛奶")]
+    [InlineData("zh-Hans", "西hong", "西红柿")]
+    [InlineData("zh-Hant", "ㄋㄧㄡㄋ", "牛奶")]
+    [InlineData("hi", "tamat", "टमाटर")]
+    [InlineData("vi", "ca chu", "Cà chua")]
+    public void Suggest_WhatIsShownBeforeTheWord_OffersTheWord(string language, string text, string expected)
+        => Assert.Contains(expected, Create(language).Suggest(text, Count).Select(suggestion => suggestion.Name));
+
     [Fact]
     public void Suggest_To_OffersTomatoesFirst() => Assert.Equal("Tomaten", _german.Suggest("to", Count)[0].Name);
 

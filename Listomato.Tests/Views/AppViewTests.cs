@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 
@@ -52,6 +53,19 @@ public sealed class AppViewTests : IDisposable
 
         Assert.Equal(("Einkaufsliste", "Shopping list"), (german, GetTitle()));
         Assert.Single(App.Services.GetRequiredService<IShoppingListService>().Current.Items);
+    }
+
+    [AvaloniaFact]
+    public async Task Language_ReadFromRightToLeft_MirrorsTheApp()
+    {
+        App.Services.GetRequiredService<ISettingsService>().Update(settings => settings with { Language = "ar" });
+        await HeadlessInput.SettleAsync();
+        var arabic = ((AppView)_window.Content!).FlowDirection;
+
+        App.Services.GetRequiredService<ISettingsService>().Update(settings => settings with { Language = TestServices.English });
+        await HeadlessInput.SettleAsync();
+
+        Assert.Equal((FlowDirection.RightToLeft, FlowDirection.LeftToRight), (arabic, ((AppView)_window.Content!).FlowDirection));
     }
 
     [AvaloniaTheory]

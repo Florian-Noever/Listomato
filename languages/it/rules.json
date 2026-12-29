@@ -1,0 +1,17 @@
+{
+  "headPosition": "First",
+  "shortHeads": ["tè"],
+  "endings": {
+    "": ["a", "e", "i", "o"],
+    "c": ["che", "chi"],
+    "g": ["ghe", "ghi"]
+  },
+  "shortestStem": 4,
+  "spellings": {
+    " x ": " per ",
+    " per il ": " per ", " per lo ": " per ", " per la ": " per ", " per l ": " per ", " per i ": " per ", " per gli ": " per ", " per le ": " per ",
+    " del ": " per ", " della ": " per ", " dell ": " per ", " dei ": " per ",
+    " d ": " di ",
+    "the ": "te ", "thè ": "te ", "yoghurt": "yogurt", "soya": "soia"
+  }
+}

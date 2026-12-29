@@ -1,0 +1,31 @@
+{
+  "headPosition": "First",
+  "compoundHead": "Last",
+  "compoundLinks": ["", "e", "en", "er", "n", "s"],
+  "shortHeads": [
+    "bier", "boek", "cake", "deeg", "drop", "ham", "ijs", "jam", "kaas", "kip", "koek", "kool", "lamp", "lijm", "meel", "melk", "olie",
+    "pan", "room", "sap", "saus", "sla", "soep", "spek", "tas", "thee", "touw", "ui", "verf", "vis", "vla", "voer", "wijn", "wol", "zaad",
+    "zalf", "zeep", "zout"
+  ],
+  "endings": {
+    "": ["e", "en", "etje", "etjes", "je", "jes", "s"],
+    "aan": ["aantje", "aantjes"],
+    "aat": ["aten"],
+    "ant": ["antje", "antjes"],
+    "art": ["artje", "artjes"],
+    "ee": ["ee"],
+    "g": ["ggen"],
+    "i": ["itje", "itjes"],
+    "k": ["kken"],
+    "l": ["lle", "llen", "lletje", "lletjes", "ltje", "ltjes"],
+    "m": ["mmen"],
+    "n": ["nnen", "nnetje", "nnetjes", "ntje", "ntjes"],
+    "ood": ["oden"],
+    "oot": ["oten"],
+    "p": ["ppen", "ppetje", "ppetjes"],
+    "r": ["rtje", "rtjes"],
+    "s": ["ssen"],
+    "t": ["tte", "tten"]
+  },
+  "shortestStem": 4
+}

@@ -1,0 +1,16 @@
+{
+  "headPosition": "First",
+  "compoundHead": "Last",
+  "compoundLinks": ["", "e", "s"],
+  "shortHeads": [
+    "avis", "brød", "bøf", "dej", "dip", "fars", "frø", "gave", "is", "kage", "kiks", "kød", "kål", "lys", "mayo",
+    "mel", "mælk", "olie", "ost", "ris", "saft", "salt", "slik", "smør", "sovs", "sæbe", "vand", "vin", "æg",
+    "øl"
+  ],
+  "endings": {
+    "": ["e", "en", "ene", "er", "erne", "et", "n", "ne", "r"],
+    "tern": ["tern"]
+  },
+  "shortestStem": 4,
+  "spellings": { "aa": "a", "oe": "o" }
+}

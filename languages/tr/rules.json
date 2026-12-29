@@ -1,0 +1,29 @@
+{
+  "headPosition": "Last",
+  "shortHeads": ["et", "ip", "su", "un"],
+  "endings": {
+    "": ["i", "lar", "ler", "si", "su", "u"],
+    "aski": ["aski"],
+    "ates": ["atesi"],
+    "cips": ["cipsi"],
+    "dari": ["dari"],
+    "hamsi": ["hamsi"],
+    "hindi": ["hindi"],
+    "k": ["gi", "gu"],
+    "kayisi": ["kayisi"],
+    "koli": ["koli"],
+    "kori": ["kori"],
+    "lavas": ["lavasi"],
+    "makas": ["makasi"],
+    "p": ["bi", "bu"],
+    "paspas": ["paspasi"],
+    "ped": ["pedi"],
+    "sosis": ["sosisi"],
+    "susi": ["susi"],
+    "t": ["di", "du"],
+    "tursu": ["tursu"],
+    "tutsu": ["tutsu"],
+    "yag": ["yagi"]
+  },
+  "smallLetters": { "I": "ı", "İ": "i" }
+}

@@ -1,0 +1,14 @@
+{
+  "headPosition": "First",
+  "compoundHead": "Last",
+  "compoundLinks": ["", "a", "e", "er", "s"],
+  "shortHeads": [
+    "bröd", "filé", "fisk", "färg", "färs", "garn", "gröt", "jord", "kaka", "kex", "kniv", "korv", "kräm", "kött", "lax", "ljus", "läsk",
+    "lök", "mjöl", "olja", "ost", "paj", "saft", "salt", "smör", "sylt", "sås", "tejp", "tvål", "vin", "öl"
+  ],
+  "endings": {
+    "": ["ar", "arna", "en", "er", "erna", "et", "n", "na", "or", "orna"],
+    "socker": ["socker"]
+  },
+  "shortestStem": 4
+}

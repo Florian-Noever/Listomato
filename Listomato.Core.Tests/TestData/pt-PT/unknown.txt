@@ -1,0 +1,30 @@
+Renda
+Ginásio
+Dentista
+Lavar o carro
+Conta da luz
+Telemóvel
+Computador
+Cadeira
+Mesa
+Tapete
+Cortinas
+Relógio
+Televisão
+Frigorífico
+Fogão
+Maria
+Pedro
+Lavandaria
+Cabeleireiro
+Passaporte
+Reunião
+Viagem
+Escola
+Porta
+Janela
+Bicicleta
+Espelho
+Oficina
+Autocarro
+Comboio

@@ -1,0 +1,29 @@
+{
+  "headPosition": "First",
+  "shortHeads": ["ou"],
+  "endings": {
+    "": ["a", "e", "i", "le", "lor", "ul", "ului", "uri"],
+    "bautur": ["bauturi"],
+    "ciocanele": ["ciocanele"],
+    "covrigel": ["covrigei"],
+    "dovlecel": ["dovlecei"],
+    "lamai": ["lamai"],
+    "marula": ["marula"],
+    "muratur": ["muraturi"],
+    "pastai": ["pastai"],
+    "pastil": ["pastile"],
+    "pateu": ["pateuri"],
+    "pensula": ["pensula"],
+    "prajitur": ["prajituri"],
+    "sarmale": ["sarmale"],
+    "sprite": ["sprite"],
+    "stevia": ["stevia"],
+    "strugur": ["struguri"],
+    "vanata": ["vanata"]
+  },
+  "shortestStem": 4,
+  "spellings": {
+    " pt ": " pentru ", " ptr ": " pentru ", "î": "a", "brinz": "branz", "cirnat": "carnat", "hirtie": "hartie", "miini": "maini",
+    "mincare": "mancare", "pamint": "pamant", "piine": "paine", "smintin": "smantan"
+  }
+}

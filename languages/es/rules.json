@@ -1,0 +1,23 @@
+{
+  "headPosition": "First",
+  "shortHeads": ["té"],
+  "endings": {
+    "": ["s"],
+    "al": ["ales"],
+    "an": ["anes"],
+    "ar": ["ares"],
+    "chile": ["chiles"],
+    "dulce": ["dulces"],
+    "el": ["eles"],
+    "en": ["enes"],
+    "er": ["eres"],
+    "il": ["iles"],
+    "in": ["ines"],
+    "ol": ["oles"],
+    "on": ["ones"],
+    "or": ["ores"],
+    "un": ["unes"],
+    "ur": ["ures"],
+    "z": ["ces"]
+  }
+}

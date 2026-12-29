@@ -1,0 +1,30 @@
+Aluguel
+Academia
+Dentista
+Lavar o carro
+Pagar boleto
+Conta de luz
+Telefone
+Computador
+Cadeira
+Mesa
+Tapete
+Cortina
+Relógio
+Televisão
+Geladeira
+Fogão
+Maria
+Pedro
+Lavanderia
+Cabeleireiro
+Passaporte
+Reunião
+Festa junina
+Viagem
+Escola
+Colchão
+Porta
+Janela
+Bicicleta
+Espelho

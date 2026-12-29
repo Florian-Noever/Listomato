@@ -1,0 +1,20 @@
+{
+  "headPosition": "Last",
+  "compoundHead": "Last",
+  "compoundLinks": [""],
+  "shortHeads": [
+    "bab", "bor", "bors", "ecet", "hal", "hús", "ital", "kávé", "máj", "olaj", "rizs", "sajt", "sör", "táp", "tea", "tej", "toll", "túró",
+    "vaj", "víz", "zsír"
+  ],
+  "endings": {
+    "": ["a", "ak", "at", "e", "ek", "et", "k", "o", "ok", "ot", "t"],
+    "atok": ["atok"],
+    "cukor": ["cukrok", "cukrot"],
+    "eper": ["eprek", "epret"],
+    "ett": ["ett"],
+    "otok": ["otok"],
+    "ott": ["ott"],
+    "rk": ["rk"]
+  },
+  "shortestStem": 4
+}

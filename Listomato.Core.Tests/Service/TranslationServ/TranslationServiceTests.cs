@@ -27,6 +27,19 @@ public sealed class TranslationServiceTests
     }
 
     [Fact]
+    public async Task Language_ChangedFromOneWithCountingWords_KeepsOnlyTheNumber()
+    {
+        var japanese = await TestCore.StartAsync("ja");
+        japanese.Get<IEntryService>().Add("きゅうり3本");
+        japanese.Get<IEntryService>().Add("牛乳2パック");
+        await japanese.FlushAsync();
+
+        var english = await TestCore.StartAsync(TestLanguage.English, japanese.Store, japanese.Clock);
+
+        Assert.Equal(["Cucumber: 3×", "Milk: 2 packs"], Describe(english, list: 0));
+    }
+
+    [Fact]
     public async Task Language_ChangedInTheSettings_IsUsedAfterARestart()
     {
         var core = await TestCore.StartAsync(TestLanguage.German);

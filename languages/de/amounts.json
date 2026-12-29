@@ -17,14 +17,14 @@
     { "id": "quart", "one": "Quart", "other": "Quarts" },
     { "id": "gallon", "one": "Gallone", "other": "Gallonen" },
     { "id": "piece", "one": "Stück", "also": ["stk", "stücke"] },
-    { "id": "pack", "one": "Packung", "other": "Packungen", "also": ["pck", "pkg", "päckchen", "pack", "packs"] },
-    { "id": "packet", "one": "Paket", "other": "Pakete" },
-    { "id": "can", "one": "Dose", "other": "Dosen" },
+    { "id": "pack", "one": "Packung", "other": "Packungen", "also": ["pck", "pkg", "päckchen", "pack", "packs", "Packerl", "Schachtel", "Schachteln"] },
+    { "id": "packet", "one": "Paket", "other": "Pakete", "also": ["Päckli"] },
+    { "id": "can", "one": "Dose", "other": "Dosen", "also": ["Büchse", "Büchsen"] },
     { "id": "tin", "one": "Dose", "other": "Dosen" },
     { "id": "bottle", "one": "Flasche", "other": "Flaschen", "also": ["fl"] },
     { "id": "jar", "one": "Glas", "other": "Gläser" },
     { "id": "tub", "one": "Becher" },
-    { "id": "bag", "one": "Tüte", "other": "Tüten" },
+    { "id": "bag", "one": "Tüte", "other": "Tüten", "also": ["Sackerl", "Säckli"] },
     { "id": "pouch", "one": "Beutel" },
     { "id": "crate", "one": "Kasten", "other": "Kästen" },
     { "id": "box", "one": "Kiste", "other": "Kisten" },
@@ -34,7 +34,7 @@
     { "id": "net", "one": "Netz", "other": "Netze" },
     { "id": "punnet", "one": "Schale", "other": "Schalen" },
     { "id": "tray", "one": "Palette", "other": "Paletten" },
-    { "id": "bunch", "one": "Bund", "also": ["bünde"] },
+    { "id": "bunch", "one": "Bund", "also": ["bünde", "Büschel"] },
     { "id": "head", "one": "Kopf", "other": "Köpfe" },
     { "id": "bulb", "one": "Knolle", "other": "Knollen" },
     { "id": "clove", "one": "Zehe", "other": "Zehen" },
@@ -49,7 +49,11 @@
     { "id": "loaf", "one": "Laib", "other": "Laibe" },
     { "id": "pair", "one": "Paar" },
     { "id": "dozen", "one": "Dutzend" },
-    { "id": "handful", "one": "Handvoll" }
+    { "id": "handful", "one": "Handvoll" },
+    { "id": "cup", "one": "Tasse", "other": "Tassen" },
+    { "id": "tablespoon", "one": "EL", "also": ["Esslöffel"] },
+    { "id": "teaspoon", "one": "TL", "also": ["Teelöffel"] },
+    { "id": "pinch", "one": "Prise", "other": "Prisen" }
   ],
   "numbers": {
     "halb": 0.5, "halbe": 0.5, "halben": 0.5, "halber": 0.5, "halbes": 0.5, "ein": 1, "eine": 1, "einen": 1, "anderthalb": 1.5,
@@ -58,6 +62,10 @@
     "vierhundert": 400, "fünfhundert": 500
   },
   "additions": { "einhalb": 0.5 },
+  "properties": [
+    "V", "W", "mm", "cm", "m", "Volt", "Watt", "Meter", "Zoll", "in", "lagig", "lagiges", "lagige", "fach", "LSF", "Minuten", "Stunden",
+    "Jahre alter", "Grad", "Komponenten"
+  ],
   "connectors": [],
   "inexact": ["ein paar", "paar", "ein bisschen", "bisschen", "ein wenig", "etwas", "einige", "mehrere", "nach Bedarf", "n. B."]
 }

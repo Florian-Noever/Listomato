@@ -1,0 +1,59 @@
+rendez-vous
+coiffeur
+banque
+voiture
+vélo
+garagiste
+passeport
+réservation
+plombier
+Marseille
+Paris
+Camille
+Nicolas
+Julien
+Mathieu
+Carrefour
+Leclerc
+Auchan
+Décathlon
+téléphone
+télévision
+clés
+lunettes
+chaise
+table
+armoire
+tapis
+rideaux
+cinéma
+bibliothèque
+dentiste
+docteur
+facture
+impôts
+école
+vacances
+valise
+fenêtre
+porte
+ordinateur
+moteur
+pneus
+poste
+spatule
+fusibles
+clé à molette
+Lausanne
+raison
+marche
+campagne
+choix
+centre
+mains
+machine
+papier de verre
+sèche-cheveux
+fer à repasser
+carte vitale
+casque de vélo

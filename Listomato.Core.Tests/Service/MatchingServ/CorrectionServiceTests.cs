@@ -22,6 +22,14 @@ public sealed class CorrectionServiceTests
     public void Correct_ClearEnglishMistake_WritesTheWordRight(string text, string expected) => Assert.Equal(expected, _english.Correct(text));
 
     [Theory]
+    [InlineData("vi", "sửa tươi", "Sữa tươi")]
+    [InlineData("vi", "nhỏ", null)]
+    [InlineData("ru", "помидорв", "Помидоры")]
+    [InlineData("hi", "tamaatr", null)]
+    [InlineData("zh-Hans", "牛肉面", null)]
+    public void Correct_InAnotherScript_KeepsWhatIsMeant(string language, string text, string? expected) => Assert.Equal(expected, Create(language).Correct(text));
+
+    [Theory]
     [InlineData("Tomaten")]
     [InlineData("Tomate")]
     [InlineData("reife Tomaten")]
