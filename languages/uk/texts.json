@@ -94,6 +94,8 @@
   "updateCheckFailed": "Зараз немає зв’язку з GitHub.",
   "updateDownloadFailed": "Не вдалося завантажити версію {0}.",
   "version": "Версія {0}",
+  "sendFeedback": "Надіслати відгук",
+  "sendFeedbackHint": "Відкриє GitHub, там потрібен акаунт",
   "privacyPolicy": "Конфіденційність",
   "licences": "Ліцензії",
   "openFoodFactsNotice": "Містить слова з Open Food Facts, доступні за ліцензією Open Database License.",

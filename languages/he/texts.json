@@ -94,6 +94,8 @@
   "updateCheckFailed": "אין כרגע גישה ל-GitHub.",
   "updateDownloadFailed": "לא ניתן היה להוריד את גרסה {0}.",
   "version": "גרסה {0}",
+  "sendFeedback": "שליחת משוב",
+  "sendFeedbackHint": "פותח את GitHub, שם נדרש חשבון",
   "privacyPolicy": "מדיניות פרטיות",
   "licences": "רישיונות",
   "openFoodFactsNotice": "כולל מילים מ-Open Food Facts, הזמינות ברישיון Open Database License.",

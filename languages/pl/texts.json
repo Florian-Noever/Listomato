@@ -94,6 +94,8 @@
   "updateCheckFailed": "Nie można teraz połączyć się z GitHubem.",
   "updateDownloadFailed": "Nie udało się pobrać wersji {0}.",
   "version": "Wersja {0}",
+  "sendFeedback": "Prześlij opinię",
+  "sendFeedbackHint": "Otwiera GitHub, gdzie potrzebujesz konta",
   "privacyPolicy": "Prywatność",
   "licences": "Licencje",
   "openFoodFactsNotice": "Zawiera słowa z Open Food Facts, dostępne na licencji Open Database License.",

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
@@ -176,6 +177,17 @@ public sealed class SheetTests : IDisposable
         Assert.Equal(("Wie Gerät", "Wie Gerät", "Geräumig", true), before);
         Assert.Equal(["Wie Gerät", .. _services.GetRequiredService<ICatalogRepository>().Languages.Select(language => language.Name)], settings.Languages.Select(language => language.Name));
         Assert.Equal(("Dunkel", "Kompakt", false), (settings.Theme.Name, settings.Density.Name, settings.CorrectsMistakes));
+    }
+
+    [AvaloniaFact]
+    public void Settings_Feedback_OpensTheFormInTheBrowser()
+    {
+        _main.Header.OpenSettingsCommand.Execute(null);
+        HeadlessInput.Render();
+
+        HeadlessInput.Invoke(Find<Button>().Single(button => button.IsEffectivelyVisible && AutomationProperties.GetName(button) == "Feedback geben"));
+
+        Assert.StartsWith("https://github.com/Florian-Noever/Listomato/issues/new", Assert.Single(_browser.Pages).AbsoluteUri, StringComparison.Ordinal);
     }
 
     [AvaloniaFact]

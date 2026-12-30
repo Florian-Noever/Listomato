@@ -94,6 +94,8 @@
   "updateCheckFailed": "現在GitHubに接続できません。",
   "updateDownloadFailed": "バージョン{0}をダウンロードできませんでした。",
   "version": "バージョン{0}",
+  "sendFeedback": "フィードバックを送信",
+  "sendFeedbackHint": "GitHubを開きます。アカウントが必要です",
   "privacyPolicy": "プライバシーポリシー",
   "licences": "ライセンス",
   "openFoodFactsNotice": "Open Food Factsの語句を含みます。Open Database Licenseに基づいて提供されています。",

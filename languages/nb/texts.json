@@ -94,6 +94,8 @@
   "updateCheckFailed": "Får ikke kontakt med GitHub akkurat nå.",
   "updateDownloadFailed": "Versjon {0} kunne ikke lastes ned.",
   "version": "Versjon {0}",
+  "sendFeedback": "Send tilbakemelding",
+  "sendFeedbackHint": "Åpner GitHub, der du trenger en konto",
   "privacyPolicy": "Personvern",
   "licences": "Lisenser",
   "openFoodFactsNotice": "Inneholder ord fra Open Food Facts, tilgjengelig under Open Database License.",

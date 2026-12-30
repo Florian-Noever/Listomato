@@ -94,6 +94,8 @@
   "updateCheckFailed": "GitHub sedang tidak dapat dihubungi.",
   "updateDownloadFailed": "Versi {0} gagal diunduh.",
   "version": "Versi {0}",
+  "sendFeedback": "Kirim masukan",
+  "sendFeedbackHint": "Membuka GitHub, di sana kamu perlu akun",
   "privacyPolicy": "Kebijakan privasi",
   "licences": "Lisensi",
   "openFoodFactsNotice": "Berisi kata-kata dari Open Food Facts, tersedia berdasarkan Open Database License.",

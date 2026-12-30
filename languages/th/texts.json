@@ -94,6 +94,8 @@
   "updateCheckFailed": "ขณะนี้เชื่อมต่อกับ GitHub ไม่ได้",
   "updateDownloadFailed": "ดาวน์โหลดเวอร์ชัน {0} ไม่สำเร็จ",
   "version": "เวอร์ชัน {0}",
+  "sendFeedback": "ส่งความคิดเห็น",
+  "sendFeedbackHint": "เปิด GitHub ซึ่งคุณต้องมีบัญชี",
   "privacyPolicy": "นโยบายความเป็นส่วนตัว",
   "licences": "ใบอนุญาต",
   "openFoodFactsNotice": "มีคำจาก Open Food Facts ซึ่งเผยแพร่ภายใต้ Open Database License",

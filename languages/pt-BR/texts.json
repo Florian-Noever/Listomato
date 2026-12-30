@@ -94,6 +94,8 @@
   "updateCheckFailed": "Não foi possível acessar o GitHub agora.",
   "updateDownloadFailed": "Não foi possível baixar a versão {0}.",
   "version": "Versão {0}",
+  "sendFeedback": "Enviar feedback",
+  "sendFeedbackHint": "Abre o GitHub, onde você precisa de uma conta",
   "privacyPolicy": "Privacidade",
   "licences": "Licenças",
   "openFoodFactsNotice": "Contém palavras do Open Food Facts, disponíveis sob a Open Database License.",

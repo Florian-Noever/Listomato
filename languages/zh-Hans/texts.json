@@ -94,6 +94,8 @@
   "updateCheckFailed": "暂时无法连接 GitHub。",
   "updateDownloadFailed": "版本 {0} 下载失败。",
   "version": "版本 {0}",
+  "sendFeedback": "发送反馈",
+  "sendFeedbackHint": "打开 GitHub，需要有账号",
   "privacyPolicy": "隐私政策",
   "licences": "开源许可",
   "openFoodFactsNotice": "包含来自 Open Food Facts 的词语，依据 Open Database License 提供。",

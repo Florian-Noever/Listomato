@@ -94,6 +94,8 @@
   "updateCheckFailed": "GitHub tidak dapat dihubungi sekarang.",
   "updateDownloadFailed": "Versi {0} gagal dimuat turun.",
   "version": "Versi {0}",
+  "sendFeedback": "Hantar maklum balas",
+  "sendFeedbackHint": "Membuka GitHub, di sana anda perlukan akaun",
   "privacyPolicy": "Dasar privasi",
   "licences": "Lesen",
   "openFoodFactsNotice": "Mengandungi perkataan daripada Open Food Facts, tersedia di bawah Open Database License.",

@@ -94,6 +94,8 @@
   "updateCheckFailed": "No se puede conectar con GitHub en este momento.",
   "updateDownloadFailed": "No se pudo descargar la versión {0}.",
   "version": "Versión {0}",
+  "sendFeedback": "Enviar comentarios",
+  "sendFeedbackHint": "Abre GitHub, donde necesitas una cuenta",
   "privacyPolicy": "Privacidad",
   "licences": "Licencias",
   "openFoodFactsNotice": "Contiene palabras de Open Food Facts, disponibles bajo la Open Database License.",

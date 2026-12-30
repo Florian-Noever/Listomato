@@ -107,6 +107,8 @@ public sealed record AppTexts
     public required string UpdateCheckFailed { get; init; }
     public required string UpdateDownloadFailed { get; init; }
     public required string Version { get; init; }
+    public required string SendFeedback { get; init; }
+    public required string SendFeedbackHint { get; init; }
     public required string PrivacyPolicy { get; init; }
     public required string Licences { get; init; }
     public required string OpenFoodFactsNotice { get; init; }

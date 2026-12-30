@@ -7,6 +7,7 @@ using Listomato.Core.Service.SettingsServ;
 using Listomato.Data;
 using Listomato.Repository.NoticeRepo;
 using Listomato.Service.BrowserServ;
+using Listomato.Service.FeedbackServ;
 using Listomato.Service.ScreenServ;
 using Listomato.Service.SheetServ;
 
@@ -71,6 +72,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
     private readonly ICatalogRepository _catalog;
     private readonly INoticeRepository _notices;
     private readonly IBrowserService _browser;
+    private readonly IFeedbackService _feedback;
     private readonly ISheetService _sheets;
     private readonly ShoppingYearViewModel _year;
 
@@ -80,6 +82,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
         INoticeRepository notices,
         IScreenService screen,
         IBrowserService browser,
+        IFeedbackService feedback,
         ISheetService sheets,
         ShoppingYearViewModel year,
         AppTexts texts,
@@ -89,6 +92,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
         _catalog = catalog;
         _notices = notices;
         _browser = browser;
+        _feedback = feedback;
         _sheets = sheets;
         _year = year;
         Texts = texts;
@@ -110,6 +114,9 @@ public sealed partial class SettingsViewModel : SheetViewModel
 
     [RelayCommand]
     private void ShowLicences() => IsOnSecondPage = true;
+
+    [RelayCommand]
+    private Task SendFeedbackAsync() => _feedback.OpenFormAsync();
 
     [RelayCommand]
     private Task OpenPageAsync(Uri page) => _browser.OpenAsync(page);

@@ -28,6 +28,7 @@
   <ItemGroup>
     <Content Include="..\Listomato.Browser\wwwroot\*.css;..\Listomato.Browser\wwwroot\*.html;..\Listomato.Browser\wwwroot\*.webmanifest" LinkBase="StartScreens" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\Listomato.Android\Resources\**\colors.xml" LinkBase="StartScreens" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\.github\ISSUE_TEMPLATE\*.yml" LinkBase="IssueForms" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

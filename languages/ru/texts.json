@@ -94,6 +94,8 @@
   "updateCheckFailed": "GitHub сейчас недоступен.",
   "updateDownloadFailed": "Не удалось загрузить версию {0}.",
   "version": "Версия {0}",
+  "sendFeedback": "Отправить отзыв",
+  "sendFeedbackHint": "Откроет GitHub, там нужен аккаунт",
   "privacyPolicy": "Конфиденциальность",
   "licences": "Лицензии",
   "openFoodFactsNotice": "Содержит слова из Open Food Facts, доступные по лицензии Open Database License.",
