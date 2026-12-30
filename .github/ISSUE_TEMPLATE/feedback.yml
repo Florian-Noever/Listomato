@@ -1,7 +1,7 @@
 # Installed versions of the app open this file by its name and fill in the field "app", so neither may be renamed.
 name: Feedback
 description: Tell what you like, what is missing or what does not work
-title: "[Feedback] "
+title: "[Feedback] Write a short title here"
 labels: [feedback]
 
 body:
@@ -13,6 +13,11 @@ body:
     id: message
     attributes:
       label: Your feedback
+      description: What do you like, what is missing or what does not work?
+      placeholder: |
+        Write your feedback here, for example:
+
+        My supermarket starts with the bakery, so I would like to change the order of the departments.
     validations:
       required: true
 
