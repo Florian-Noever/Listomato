@@ -21,17 +21,6 @@
     <Description>Android host for Listomato.</Description>
   </PropertyGroup>
 
-  <!-- Android only installs an update whose version code is higher, so 5.1.2 becomes 5001002. -->
-  <PropertyGroup>
-    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
-    <ReleaseVersionNumber>$([System.Text.RegularExpressions.Regex]::Match('$(Version)', '^\d+\.\d+\.\d+').Value)</ReleaseVersionNumber>
-    <ReleaseMajor>$([System.Version]::Parse('$(ReleaseVersionNumber)').Major)</ReleaseMajor>
-    <ReleaseMinor>$([System.Version]::Parse('$(ReleaseVersionNumber)').Minor)</ReleaseMinor>
-    <ReleasePatch>$([System.Version]::Parse('$(ReleaseVersionNumber)').Build)</ReleasePatch>
-    <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($(ReleaseMajor), 1000000)), $([MSBuild]::Multiply($(ReleaseMinor), 1000)))), $(ReleasePatch)))</ApplicationVersion>
-    <ApplicationVersion Condition="'$(ApplicationVersion)' == '0'">1</ApplicationVersion>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Android" />

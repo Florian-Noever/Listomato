@@ -22,7 +22,6 @@ env:
   # Names the install folder and the file Windows installs update from, so it must never change after the first release.
   PACKAGE_NAME: Listomato
   DESKTOP_PROJECT: Listomato.Desktop/Listomato.Desktop.csproj
-  ANDROID_PROJECT: Listomato.Android/Listomato.Android.csproj
   ICON: Listomato/Assets/icon-x256.png
 
 jobs:
@@ -107,95 +106,22 @@ jobs:
             ${{ steps.pack.outputs.setup-path }}
             ${{ steps.pack.outputs.portable-path }}
 
-  # The release is for phones only, but the emulator needs an x64 build. Both builds do not fit on one runner together with it.
-  verify-android:
-    name: Verify Android
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup .NET
-        uses: Florian-Noever/Florian-Noever/.github/actions/setup-dotnet@v1
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Setup Android
-        uses: ./.github/actions/setup-android
-        with:
-          project-path: ${{ env.ANDROID_PROJECT }}
-
-      - name: Publish
-        run: dotnet publish "$ANDROID_PROJECT" -c Release -r android-x64 -p:PublishDir="$RUNNER_TEMP/publish/" -clp:ForceConsoleColor
-
-      # The runner itself is thrown away after the job, so what the emulator does not need can go.
-      - name: Make room for the emulator
-        run: |
-          sudo rm -rf "$ANDROID_HOME/ndk" /opt/hostedtoolcache/CodeQL /usr/share/swift
-          df -h /
-
-      - name: Verify the app starts
-        uses: ./.github/actions/verify-android
-        with:
-          apk-path: ${{ runner.temp }}/publish/io.github.florian_noever.listomato-Signed.apk
-
   android:
     name: Release Android
-    needs: verify-android
-    runs-on: ubuntu-latest
 
     permissions:
       contents: write
       id-token: write
       attestations: write
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup .NET
-        uses: Florian-Noever/Florian-Noever/.github/actions/setup-dotnet@v1
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Resolve version
-        id: version
-        uses: Florian-Noever/Florian-Noever/.github/actions/resolve-version@v1
-        with:
-          tag: ${{ env.TAG }}
-
-      - name: Publish
-        id: publish
-        uses: ./.github/actions/android-publish
-        with:
-          project-path: ${{ env.ANDROID_PROJECT }}
-          version: ${{ steps.version.outputs.value }}
-          output-path: artifacts/${{ env.PACKAGE_NAME }}-android
-          keystore-base64: ${{ secrets.ANDROID_KEYSTORE }}
-          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
-          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          allow-debug-key: ${{ github.event_name != 'release' }}
-
-      - name: Keep the APK of a trial
-        if: github.event_name != 'release'
-        uses: actions/upload-artifact@v7
-        with:
-          name: android
-          path: ${{ steps.publish.outputs.apk-path }}
-          retention-days: 3
-
-      # It goes to Google Play by hand and is of no use to anybody else, so it stays out of the release.
-      - name: Keep the app bundle for Google Play
-        uses: actions/upload-artifact@v7
-        with:
-          name: google-play
-          path: ${{ steps.publish.outputs.bundle-path }}
-          retention-days: ${{ github.event_name == 'release' && 90 || 3 }}
-
-      - name: Upload to release
-        if: github.event_name == 'release'
-        uses: Florian-Noever/Florian-Noever/.github/actions/github-release-upload@v1
-        with:
-          files: ${{ steps.publish.outputs.apk-path }}
+    uses: Florian-Noever/Florian-Noever/.github/workflows/dotnet-android-publish.yml@v1
+    with:
+      project-path: Listomato.Android/Listomato.Android.csproj
+      file-name: Listomato-android
+      verify-in-emulator: true
+      dotnet-version: 11.0.x
+    secrets:
+      ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
