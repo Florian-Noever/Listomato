@@ -457,6 +457,8 @@ $RECYCLE.BIN/
 .graphifyignore
 .graphify-out
 *_BUG.md
+*.keystore
+*.jks
 
 ##
 ## Claude Code
