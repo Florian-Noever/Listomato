@@ -120,6 +120,9 @@ jobs:
       file-name: Listomato-android
       verify-in-emulator: true
       dotnet-version: 11.0.x
+      google-play: true
+      google-workload-identity-provider: ${{ vars.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+      google-service-account: ${{ vars.GOOGLE_SERVICE_ACCOUNT }}
     secrets:
       ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
